@@ -5,6 +5,13 @@
 
 <p align="center"><img src="docs/icon.png" width="128" alt="Gryphonis"></p>
 
+## Screenshots
+
+<p align="center">
+    <img src="docs/images/screenshot0.png" width=250>
+    <img src="docs/images/screenshot1.png" width=250>
+</p>
+
 ## Возможности
 - Просмотр файлов, хлебные крошки, список или сетка, миниатюры картинок, закладки, быстрый доступ, SD-карта.
 - Копирование, вырезание, вставка, удаление, переименование, создание папок и файлов, ZIP (создать/распаковать).
