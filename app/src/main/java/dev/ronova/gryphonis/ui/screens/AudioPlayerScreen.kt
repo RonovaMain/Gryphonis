@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -54,6 +55,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -142,9 +144,13 @@ fun AudioPlayerScreen(path: String?, onBack: () -> Unit, onReveal: (File) -> Uni
         },
     )
 
+    // Экран лежит поверх папки: сначала сплошной фон (иначе сквозь верх градиента просвечивает список файлов),
+    // и цвет содержимого задаём сами — вне Surface иконки по умолчанию чёрные и на тёмном фоне не видны.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
             .background(
                 Brush.verticalGradient(
                     listOf(
@@ -179,6 +185,7 @@ fun AudioPlayerScreen(path: String?, onBack: () -> Unit, onReveal: (File) -> Uni
                 onReveal = reveal,
             )
         }
+    }
     }
 
     if (showQueue) QueueSheet(onDismiss = { showQueue = false })
@@ -247,41 +254,45 @@ private fun LandscapeLayout(
     onReveal: (() -> Unit)?,
     compact: Boolean,
 ) {
-    Row(modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        // слева — обложка квадратом по высоте экрана
-        BoxWithConstraints(Modifier.fillMaxHeight().weight(0.42f), contentAlignment = Alignment.Center) {
-            val side = minOf(maxWidth, maxHeight - 8.dp).coerceAtLeast(96.dp)
-            CoverArt(
-                cover = cover,
-                iconSize = side * 0.32f,
-                modifier = Modifier
-                    .size(side)
-                    .shadow(12.dp, RoundedCornerShape(24.dp))
-                    .clip(RoundedCornerShape(24.dp)),
-            )
-        }
-        Spacer(Modifier.width(20.dp))
-        // справа — всё остальное
-        Column(
-            Modifier.fillMaxHeight().weight(0.58f),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+    Column(modifier.padding(horizontal = 16.dp)) {
+        // панель сверху на всю ширину: «свернуть» — в левом углу, очередь и меню — в правом
+        TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, modifier = Modifier.padding(top = 4.dp))
+        Row(
+            Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, showTitle = false)
-            Spacer(Modifier.weight(1f))
-            TrackInfo(title, sub, centered = false)
-            Spacer(Modifier.height(if (compact) 2.dp else 8.dp))
-            SeekSection(seek)
-            Controls(
-                playSize = if (compact) 58.dp else 68.dp,
-                sideIcon = if (compact) 34.dp else 40.dp,
-                toggleIcon = 26.dp,
-            )
-            if (!compact) {
-                Spacer(Modifier.height(4.dp))
-                TrackCounter()
+            // слева — обложка квадратом по доступной высоте
+            BoxWithConstraints(Modifier.fillMaxHeight().weight(0.42f), contentAlignment = Alignment.Center) {
+                val side = minOf(maxWidth, maxHeight - 8.dp).coerceAtLeast(96.dp)
+                CoverArt(
+                    cover = cover,
+                    iconSize = side * 0.32f,
+                    modifier = Modifier
+                        .size(side)
+                        .shadow(12.dp, RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(24.dp)),
+                )
             }
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(20.dp))
+            // справа — название, перемотка и кнопки
+            Column(
+                Modifier.fillMaxHeight().weight(0.58f),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                TrackInfo(title, sub, centered = false)
+                Spacer(Modifier.height(if (compact) 2.dp else 12.dp))
+                SeekSection(seek)
+                Controls(
+                    playSize = if (compact) 58.dp else 72.dp,
+                    sideIcon = if (compact) 34.dp else 42.dp,
+                    toggleIcon = 26.dp,
+                )
+                if (!compact) {
+                    Spacer(Modifier.height(4.dp))
+                    TrackCounter()
+                }
+            }
         }
     }
 }
@@ -302,6 +313,7 @@ private fun TopBar(
             Icon(
                 Icons.Rounded.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.minimize),
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(32.dp),
             )
         }
@@ -317,10 +329,16 @@ private fun TopBar(
             Spacer(Modifier.weight(1f))
         }
         IconButton(onClick = onQueue) {
-            Icon(Icons.Rounded.QueueMusic, contentDescription = stringResource(R.string.queue))
+            Icon(
+                Icons.Rounded.QueueMusic,
+                contentDescription = stringResource(R.string.queue),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
         }
         Box {
-            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = null) }
+            IconButton(onClick = { menuOpen = true }) {
+                Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+            }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.queue_count, MusicPlayer.count)) },

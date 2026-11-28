@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -1039,14 +1042,27 @@ private fun HomeContent(
 
         item { SectionTitle(stringResource(R.string.home_tools)) }
         item {
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToolCard(Icons.Rounded.Dns, stringResource(R.string.tool_ftp_server), Modifier.weight(1f)) { vm.push(Screen.FtpServer) }
-                    ToolCard(Icons.Rounded.Cloud, stringResource(R.string.tool_ftp_client), Modifier.weight(1f)) { vm.push(Screen.Remote) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToolCard(Icons.Rounded.PieChart, stringResource(R.string.tool_analyzer), Modifier.weight(1f)) { vm.openAnalyzer() }
-                    ToolCard(Icons.Rounded.Settings, stringResource(R.string.tool_settings), Modifier.weight(1f)) { vm.push(Screen.Settings) }
+            val tools = listOf(
+                ToolTile(Icons.Rounded.Dns, stringResource(R.string.tool_ftp_server)) { vm.push(Screen.FtpServer) },
+                ToolTile(Icons.Rounded.Cloud, stringResource(R.string.tool_ftp_client)) { vm.push(Screen.Remote) },
+                ToolTile(Icons.Rounded.PieChart, stringResource(R.string.tool_analyzer)) { vm.openAnalyzer() },
+                ToolTile(Icons.Rounded.Settings, stringResource(R.string.tool_settings)) { vm.push(Screen.Settings) },
+            )
+            // На узком экране плитки 2×2, на планшете и в альбомной ориентации — все в один ряд.
+            // Плитки одного ряда всегда одной высоты, независимо от длины подписи и языка.
+            BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
+                val perRow = if (maxWidth >= 600.dp) 4 else 2
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (rowTiles in tools.chunked(perRow)) {
+                        Row(
+                            Modifier.height(IntrinsicSize.Max),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            for (t in rowTiles) {
+                                ToolCard(t.icon, t.title, Modifier.weight(1f).fillMaxHeight(), t.onClick)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1073,7 +1089,18 @@ private fun ToolCard(icon: ImageVector, title: String, modifier: Modifier, onCli
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
             Spacer(Modifier.height(10.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            // две строки резервируются всегда: «Подключиться к FTP» переносится, «FTP-сервер» нет,
+            // но плитки при этом остаются одинаковыми по высоте
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
+
+private class ToolTile(val icon: ImageVector, val title: String, val onClick: () -> Unit)
