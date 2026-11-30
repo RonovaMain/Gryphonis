@@ -18,7 +18,9 @@ data class RecentFile(val item: FileItem, val appeared: Long)
  *
  * Обход идёт одним проходом по всем накопителям с одним системным вызовом lstat на запись; корзина,
  * символьные ссылки, а также Android/data и Android/obb (туда всё равно нет доступа) пропускаются.
- * Скрытые файлы и папки учитываются только если включён показ скрытых.
+ * Папки с точкой (.thumbnails, .cache и подобные — туда галерея и другие приложения складывают миниатюры и
+ * метаданные) пропускаются всегда, даже при включённом показе скрытых: это служебные файлы, а не «недавнее».
+ * Скрытые файлы с точкой в имени показываются только если включён показ скрытых.
  */
 object RecentScanner {
 
@@ -38,7 +40,7 @@ object RecentScanner {
             val names = dir.list() ?: return
             for (name in names) {
                 if (!shouldContinue()) return
-                if (name.startsWith(".") && (!showHidden || Trash.isTrashName(name))) continue
+                if (Trash.isTrashName(name)) continue
                 val f = File(dir, name)
                 val st = try {
                     Os.lstat(f.path)
@@ -48,8 +50,10 @@ object RecentScanner {
                 val mode = st.st_mode
                 when {
                     OsConstants.S_ISLNK(mode) -> {}
-                    OsConstants.S_ISDIR(mode) -> if (!isUnreachableAndroidDir(dir, name)) walk(f)
+                    OsConstants.S_ISDIR(mode) ->
+                        if (!name.startsWith(".") && !isUnreachableAndroidDir(dir, name)) walk(f)
                     OsConstants.S_ISREG(mode) -> {
+                        if (name.startsWith(".") && !showHidden) continue
                         val mtime = st.st_mtime * 1000L
                         val appeared = mtime
                         if (appeared >= sinceMs) {

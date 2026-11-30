@@ -1,5 +1,7 @@
 package dev.ronova.gryphonis
 
+import dev.ronova.gryphonis.appearance.AppIconSync
+import dev.ronova.gryphonis.appearance.rememberLook
 import android.graphics.Color as AndroidColor
 import android.content.Intent
 import android.os.Bundle
@@ -31,6 +33,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
+            val look by rememberLook()
+            AppIconSync(applicationContext, settings.palette, look)
             val dark = when (settings.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -45,7 +49,7 @@ class MainActivity : ComponentActivity() {
                 this@MainActivity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
-            GryphonisTheme(darkTheme = dark, dynamicColor = settings.dynamicColor, palette = settings.palette) {
+            GryphonisTheme(darkTheme = dark, dynamicColor = settings.dynamicColor, palette = settings.palette, amoled = look.amoled) {
                 GryphonisRoot(vm)
             }
         }

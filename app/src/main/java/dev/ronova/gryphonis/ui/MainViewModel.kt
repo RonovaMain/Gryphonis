@@ -591,6 +591,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         selected.value = displayed.value.map { it.path }.toSet()
     }
 
+    /** Отмеченное снимается, неотмеченное отмечается. */
+    fun invertSelection() {
+        val sel = selected.value
+        selected.value = displayed.value.map { it.path }.filter { it !in sel }.toSet()
+    }
+
+    /** Имя нельзя: пустое, «.» и «..», с «/» или нулевым символом. */
+    private fun badName(n: String): Boolean =
+        n.isEmpty() || n == "." || n == ".." || n.contains('/') || n.contains('\u0000')
+
     fun clearSelection() {
         selected.value = emptySet()
     }
@@ -813,9 +823,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun rename(item: FileItem, newName: String) {
         if (!ensureAccess()) return
         val name = newName.trim()
-        if (name.isEmpty() || name.contains('/') || name == item.name) return
+        if (name == item.name) return
+        if (badName(name)) {
+            say(R.string.name_invalid)
+            return
+        }
         val target = File(item.file.parentFile, name)
-        if (target.exists()) {
+        // «photo.jpg» → «Photo.jpg»: на некоторых картах/разделах это тот же самый файл, а не конфликт
+        if (target.exists() && !name.equals(item.name, ignoreCase = true)) {
             say(R.string.already_exists)
             return
         }
@@ -831,7 +846,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!ensureAccess()) return
         val dir = currentDir.value ?: return
         val n = name.trim()
-        if (n.isEmpty() || n.contains('/')) return
+        if (badName(n)) {
+            say(R.string.name_invalid)
+            return
+        }
         val target = File(dir, n)
         if (target.exists()) {
             say(R.string.already_exists)

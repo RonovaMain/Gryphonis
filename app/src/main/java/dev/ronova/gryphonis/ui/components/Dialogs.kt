@@ -404,6 +404,7 @@ fun HashDialog(name: String, hash: String, onDismiss: () -> Unit) {
 @Composable
 fun PropertiesDialog(item: FileItem, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val stats by produceState<FileOps.Stats?>(null, item.path) {
         value = withContext(Dispatchers.IO) { FileOps.scan(item.file) }
     }
@@ -433,6 +434,11 @@ fun PropertiesDialog(item: FileItem, onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+        dismissButton = {
+            TextButton(onClick = { clipboard.setText(AnnotatedString(item.file.absolutePath)) }) {
+                Text(stringResource(R.string.prop_copy_path))
+            }
+        },
     )
 }
 

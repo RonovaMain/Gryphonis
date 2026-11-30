@@ -288,7 +288,7 @@ object FileOps {
     ) {
         var found = 0
         val walk = root.walkTopDown().onEnter { dir ->
-            dir == root || (!Trash.isTrashName(dir.name) && (showHidden || !dir.name.startsWith(".")))
+            dir == root || (!isSymlink(dir) && !Trash.isTrashName(dir.name) && (showHidden || !dir.name.startsWith(".")))
         }
         for (f in walk) {
             if (!shouldContinue()) return

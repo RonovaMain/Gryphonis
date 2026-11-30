@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLED teması</string>
+    <string name="look_amoled_sub">Koyu modda saf siyah arka plan. Her renk şemasıyla çalışır</string>
+    <string name="look_icon">Uygulama simgesi</string>
+    <string name="look_icon_default">Varsayılan simge</string>
+    <string name="look_icon_follow">Simge temayı takip etsin</string>
+    <string name="look_icon_follow_sub">Simge rengi renk şemasıyla birlikte değişir</string>
+    <string name="look_icon_note">Başlatıcının simgeyi güncellemesi birkaç saniye sürebilir</string>
+    <string name="icon_coral">Mercan</string>
+    <string name="name_invalid">Bu ada izin verilmiyor</string>
+    <string name="prop_copy_path">Yolu kopyala</string>
+    <string name="menu_invert">Seçimi tersine çevir</string>
+</resources>

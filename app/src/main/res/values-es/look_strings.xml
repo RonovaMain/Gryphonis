@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">Tema AMOLED</string>
+    <string name="look_amoled_sub">Fondo negro puro en modo oscuro. Funciona con cualquier esquema de color</string>
+    <string name="look_icon">Icono de la app</string>
+    <string name="look_icon_default">Icono predeterminado</string>
+    <string name="look_icon_follow">Icono según el tema</string>
+    <string name="look_icon_follow_sub">El color del icono cambia junto con el esquema de color</string>
+    <string name="look_icon_note">Es posible que el launcher tarde unos segundos en actualizar el icono</string>
+    <string name="icon_coral">Coral</string>
+    <string name="name_invalid">Este nombre no está permitido</string>
+    <string name="prop_copy_path">Copiar ruta</string>
+    <string name="menu_invert">Invertir selección</string>
+</resources>

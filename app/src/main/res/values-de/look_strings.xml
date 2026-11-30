@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLED-Design</string>
+    <string name="look_amoled_sub">Rein schwarzer Hintergrund im dunklen Modus. Funktioniert mit jedem Farbschema</string>
+    <string name="look_icon">App-Symbol</string>
+    <string name="look_icon_default">Standardsymbol</string>
+    <string name="look_icon_follow">Symbol folgt dem Design</string>
+    <string name="look_icon_follow_sub">Die Symbolfarbe ändert sich mit dem Farbschema</string>
+    <string name="look_icon_note">Der Launcher braucht möglicherweise einige Sekunden, um das Symbol zu aktualisieren</string>
+    <string name="icon_coral">Koralle</string>
+    <string name="name_invalid">Dieser Name ist nicht zulässig</string>
+    <string name="prop_copy_path">Pfad kopieren</string>
+    <string name="menu_invert">Auswahl umkehren</string>
+</resources>

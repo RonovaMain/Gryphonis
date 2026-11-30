@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLED थीम</string>
+    <string name="look_amoled_sub">डार्क मोड में पूरी तरह काला बैकग्राउंड। किसी भी रंग योजना के साथ काम करता है</string>
+    <string name="look_icon">ऐप आइकन</string>
+    <string name="look_icon_default">डिफ़ॉल्ट आइकन</string>
+    <string name="look_icon_follow">आइकन थीम के अनुसार</string>
+    <string name="look_icon_follow_sub">आइकन का रंग रंग योजना के साथ बदलता है</string>
+    <string name="look_icon_note">लॉन्चर को आइकन अपडेट करने में कुछ सेकंड लग सकते हैं</string>
+    <string name="icon_coral">कोरल</string>
+    <string name="name_invalid">यह नाम अनुमत नहीं है</string>
+    <string name="prop_copy_path">पथ कॉपी करें</string>
+    <string name="menu_invert">चयन उलटें</string>
+</resources>

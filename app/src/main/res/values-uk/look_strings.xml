@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLED-тема</string>
+    <string name="look_amoled_sub">Суцільно чорний фон у темній темі. Працює з будь-якою кольоровою схемою</string>
+    <string name="look_icon">Іконка застосунку</string>
+    <string name="look_icon_default">Іконка за замовчуванням</string>
+    <string name="look_icon_follow">Іконка за темою</string>
+    <string name="look_icon_follow_sub">Колір іконки змінюється разом із кольоровою схемою</string>
+    <string name="look_icon_note">Лаунчеру може знадобитися кілька секунд, щоб оновити іконку</string>
+    <string name="icon_coral">Корал</string>
+    <string name="name_invalid">Таке ім’я недопустиме</string>
+    <string name="prop_copy_path">Копіювати шлях</string>
+    <string name="menu_invert">Інвертувати вибір</string>
+</resources>

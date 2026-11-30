@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLED 主题</string>
+    <string name="look_amoled_sub">深色模式下使用纯黑背景，适用于任何配色方案</string>
+    <string name="look_icon">应用图标</string>
+    <string name="look_icon_default">默认图标</string>
+    <string name="look_icon_follow">图标跟随主题</string>
+    <string name="look_icon_follow_sub">图标颜色随配色方案一起变化</string>
+    <string name="look_icon_note">启动器可能需要几秒钟才会更新图标</string>
+    <string name="icon_coral">珊瑚</string>
+    <string name="name_invalid">不允许使用此名称</string>
+    <string name="prop_copy_path">复制路径</string>
+    <string name="menu_invert">反选</string>
+</resources>

@@ -259,6 +259,14 @@ fun BrowserScreen(vm: MainViewModel) {
                                         vm.share(selectedItems.map { it.file })
                                     },
                                 )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_invert)) },
+                                    leadingIcon = { Icon(Icons.Rounded.SelectAll, contentDescription = null) },
+                                    onClick = {
+                                        moreOpen = false
+                                        vm.invertSelection()
+                                    },
+                                )
                                 if (remoteConnected) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.menu_upload_ftp)) },

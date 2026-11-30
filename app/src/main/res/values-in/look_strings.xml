@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">Tema AMOLED</string>
+    <string name="look_amoled_sub">Latar hitam pekat di mode gelap. Berfungsi dengan skema warna apa pun</string>
+    <string name="look_icon">Ikon aplikasi</string>
+    <string name="look_icon_default">Ikon default</string>
+    <string name="look_icon_follow">Ikon mengikuti tema</string>
+    <string name="look_icon_follow_sub">Warna ikon berubah bersama skema warna</string>
+    <string name="look_icon_note">Peluncur mungkin butuh beberapa detik untuk memperbarui ikon</string>
+    <string name="icon_coral">Koral</string>
+    <string name="name_invalid">Nama ini tidak diizinkan</string>
+    <string name="prop_copy_path">Salin path</string>
+    <string name="menu_invert">Balik pilihan</string>
+</resources>

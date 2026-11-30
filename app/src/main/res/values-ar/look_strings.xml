@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">مظهر AMOLED</string>
+    <string name="look_amoled_sub">خلفية سوداء تمامًا في الوضع الداكن. يعمل مع أي نظام ألوان</string>
+    <string name="look_icon">أيقونة التطبيق</string>
+    <string name="look_icon_default">الأيقونة الافتراضية</string>
+    <string name="look_icon_follow">الأيقونة تتبع المظهر</string>
+    <string name="look_icon_follow_sub">يتغير لون الأيقونة مع نظام الألوان</string>
+    <string name="look_icon_note">قد يستغرق المشغّل بضع ثوانٍ لتحديث الأيقونة</string>
+    <string name="icon_coral">مرجاني</string>
+    <string name="name_invalid">هذا الاسم غير مسموح به</string>
+    <string name="prop_copy_path">نسخ المسار</string>
+    <string name="menu_invert">عكس التحديد</string>
+</resources>

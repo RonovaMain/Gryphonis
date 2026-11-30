@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLEDテーマ</string>
+    <string name="look_amoled_sub">ダークモードで真っ黒な背景にします。どのカラースキームでも使えます</string>
+    <string name="look_icon">アプリアイコン</string>
+    <string name="look_icon_default">デフォルトのアイコン</string>
+    <string name="look_icon_follow">テーマに合わせてアイコンを変更</string>
+    <string name="look_icon_follow_sub">カラースキームに合わせてアイコンの色が変わります</string>
+    <string name="look_icon_note">ランチャーがアイコンを更新するまで数秒かかる場合があります</string>
+    <string name="icon_coral">コーラル</string>
+    <string name="name_invalid">この名前は使用できません</string>
+    <string name="prop_copy_path">パスをコピー</string>
+    <string name="menu_invert">選択を反転</string>
+</resources>

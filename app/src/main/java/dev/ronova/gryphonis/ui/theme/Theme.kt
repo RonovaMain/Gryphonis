@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.theme
 
+import dev.ronova.gryphonis.appearance.toAmoled
 import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -319,15 +320,17 @@ fun GryphonisTheme(
     darkTheme: Boolean,
     dynamicColor: Boolean,
     palette: AppPalette = AppPalette.DEFAULT,
+    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val useDynamic = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val scheme = if (useDynamic) {
+    val baseScheme = if (useDynamic) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
         schemeFor(palette, darkTheme)
     }
+    val scheme = if (amoled && darkTheme) baseScheme.toAmoled() else baseScheme
     val rainbow = !useDynamic && palette == AppPalette.GRYPHONIS
     val extras = remember(scheme, rainbow) { extrasFor(scheme, rainbow) }
     CompositionLocalProvider(LocalGryphExtras provides extras) {

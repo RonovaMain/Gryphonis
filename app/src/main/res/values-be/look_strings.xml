@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLED-тэма</string>
+    <string name="look_amoled_sub">Чыста чорны фон у цёмнай тэме. Працуе з любой каляровай схемай</string>
+    <string name="look_icon">Іконка праграмы</string>
+    <string name="look_icon_default">Іконка па змаўчанні</string>
+    <string name="look_icon_follow">Іконка па тэме</string>
+    <string name="look_icon_follow_sub">Колер іконкі змяняецца разам з каляровай схемай</string>
+    <string name="look_icon_note">Лаўнчару можа спатрэбіцца некалькі секунд, каб абнавіць іконку</string>
+    <string name="icon_coral">Корал</string>
+    <string name="name_invalid">Такая назва недапушчальная</string>
+    <string name="prop_copy_path">Капіраваць шлях</string>
+    <string name="menu_invert">Інвертаваць выбар</string>
+</resources>

@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.screens
 
+import dev.ronova.gryphonis.appearance.LookSettings
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -81,9 +82,9 @@ import androidx.compose.ui.graphics.luminance
 import dev.ronova.gryphonis.util.OpenUtil
 import dev.ronova.gryphonis.util.StorageUtil
 
-private const val AUTHOR_NAME = "RonovaDev"
+private const val AUTHOR_NAME = "Ronova"
 private const val GITHUB_USER = "RonovaMain"
-private const val GITHUB_URL = "https://github.com/RonovaMain"
+private const val GITHUB_URL = "https://github.com/RonovaMain/Gryphonis"
 private const val DONATE_URL = "https://boosty.to/ronovamain/donate"
 
 @Composable
@@ -143,6 +144,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
                     s.dynamicColor,
                 ) { vm.setPref(Keys.DYNAMIC, it) }
             }
+            LookSettings(s.palette)
             SwitchRow(Icons.Rounded.ViewModule, stringResource(R.string.set_grid), null, s.gridView) { vm.setPref(Keys.GRID, it) }
             SwitchRow(
                 Icons.Rounded.Image,

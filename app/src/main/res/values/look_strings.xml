@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_amoled">AMOLED theme</string>
+    <string name="look_amoled_sub">Pure black background in dark mode. Works with any color scheme</string>
+    <string name="look_icon">App icon</string>
+    <string name="look_icon_default">Default icon</string>
+    <string name="look_icon_follow">Icon follows theme</string>
+    <string name="look_icon_follow_sub">The icon color changes together with the color scheme</string>
+    <string name="look_icon_note">Your launcher may take a few seconds to update the icon</string>
+    <string name="icon_coral">Coral</string>
+    <string name="name_invalid">This name is not allowed</string>
+    <string name="prop_copy_path">Copy path</string>
+    <string name="menu_invert">Invert selection</string>
+</resources>
