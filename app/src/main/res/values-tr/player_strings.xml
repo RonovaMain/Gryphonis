@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Karıştırma açık — çalma sırası gösteriliyor</string>
+    <string name="delete_current_track">Parçayı sil</string>
+    <string name="reveal_playing">Çalan parçaya git</string>
+</resources>

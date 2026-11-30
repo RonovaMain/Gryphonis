@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">随机播放已开启 — 显示播放顺序</string>
+    <string name="delete_current_track">删除曲目</string>
+    <string name="reveal_playing">定位到正在播放的曲目</string>
+</resources>

@@ -84,6 +84,7 @@ import dev.ronova.gryphonis.util.StorageUtil
 
 private const val AUTHOR_NAME = "Ronova"
 private const val GITHUB_USER = "RonovaMain"
+private const val GITHUB_PROFILE_URL = "https://github.com/RonovaMain"
 private const val GITHUB_URL = "https://github.com/RonovaMain/Gryphonis"
 private const val DONATE_URL = "https://boosty.to/ronovamain/donate"
 
@@ -223,11 +224,11 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Icons.Rounded.Person,
                 stringResource(R.string.about_author),
                 AUTHOR_NAME,
-            ) { OpenUtil.openUrl(ctx, GITHUB_URL) }
+            ) { OpenUtil.openUrl(ctx, GITHUB_PROFILE_URL) }
             ClickRow(
                 Icons.Rounded.Code,
                 "GitHub",
-                "github.com/$GITHUB_USER",
+                "github.com/$GITHUB_USER/Gryphonis",
                 trailing = Icons.Rounded.OpenInNew,
             ) { OpenUtil.openUrl(ctx, GITHUB_URL) }
             ClickRow(

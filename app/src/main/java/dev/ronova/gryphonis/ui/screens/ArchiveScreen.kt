@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +66,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
+/** Оглавление последнего открытого архива: чтобы при возврате из просмотра файла не читать архив заново. */
+private object ArchiveIndexCache {
+    private var key: String? = null
+    private var value: ArchiveIndex? = null
+
+    private fun keyOf(f: File) = "${f.absolutePath}|${f.lastModified()}|${f.length()}"
+
+    @Synchronized
+    fun get(f: File): ArchiveIndex? = if (key == keyOf(f)) value else null
+
+    @Synchronized
+    fun put(f: File, index: ArchiveIndex) {
+        key = keyOf(f)
+        value = index
+    }
+}
+
 /**
  * Просмотр ZIP без распаковки: заходим в папки архива, отмечаем нужные файлы и либо копируем их
  * (потом закрываем архив и вставляем в любую папку), либо сразу извлекаем в выбранное место.
@@ -74,16 +92,20 @@ import java.io.File
 fun ArchiveScreen(vm: MainViewModel, zipPath: String, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val zip = remember(zipPath) { File(zipPath) }
-    var index by remember(zipPath) { mutableStateOf<ArchiveIndex?>(null) }
+    var index by remember(zipPath) { mutableStateOf(ArchiveIndexCache.get(File(zipPath))) }
     var error by remember(zipPath) { mutableStateOf<String?>(null) }
-    var dir by remember(zipPath) { mutableStateOf("") }
+    // папка внутри архива «сохраняемая»: после просмотра файла из архива возвращаемся в ту же папку
+    var dir by rememberSaveable(zipPath) { mutableStateOf("") }
     var selected by remember(zipPath) { mutableStateOf(setOf<String>()) }
     var menuOpen by remember { mutableStateOf(false) }
     var pickDest by remember { mutableStateOf(false) }
 
     LaunchedEffect(zipPath) {
+        if (index != null) return@LaunchedEffect
         try {
-            index = withContext(Dispatchers.IO) { ArchiveOps.readIndex(zip) }
+            val read = withContext(Dispatchers.IO) { ArchiveOps.readIndex(zip) }
+            ArchiveIndexCache.put(zip, read)
+            index = read
         } catch (e: Exception) {
             error = e.message ?: e.javaClass.simpleName
         }

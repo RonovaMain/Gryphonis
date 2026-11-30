@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Aleatorio activado: se muestra el orden de reproducción</string>
+    <string name="delete_current_track">Eliminar pista</string>
+    <string name="reveal_playing">Ir a la pista en reproducción</string>
+</resources>

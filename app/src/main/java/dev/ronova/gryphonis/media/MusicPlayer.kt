@@ -31,7 +31,12 @@ import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-data class QueueItem(val index: Int, val title: String)
+/**
+ * Строка очереди. [index] — позиция в очереди плеера (она же порядок воспроизведения: при включённом
+ * Shuffle очередь физически перетасована), [id] — путь к файлу или адрес gstream:, [key] — уникальный
+ * ключ строки (id + номер повтора), чтобы список не падал, если один трек стоит в очереди дважды.
+ */
+data class QueueItem(val index: Int, val id: String, val title: String, val key: String)
 
 private suspend fun <T> ListenableFuture<T>.awaitOn(executor: Executor): T =
     suspendCancellableCoroutine { cont ->
@@ -77,8 +82,20 @@ object MusicPlayer {
         private set
     var queue by mutableStateOf<List<QueueItem>>(emptyList())
         private set
+    /** Ключ строки очереди, которая играет сейчас (см. [QueueItem.key]). */
+    var currentKey by mutableStateOf<String?>(null)
+        private set
+    /**
+     * Включён ли Shuffle. Это наш собственный режим: встроенный shuffle ExoPlayer не используется
+     * (он помнит один и тот же случайный порядок и не показывается в очереди), вместо него очередь
+     * плеера перетасовывается по-настоящему при каждом включении.
+     */
     var shuffle by mutableStateOf(false)
         private set
+
+    /** Исходный порядок очереди до перемешивания — чтобы выключение Shuffle вернуло его обратно. */
+    private var originalIds: List<String>? = null
+    private var lastShuffleTap = 0L
     var repeatMode by mutableStateOf(Player.REPEAT_MODE_OFF)
         private set
     var durationMs by mutableStateOf(0L)
@@ -106,17 +123,22 @@ object MusicPlayer {
         index = p.currentMediaItemIndex
         count = p.mediaItemCount
         currentPath = p.currentMediaItem?.mediaId?.takeIf { it.isNotEmpty() }
-        shuffle = p.shuffleModeEnabled
         repeatMode = p.repeatMode
         val d = p.duration
         durationMs = if (d == C.TIME_UNSET || d < 0) 0L else d
         title = p.mediaMetadata.title?.toString()
         artist = p.mediaMetadata.artist?.toString()
         if (rebuildQueue || queue.size != p.mediaItemCount) {
+            val seen = HashMap<String, Int>()
             queue = (0 until p.mediaItemCount).map { i ->
-                QueueItem(i, p.getMediaItemAt(i).mediaMetadata.title?.toString() ?: "…")
+                val item = p.getMediaItemAt(i)
+                val id = item.mediaId
+                val n = (seen[id] ?: 0) + 1
+                seen[id] = n
+                QueueItem(i, id, item.mediaMetadata.title?.toString() ?: "…", "$id#$n")
             }
         }
+        currentKey = queue.getOrNull(index)?.key
     }
 
     private suspend fun awaitController(context: Context): MediaController {
@@ -126,6 +148,8 @@ object MusicPlayer {
         val job = connecting ?: scope.async {
             val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
             val c = MediaController.Builder(app, token).buildAsync().awaitOn(ContextCompat.getMainExecutor(app))
+            // встроенный shuffle ExoPlayer больше не используется (мог остаться включённым с прошлой версии)
+            if (c.shuffleModeEnabled) c.shuffleModeEnabled = false
             c.addListener(listener)
             controller = c
             sync(c, true)
@@ -154,15 +178,20 @@ object MusicPlayer {
             list = list.subList(from, to)
             startIndex -= from
         }
-        val items = list.map { id ->
-            val ref = MediaRef.of(id)
-            MediaItem.Builder()
-                .setMediaId(id)
-                .setUri(ref.uri)
-                .setMediaMetadata(MediaMetadata.Builder().setTitle(ref.nameWithoutExtension).build())
-                .build()
-        }
-        return items to startIndex
+        return list.map { itemFor(it) } to startIndex
+    }
+
+    /**
+     * MediaItem по id трека. Контроллер возвращает элементы очереди без адреса (uri), поэтому при любой
+     * перестановке очереди элементы собираются заново по id.
+     */
+    private fun itemFor(id: String): MediaItem {
+        val ref = MediaRef.of(id)
+        return MediaItem.Builder()
+            .setMediaId(id)
+            .setUri(ref.uri)
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(ref.nameWithoutExtension).build())
+            .build()
     }
 
     /** Играет выбранный файл; [queue] — треки в том порядке, в каком они показаны в списке. */
@@ -181,15 +210,26 @@ object MusicPlayer {
                 val c = awaitController(context)
                 val sameFile = c.mediaItemCount > 0 && c.currentMediaItem?.mediaId == startId
                 if (sameFile) {
-                    val ids = (0 until c.mediaItemCount).map { c.getMediaItemAt(it).mediaId }
-                    if (ids == items.map { it.mediaId }) {
+                    // тот же набор треков (порядок мог поменяться перемешиванием или ручной перестановкой) —
+                    // ничего не трогаем, просто продолжаем играть
+                    val have = (0 until c.mediaItemCount).map { c.getMediaItemAt(it).mediaId }.sorted()
+                    val want = items.map { it.mediaId }.sorted()
+                    if (have == want) {
                         if (!c.isPlaying) c.play()
                         return@launch
                     }
                 }
                 // тот же трек, но другая очередь (например, сменили сортировку) — продолжаем с того же места
                 val resume = if (sameFile) c.currentPosition else 0L
-                c.setMediaItems(items, start, resume)
+                if (shuffle && items.size > 1) {
+                    // Shuffle включён: выбранный трек играет первым, остальные — в новом случайном порядке
+                    originalIds = items.map { it.mediaId }
+                    val rest = items.filterIndexed { i, _ -> i != start }.shuffled()
+                    c.setMediaItems(listOf(items[start]) + rest, 0, resume)
+                } else {
+                    originalIds = null
+                    c.setMediaItems(items, start, resume)
+                }
                 c.prepare()
                 c.play()
             } catch (e: Exception) {
@@ -236,9 +276,78 @@ object MusicPlayer {
         c.play()
     }
 
+    /**
+     * Shuffle: при включении очередь по-настоящему перетасовывается заново (текущий трек остаётся
+     * играть первым, остальные — в новом случайном порядке), так что очередь на экране — это и есть
+     * порядок воспроизведения. При выключении возвращается исходный порядок.
+     */
     fun toggleShuffle() {
         val c = controller ?: return
-        c.shuffleModeEnabled = !c.shuffleModeEnabled
+        val now = System.currentTimeMillis()
+        if (now - lastShuffleTap < 350) return // команды уходят в службу асинхронно — не даём «задвоить»
+        lastShuffleTap = now
+        if (!shuffle) {
+            shuffle = true
+            shuffleAround(c, remember = true)
+        } else {
+            shuffle = false
+            restoreOrder(c)
+        }
+    }
+
+    /** Текущий трек остаётся на месте и играет без пауз, всё остальное убирается и добавляется заново вперемешку. */
+    private fun shuffleAround(c: MediaController, remember: Boolean) {
+        val n = c.mediaItemCount
+        if (n == 0) return
+        val ids = (0 until n).map { c.getMediaItemAt(it).mediaId }
+        if (remember) originalIds = ids
+        if (n < 2) return
+        val cur = c.currentMediaItemIndex.coerceIn(0, n - 1)
+        val others = ids.filterIndexed { i, _ -> i != cur }.shuffled()
+        if (cur < n - 1) c.removeMediaItems(cur + 1, n)
+        if (cur > 0) c.removeMediaItems(0, cur)
+        c.addMediaItems(others.map { itemFor(it) })
+    }
+
+    private fun restoreOrder(c: MediaController) {
+        val orig = originalIds
+        originalIds = null
+        val n = c.mediaItemCount
+        if (orig == null || n < 2) return
+        val cur = c.currentMediaItemIndex.coerceIn(0, n - 1)
+        val nowIds = (0 until n).map { c.getMediaItemAt(it).mediaId }
+        val curId = nowIds[cur]
+        // исходный порядок без треков, которых уже нет в очереди (удалили), плюс добавленные позже — в конец
+        val pool = nowIds.toMutableList()
+        val desired = ArrayList<String>(n)
+        for (id in orig) if (pool.remove(id)) desired.add(id)
+        desired.addAll(pool)
+        val p = desired.indexOf(curId)
+        if (p < 0) return
+        if (cur < n - 1) c.removeMediaItems(cur + 1, n)
+        if (cur > 0) c.removeMediaItems(0, cur)
+        if (p > 0) c.addMediaItems(0, desired.subList(0, p).map { itemFor(it) })
+        if (p < desired.size - 1) c.addMediaItems(desired.subList(p + 1, desired.size).map { itemFor(it) })
+    }
+
+    /** Перетаскивание в очереди: трек с позиции [from] на позицию [to]. */
+    fun move(from: Int, to: Int) {
+        val c = controller ?: return
+        val n = c.mediaItemCount
+        if (from == to || from !in 0 until n || to !in 0 until n) return
+        c.moveMediaItem(from, to)
+    }
+
+    /**
+     * Убирает из очереди текущий трек (нужно перед удалением файла). Если после него есть трек —
+     * плеер сам продолжит со следующего, если очередь опустела — плеер закроется.
+     */
+    fun removeCurrent() {
+        val c = controller ?: return
+        if (c.mediaItemCount == 0) return
+        val id = c.currentMediaItem?.mediaId
+        originalIds = originalIds?.toMutableList()?.also { l -> if (id != null) l.remove(id) }
+        c.removeMediaItem(c.currentMediaItemIndex)
     }
 
     fun cycleRepeat() {
@@ -255,5 +364,6 @@ object MusicPlayer {
         val c = controller ?: return
         c.stop()
         c.clearMediaItems()
+        originalIds = null
     }
 }

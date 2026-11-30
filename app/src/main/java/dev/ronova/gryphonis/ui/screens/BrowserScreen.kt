@@ -52,6 +52,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -91,6 +92,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -130,6 +132,7 @@ import dev.ronova.gryphonis.ui.MainViewModel
 import dev.ronova.gryphonis.ui.Screen
 import dev.ronova.gryphonis.ui.components.CreateDialog
 import dev.ronova.gryphonis.ui.components.DeleteDialog
+import dev.ronova.gryphonis.media.MusicPlayer
 import dev.ronova.gryphonis.ui.components.FileThumb
 import dev.ronova.gryphonis.ui.components.FolderIcon
 import dev.ronova.gryphonis.ui.components.PropertiesDialog
@@ -167,17 +170,18 @@ fun BrowserScreen(vm: MainViewModel) {
     val gridState = rememberLazyGridState()
 
     // «Показать в папке»: после открытия папки прокручиваем список к нужному файлу (один раз на файл)
-    var scrolledFor by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(highlight, items) {
+    val revealTick by vm.revealTick.collectAsStateWithLifecycle()
+    var scrolledFor by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    LaunchedEffect(highlight, items, revealTick) {
         val h = highlight
         if (h == null) {
             scrolledFor = null
             return@LaunchedEffect
         }
-        if (scrolledFor == h) return@LaunchedEffect
+        if (scrolledFor == (h to revealTick)) return@LaunchedEffect
         val index = items.indexOfFirst { it.path == h }
         if (index >= 0) {
-            scrolledFor = h
+            scrolledFor = h to revealTick
             delay(150)
             val target = (index - 2).coerceAtLeast(0)
             if (settings.gridView) gridState.animateScrollToItem(target) else listState.animateScrollToItem(target)
@@ -462,12 +466,31 @@ fun BrowserScreen(vm: MainViewModel) {
             }
         },
         floatingActionButton = {
-            AnimatedVisibility(
-                visible = currentDirectory != null && !selectionMode && !searchOpen,
-                enter = scaleIn(tween(200)) + fadeIn(tween(200)),
-                exit = scaleOut(tween(150)) + fadeOut(tween(150)),
-            ) {
-                FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Rounded.Add, contentDescription = null) }
+            val fabsVisible = currentDirectory != null && !selectionMode && !searchOpen
+            // играет трек с телефона — над «+» появляется кнопка «к играющему треку»
+            val playingPath = MusicPlayer.currentPath
+            val playingFile = remember(playingPath) { playingPath?.takeIf { it.startsWith("/") }?.let { File(it) } }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AnimatedVisibility(
+                    visible = fabsVisible && MusicPlayer.hasMedia && playingFile != null,
+                    enter = scaleIn(tween(200)) + fadeIn(tween(200)),
+                    exit = scaleOut(tween(150)) + fadeOut(tween(150)),
+                ) {
+                    SmallFloatingActionButton(
+                        onClick = { playingFile?.let { vm.locateFile(it) } },
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) {
+                        Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.reveal_playing))
+                    }
+                }
+                AnimatedVisibility(
+                    visible = fabsVisible,
+                    enter = scaleIn(tween(200)) + fadeIn(tween(200)),
+                    exit = scaleOut(tween(150)) + fadeOut(tween(150)),
+                ) {
+                    FloatingActionButton(onClick = { showCreate = true }) { Icon(Icons.Rounded.Add, contentDescription = null) }
+                }
             }
         },
         bottomBar = {

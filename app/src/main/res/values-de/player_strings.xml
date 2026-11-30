@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Zufallswiedergabe an – Reihenfolge der Wiedergabe</string>
+    <string name="delete_current_track">Titel löschen</string>
+    <string name="reveal_playing">Zum laufenden Titel</string>
+</resources>

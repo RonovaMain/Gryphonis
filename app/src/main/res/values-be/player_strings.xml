@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Перамешванне ўключана — паказаны парадак прайгравання</string>
+    <string name="delete_current_track">Выдаліць трэк</string>
+    <string name="reveal_playing">Да трэка, што іграе</string>
+</resources>

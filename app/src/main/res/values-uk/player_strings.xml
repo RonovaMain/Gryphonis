@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Перемішування ввімкнено — показано порядок відтворення</string>
+    <string name="delete_current_track">Видалити трек</string>
+    <string name="reveal_playing">До треку, що грає</string>
+</resources>

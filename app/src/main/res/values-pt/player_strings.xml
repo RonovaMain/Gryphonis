@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Aleatório ativado: mostrando a ordem de reprodução</string>
+    <string name="delete_current_track">Excluir faixa</string>
+    <string name="reveal_playing">Ir para a faixa em reprodução</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Lecture aléatoire activée : ordre de lecture affiché</string>
+    <string name="delete_current_track">Supprimer le titre</string>
+    <string name="reveal_playing">Aller au titre en cours</string>
+</resources>

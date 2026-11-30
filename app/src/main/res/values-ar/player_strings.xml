@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">الخلط مفعّل — يُعرض ترتيب التشغيل</string>
+    <string name="delete_current_track">حذف المقطع</string>
+    <string name="reveal_playing">الانتقال إلى المقطع الجاري</string>
+</resources>

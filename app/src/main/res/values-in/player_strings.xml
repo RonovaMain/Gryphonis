@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Acak aktif — menampilkan urutan putar</string>
+    <string name="delete_current_track">Hapus lagu</string>
+    <string name="reveal_playing">Ke lagu yang diputar</string>
+</resources>

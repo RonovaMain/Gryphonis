@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -125,6 +126,20 @@ fun GryphonisRoot(vm: MainViewModel) {
 
     LaunchedEffect(Unit) { vm.events.collect { snackbar.showSnackbar(it) } }
 
+    val settings by vm.settings.collectAsStateWithLifecycle()
+
+    // Состояние экранов поверх проводника (папка в анализе и в архиве, прокрутка списков) сохраняется,
+    // пока экран открыт: когда поверх него открывают файл и потом возвращаются, он выглядит как раньше.
+    val stateHolder = rememberSaveableStateHolder()
+    val overlayKeys = vm.overlays.mapIndexed { i, s -> "$i:${s.hashCode()}" }
+    val knownKeys = remember { mutableSetOf<String>() }
+    LaunchedEffect(overlayKeys) {
+        val live = overlayKeys.toSet()
+        for (k in knownKeys - live) stateHolder.removeState(k)
+        knownKeys.clear()
+        knownKeys.addAll(live)
+    }
+
     val top = vm.overlays.lastOrNull()
     val showMini = vm.hasAccess && MusicPlayer.hasMedia && top !is Screen.Audio && top !is Screen.Video
 
@@ -166,7 +181,8 @@ fun GryphonisRoot(vm: MainViewModel) {
                     label = "overlay",
                 ) { state ->
                     val screen = state.screen
-                    if (screen != null) Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
+                    if (screen != null) stateHolder.SaveableStateProvider("${state.depth - 1}:${screen.hashCode()}") {
+                      Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
                         when (screen) {
                             is Screen.Settings -> SettingsScreen(vm, onBack = { vm.pop() })
                             is Screen.FtpServer -> FtpServerScreen(vm, onBack = { vm.pop() })
@@ -186,6 +202,12 @@ fun GryphonisRoot(vm: MainViewModel) {
                                 path = screen.path,
                                 onBack = { vm.pop() },
                                 onReveal = { vm.revealInFolder(it) },
+                                trashDays = settings.trashDays,
+                                onDelete = { file, permanent ->
+                                    // сначала убираем трек из очереди (плеер отпускает файл), потом удаляем сам файл
+                                    MusicPlayer.removeCurrent()
+                                    vm.deleteFiles(listOf(file), permanent)
+                                },
                             )
                             is Screen.Video -> VideoPlayerScreen(
                                 startPath = screen.path,
@@ -194,6 +216,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                                 onOpenWith = { vm.openExternalRef(it) },
                             )
                         }
+                      }
                     }
                 }
             }

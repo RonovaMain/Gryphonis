@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">शफ़ल चालू है — चलाने का क्रम दिख रहा है</string>
+    <string name="delete_current_track">ट्रैक हटाएँ</string>
+    <string name="reveal_playing">चल रहे ट्रैक पर जाएँ</string>
+</resources>

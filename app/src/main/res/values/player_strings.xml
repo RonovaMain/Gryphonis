@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">Shuffle is on — showing play order</string>
+    <string name="delete_current_track">Delete track</string>
+    <string name="reveal_playing">Go to playing track</string>
+</resources>

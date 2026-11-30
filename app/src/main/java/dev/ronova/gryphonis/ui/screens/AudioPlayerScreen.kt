@@ -3,10 +3,12 @@ package dev.ronova.gryphonis.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,11 +20,13 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.MoreVert
@@ -37,6 +41,8 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +61,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -62,6 +70,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -74,7 +85,15 @@ import androidx.media3.common.Player
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.media.AudioMeta
 import dev.ronova.gryphonis.media.AudioMetaLoader
+import dev.ronova.gryphonis.data.FileKind
+import dev.ronova.gryphonis.data.toFileItem
 import dev.ronova.gryphonis.media.MusicPlayer
+import dev.ronova.gryphonis.media.QueueItem
+import dev.ronova.gryphonis.ui.components.DeleteDialog
+import dev.ronova.gryphonis.ui.components.FileThumb
+import dev.ronova.gryphonis.ui.components.FileTypeBadge
+import dev.ronova.gryphonis.ui.components.ReorderState
+import dev.ronova.gryphonis.ui.components.rememberReorderState
 import dev.ronova.gryphonis.stream.displayNameOf
 import dev.ronova.gryphonis.ui.components.CoverArt
 import dev.ronova.gryphonis.util.formatClock
@@ -90,8 +109,15 @@ import java.io.File
  * обложка слева, а название, перемотка и кнопки — справа.
  */
 @Composable
-fun AudioPlayerScreen(path: String?, onBack: () -> Unit, onReveal: (File) -> Unit = {}) {
+fun AudioPlayerScreen(
+    path: String?,
+    onBack: () -> Unit,
+    onReveal: (File) -> Unit = {},
+    trashDays: Int = 30,
+    onDelete: (File, Boolean) -> Unit = { _, _ -> },
+) {
     var showQueue by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     var seen by remember { mutableStateOf(false) }
 
     val hasMedia = MusicPlayer.hasMedia
@@ -105,6 +131,8 @@ fun AudioPlayerScreen(path: String?, onBack: () -> Unit, onReveal: (File) -> Uni
         currentPath?.takeIf { it.startsWith("/") }?.let { File(it) }?.takeIf { it.exists() }
     }
     val reveal: (() -> Unit)? = revealFile?.let { f -> { onReveal(f) } }
+    // удалить можно только файл с телефона (трек из архива или с FTP удалять отсюда нельзя)
+    val delete: (() -> Unit)? = revealFile?.let { { confirmDelete = true } }
     val meta by produceState<AudioMeta?>(null, currentPath) {
         value = currentPath?.let { AudioMetaLoader.load(it) }
     }
@@ -171,6 +199,7 @@ fun AudioPlayerScreen(path: String?, onBack: () -> Unit, onReveal: (File) -> Uni
                 onBack = onBack,
                 onQueue = { showQueue = true },
                 onReveal = reveal,
+                onDelete = delete,
                 compact = maxHeight < 380.dp,
             )
         } else {
@@ -183,12 +212,26 @@ fun AudioPlayerScreen(path: String?, onBack: () -> Unit, onReveal: (File) -> Uni
                 onBack = onBack,
                 onQueue = { showQueue = true },
                 onReveal = reveal,
+                onDelete = delete,
             )
         }
     }
     }
 
     if (showQueue) QueueSheet(onDismiss = { showQueue = false })
+
+    val toDelete = revealFile
+    if (confirmDelete && toDelete != null) {
+        DeleteDialog(
+            files = listOf(toDelete),
+            retentionDays = trashDays,
+            onDismiss = { confirmDelete = false },
+            onConfirm = { permanent ->
+                confirmDelete = false
+                onDelete(toDelete, permanent)
+            },
+        )
+    }
 }
 
 private class SeekState(
@@ -213,9 +256,10 @@ private fun PortraitLayout(
     onBack: () -> Unit,
     onQueue: () -> Unit,
     onReveal: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
 ) {
     Column(modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, modifier = Modifier.padding(top = 4.dp))
+        TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, onDelete = onDelete, modifier = Modifier.padding(top = 4.dp))
 
         // Обложка занимает всё свободное место по высоте и никогда не выталкивает кнопки за экран
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -252,11 +296,12 @@ private fun LandscapeLayout(
     onBack: () -> Unit,
     onQueue: () -> Unit,
     onReveal: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
     compact: Boolean,
 ) {
     Column(modifier.padding(horizontal = 16.dp)) {
         // панель сверху на всю ширину: «свернуть» — в левом углу, очередь и меню — в правом
-        TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, modifier = Modifier.padding(top = 4.dp))
+        TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, onDelete = onDelete, modifier = Modifier.padding(top = 4.dp))
         Row(
             Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -304,6 +349,7 @@ private fun TopBar(
     onBack: () -> Unit,
     onQueue: () -> Unit,
     onReveal: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
     showTitle: Boolean = true,
 ) {
@@ -355,6 +401,16 @@ private fun TopBar(
                         onClick = {
                             menuOpen = false
                             onReveal()
+                        },
+                    )
+                }
+                if (onDelete != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.delete_current_track)) },
+                        leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
+                        onClick = {
+                            menuOpen = false
+                            onDelete()
                         },
                     )
                 }
@@ -530,45 +586,162 @@ private fun TrackCounter() {
 
 // ------------------------------------------------------------------ очередь
 
+/**
+ * Очередь. Шторка открывается наполовину, а при прокрутке списка вверх растягивается на весь экран.
+ * Очередь — это и есть порядок воспроизведения: при включённом Shuffle здесь видно перетасованный порядок.
+ * Строки можно перетаскивать за «ручку» справа: так выбирается, какой трек будет следующим.
+ */
 @Composable
 private fun QueueSheet(onDismiss: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (MusicPlayer.index - 2).coerceAtLeast(0))
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (MusicPlayer.index - 1).coerceAtLeast(0))
+
+    // локальная копия очереди: во время перетаскивания строки меняются местами сразу, а в плеер
+    // уходит одна команда «переместить», когда трек отпустили
+    val items = remember { mutableStateListOf<QueueItem>().apply { addAll(MusicPlayer.queue) } }
+    val reorder = rememberReorderState(
+        listState = listState,
+        onSwap = { from, to -> items.add(to, items.removeAt(from)) },
+        onFinished = { from, to -> MusicPlayer.move(from, to) },
+    )
+    val queue = MusicPlayer.queue
+    LaunchedEffect(queue) {
+        if (reorder.draggingIndex == null) {
+            items.clear()
+            items.addAll(queue)
+        }
+    }
+
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Text(
-            stringResource(R.string.queue_count, MusicPlayer.count),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-        )
-        LazyColumn(Modifier.fillMaxWidth(), state = listState) {
-            items(MusicPlayer.queue, key = { it.index }) { q ->
-                val current = q.index == MusicPlayer.index
-                val fg = if (current) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { MusicPlayer.skipTo(q.index) }
-                        .background(if (current) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                        .padding(horizontal = 24.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        if (current) Icons.Rounded.PlayArrow else Icons.Rounded.MusicNote,
-                        contentDescription = null,
-                        tint = if (current) fg else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Text(
-                        q.title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = fg,
-                        fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
-                    )
+        QueueHeader()
+        LazyColumn(
+            Modifier.fillMaxWidth(),
+            state = listState,
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            itemsIndexed(items, key = { _, q -> q.key }) { position, q ->
+                val dragMod = when (position) {
+                    reorder.draggingIndex -> Modifier
+                        .zIndex(1f)
+                        .graphicsLayer { translationY = reorder.draggingOffset }
+                    reorder.settlingIndex -> Modifier
+                        .zIndex(1f)
+                        .graphicsLayer { translationY = reorder.settlingOffset.value }
+                    else -> Modifier.animateItem()
                 }
+                QueueRow(
+                    q = q,
+                    position = position,
+                    current = q.key == MusicPlayer.currentKey,
+                    dragging = position == reorder.draggingIndex,
+                    reorder = reorder,
+                    modifier = dragMod,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun QueueHeader() {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.queue_count, MusicPlayer.count),
+                style = MaterialTheme.typography.titleMedium,
+                color = scheme.onSurface,
+            )
+            if (MusicPlayer.shuffle) {
+                Text(
+                    stringResource(R.string.queue_shuffle_on),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = scheme.primary,
+                )
+            }
+        }
+        FilterChip(
+            selected = MusicPlayer.shuffle,
+            onClick = { MusicPlayer.toggleShuffle() },
+            label = { Text(stringResource(R.string.shuffle)) },
+            leadingIcon = {
+                Icon(
+                    Icons.Rounded.Shuffle,
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            },
+        )
+    }
+}
+
+@Composable
+private fun QueueRow(
+    q: QueueItem,
+    position: Int,
+    current: Boolean,
+    dragging: Boolean,
+    reorder: ReorderState,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val fg = if (current) scheme.onPrimaryContainer else scheme.onSurface
+    val bg = when {
+        dragging -> scheme.surfaceContainerHighest
+        current -> scheme.primaryContainer
+        else -> Color.Transparent
+    }
+    val currentPosition by rememberUpdatedState(position)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(bg)
+            .clickable { MusicPlayer.skipTo(position) }
+            .padding(start = 24.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // обложка трека (для файлов с телефона; у треков из архива и с FTP — значок ноты)
+        val local = q.id.startsWith("/")
+        if (local) {
+            val item = remember(q.id) { File(q.id).toFileItem() }
+            FileThumb(item, showThumbnail = true, modifier = Modifier.size(46.dp))
+        } else {
+            FileTypeBadge(FileKind.AUDIO, Modifier.size(46.dp).clip(RoundedCornerShape(10.dp)))
+        }
+        Spacer(Modifier.width(14.dp))
+        Text(
+            q.title,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodyLarge,
+            color = fg,
+            fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+        )
+        Box(
+            Modifier
+                .size(52.dp)
+                .pointerInput(reorder) {
+                    detectDragGestures(
+                        onDragStart = { reorder.onDragStart(currentPosition) },
+                        onDrag = { change, amount ->
+                            change.consume()
+                            reorder.onDrag(amount.y)
+                        },
+                        onDragEnd = { reorder.onDragEnd() },
+                        onDragCancel = { reorder.onDragEnd() },
+                    )
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Rounded.DragHandle,
+                contentDescription = null,
+                tint = if (current) fg else scheme.onSurfaceVariant,
+            )
         }
     }
 }

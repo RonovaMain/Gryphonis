@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_shuffle_on">シャッフルがオン — 再生順を表示中</string>
+    <string name="delete_current_track">曲を削除</string>
+    <string name="reveal_playing">再生中の曲へ移動</string>
+</resources>

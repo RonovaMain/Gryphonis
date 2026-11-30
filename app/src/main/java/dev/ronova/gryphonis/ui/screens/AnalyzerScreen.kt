@@ -36,9 +36,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,6 +108,24 @@ private fun kindLabel(kind: FileKind): String = stringResource(
     }
 )
 
+/** Результат последнего анализа: чтобы при возврате из просмотра файла не сканировать папку заново. */
+private object AnalysisCache {
+    private var path: String? = null
+    private var version: Int = -1
+    private var value: AnalysisResult? = null
+
+    @Synchronized
+    fun get(path: String, version: Int): AnalysisResult? =
+        if (this.path == path && this.version == version) value else null
+
+    @Synchronized
+    fun put(path: String, version: Int, result: AnalysisResult) {
+        this.path = path
+        this.version = version
+        this.value = result
+    }
+}
+
 /**
  * Анализ места. Можно заходить в подпапки (анализ продолжается внутри), а долгим нажатием
  * выбирать папки и файлы и удалять их прямо отсюда.
@@ -119,33 +137,45 @@ fun AnalyzerScreen(vm: MainViewModel, path: String, onBack: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val version by vm.fsVersion.collectAsStateWithLifecycle()
 
-    var current by remember(path) { mutableStateOf(File(path)) }
-    val stack = remember(path) { mutableStateListOf<File>() }
+    // Папка и стек возврата хранятся «сохраняемо»: когда поверх анализа открывают файл (музыку, текст, видео)
+    // и потом возвращаются назад, экран остаётся в той же папке, а не прыгает в начало.
+    var currentPath by rememberSaveable(path) { mutableStateOf(path) }
+    var stackPaths by rememberSaveable(path) { mutableStateOf(listOf<String>()) }
+    val current = remember(currentPath) { File(currentPath) }
     var scanned by remember(path) { mutableIntStateOf(0) }
-    var result by remember(path) { mutableStateOf<AnalysisResult?>(null) }
+    var result by remember(path) { mutableStateOf<AnalysisResult?>(AnalysisCache.get(currentPath, version)) }
     var selected by remember(path) { mutableStateOf(setOf<String>()) }
     var deleteTargets by remember { mutableStateOf<List<File>?>(null) }
 
     // перечитываем при заходе в папку и после любого удаления/копирования
-    LaunchedEffect(current, version) {
+    LaunchedEffect(currentPath, version) {
+        // результат только что закрытой папки лежит в кэше — повторно не сканируем
+        val cached = AnalysisCache.get(currentPath, version)
+        if (cached != null) {
+            result = cached
+            return@LaunchedEffect
+        }
         result = null
         scanned = 0
-        result = withContext(Dispatchers.IO) {
+        val fresh = withContext(Dispatchers.IO) {
             Analyzer.analyze(current, { isActive }) { scanned = it }
         }
+        AnalysisCache.put(currentPath, version, fresh)
+        result = fresh
     }
 
     fun goInto(folder: File) {
-        stack.add(current)
-        current = folder
+        stackPaths = stackPaths + currentPath
+        currentPath = folder.absolutePath
         selected = emptySet()
     }
 
     fun goBack() {
         when {
             selected.isNotEmpty() -> selected = emptySet()
-            stack.isNotEmpty() -> {
-                current = stack.removeAt(stack.lastIndex)
+            stackPaths.isNotEmpty() -> {
+                currentPath = stackPaths.last()
+                stackPaths = stackPaths.dropLast(1)
                 selected = emptySet()
             }
             else -> onBack()

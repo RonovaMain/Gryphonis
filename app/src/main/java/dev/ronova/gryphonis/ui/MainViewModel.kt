@@ -160,6 +160,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Файл, который нужно показать в папке (прокрутка + подсветка после «Показать в папке»). */
     val highlightPath = MutableStateFlow<String?>(null)
+    /** Растёт при каждом «показать файл в списке» — чтобы проводник прокрутил список и для уже подсвеченного файла. */
+    val revealTick = MutableStateFlow(0)
     private var highlightJob: Job? = null
 
     /** Растёт после каждой завершённой файловой операции — экраны могут перечитать данные. */
@@ -551,10 +553,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         overlays = emptyList()
         openDir(parent)
         highlightJob?.cancel()
+        revealTick.update { it + 1 }
         highlightPath.value = file.absolutePath
         highlightJob = viewModelScope.launch {
             delay(7000)
             highlightPath.value = null
+        }
+    }
+
+    /**
+     * Кнопка «к играющему треку» в проводнике. Трек в открытой папке — просто прокручиваем список к нему
+     * и подсвечиваем (папку не перечитываем); трек в другой папке — открываем её, как «Показать в папке».
+     */
+    fun locateFile(file: File) {
+        if (!ensureAccess()) return
+        val parent = file.parentFile
+        if (parent == null || !file.exists()) {
+            say(R.string.reveal_missing)
+            return
+        }
+        if (overlays.isEmpty() && currentDir.value == parent) {
+            highlightJob?.cancel()
+            revealTick.update { it + 1 }
+            highlightPath.value = file.absolutePath
+            highlightJob = viewModelScope.launch {
+                delay(7000)
+                highlightPath.value = null
+            }
+        } else {
+            revealInFolder(file)
         }
     }
 
