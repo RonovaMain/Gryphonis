@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_find_hint">Знайти</string>
+    <string name="text_replace_hint">Замінити на</string>
+    <string name="text_replace_one">Замінити</string>
+    <string name="text_replace_all">Замінити всі</string>
+    <string name="text_no_matches">Немає збігів</string>
+    <string name="text_bad_regex">Неправильний вираз</string>
+    <string name="text_copy_all">Копіювати все</string>
+    <string name="text_goto_line">Перейти до рядка</string>
+    <string name="text_line_hint">Номер рядка (1–%1$d)</string>
+    <string name="text_syntax">Підсвітка</string>
+    <string name="text_syntax_auto">Визначати автоматично</string>
+    <string name="text_encoding">Кодування</string>
+    <string name="text_font_size">Розмір шрифту</string>
+    <string name="text_wrap">Перенесення рядків</string>
+    <string name="text_line_numbers">Номери рядків</string>
+    <string name="text_unsaved_title">Зберегти зміни?</string>
+    <string name="text_readonly_large">Файл великий (понад 1 МБ): лише читання.</string>
+    <string name="text_truncated_n">Файл дуже великий: показано лише перші %1$d МБ (лише читання).</string>
+    <string name="text_status_lines">Рядків: %1$d</string>
+    <string name="text_status_pos">Рд %1$d, Ст %2$d</string>
+</resources>

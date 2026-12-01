@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_find_hint">Найти</string>
+    <string name="text_replace_hint">Заменить на</string>
+    <string name="text_replace_one">Заменить</string>
+    <string name="text_replace_all">Заменить все</string>
+    <string name="text_no_matches">Нет совпадений</string>
+    <string name="text_bad_regex">Неверное выражение</string>
+    <string name="text_copy_all">Копировать всё</string>
+    <string name="text_goto_line">Перейти к строке</string>
+    <string name="text_line_hint">Номер строки (1–%1$d)</string>
+    <string name="text_syntax">Подсветка</string>
+    <string name="text_syntax_auto">Определять автоматически</string>
+    <string name="text_encoding">Кодировка</string>
+    <string name="text_font_size">Размер шрифта</string>
+    <string name="text_wrap">Перенос строк</string>
+    <string name="text_line_numbers">Номера строк</string>
+    <string name="text_unsaved_title">Сохранить изменения?</string>
+    <string name="text_readonly_large">Файл большой (больше 1 МБ): только чтение.</string>
+    <string name="text_truncated_n">Файл очень большой: показаны только первые %1$d МБ (только чтение).</string>
+    <string name="text_status_lines">Строк: %1$d</string>
+    <string name="text_status_pos">Стр %1$d, Стб %2$d</string>
+</resources>

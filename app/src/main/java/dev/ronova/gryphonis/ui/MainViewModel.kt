@@ -27,6 +27,7 @@ import dev.ronova.gryphonis.data.Trash
 import dev.ronova.gryphonis.data.TrashItem
 import dev.ronova.gryphonis.data.PACKAGE_BUNDLE_EXT
 import dev.ronova.gryphonis.data.kindOf
+import dev.ronova.gryphonis.data.looksLikeText
 import dev.ronova.gryphonis.install.InstallBus
 import dev.ronova.gryphonis.install.PackageInstall
 import dev.ronova.gryphonis.data.toFileItem
@@ -441,7 +442,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             FileKind.IMAGE -> push(Screen.Image(item.path, queue))
             FileKind.TEXT -> push(Screen.Text(item.path, queue))
             FileKind.APK -> openPackage(item.file)
-            else -> if (ArchiveOps.isBrowsable(item.name)) zipTarget.value = item else openExternal(item.file)
+            else -> when {
+                ArchiveOps.isBrowsable(item.name) -> zipTarget.value = item
+                item.kind == FileKind.OTHER && looksLikeText(item.file) -> push(Screen.Text(item.path, listOf(item.path)))
+                else -> openExternal(item.file)
+            }
         }
     }
 
@@ -843,7 +848,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             FileKind.IMAGE -> push(Screen.Image(item.path, queue))
             FileKind.TEXT -> push(Screen.Text(item.path, queue))
             FileKind.APK -> openPackage(file)
-            else -> if (ArchiveOps.isBrowsable(item.name)) push(Screen.Archive(item.path)) else openExternal(file)
+            else -> when {
+                ArchiveOps.isBrowsable(item.name) -> push(Screen.Archive(item.path))
+                item.kind == FileKind.OTHER && looksLikeText(file) -> push(Screen.Text(item.path, queue))
+                else -> openExternal(file)
+            }
         }
     }
 

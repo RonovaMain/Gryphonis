@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_find_hint">Find</string>
+    <string name="text_replace_hint">Replace with</string>
+    <string name="text_replace_one">Replace</string>
+    <string name="text_replace_all">Replace all</string>
+    <string name="text_no_matches">No matches</string>
+    <string name="text_bad_regex">Invalid pattern</string>
+    <string name="text_copy_all">Copy all</string>
+    <string name="text_goto_line">Go to line</string>
+    <string name="text_line_hint">Line number (1–%1$d)</string>
+    <string name="text_syntax">Syntax</string>
+    <string name="text_syntax_auto">Auto-detect</string>
+    <string name="text_encoding">Encoding</string>
+    <string name="text_font_size">Font size</string>
+    <string name="text_wrap">Word wrap</string>
+    <string name="text_line_numbers">Line numbers</string>
+    <string name="text_unsaved_title">Save changes?</string>
+    <string name="text_readonly_large">The file is large (over 1 MB): read-only.</string>
+    <string name="text_truncated_n">The file is very large: showing only the first %1$d MB (read-only).</string>
+    <string name="text_status_lines">Lines: %1$d</string>
+    <string name="text_status_pos">Ln %1$d, Col %2$d</string>
+</resources>

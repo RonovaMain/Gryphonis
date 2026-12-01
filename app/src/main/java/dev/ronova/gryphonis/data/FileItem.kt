@@ -8,9 +8,19 @@ private val IMAGE_EXT = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic"
 private val VIDEO_EXT = setOf("mp4", "mkv", "webm", "avi", "mov", "3gp", "m4v", "flv", "wmv")
 private val AUDIO_EXT = setOf("mp3", "wav", "flac", "ogg", "oga", "opus", "m4a", "aac", "amr", "wma", "mid", "midi")
 private val TEXT_EXT = setOf(
-    "txt", "md", "log", "json", "xml", "csv", "tsv", "ini", "conf", "cfg", "yml", "yaml", "toml",
-    "properties", "kt", "kts", "java", "js", "ts", "py", "sh", "bat", "html", "htm", "css", "c", "h",
-    "cpp", "hpp", "cs", "go", "rs", "php", "sql", "gradle", "srt", "vtt", "lrc", "gitignore", "env",
+    "txt", "md", "markdown", "log", "json", "json5", "jsonl", "xml", "csv", "tsv", "ini", "conf", "cfg", "yml", "yaml",
+    "toml", "properties", "kt", "kts", "java", "js", "mjs", "cjs", "jsx", "ts", "tsx", "vue", "svelte", "py", "pyw",
+    "sh", "bash", "zsh", "fish", "bat", "cmd", "ps1", "html", "htm", "xhtml", "css", "scss", "sass", "less", "c", "h",
+    "cc", "cxx", "cpp", "hh", "hpp", "hxx", "cs", "go", "rs", "php", "rb", "swift", "dart", "scala", "lua", "pl", "pm",
+    "r", "m", "mm", "sql", "gradle", "smali", "aidl", "pro", "cmake", "mk", "make", "srt", "vtt", "ass", "ssa", "sub",
+    "lrc", "gitignore", "gitattributes", "editorconfig", "env", "svg", "xsl", "xslt", "xaml", "plist", "rc", "reg",
+    "desktop", "service", "tex", "bib", "rst", "nfo", "diff", "patch", "lock", "m3u", "m3u8", "pls", "cue", "asm",
+    "s", "vb", "vbs", "ahk", "tpl", "ejs", "hbs", "dockerfile", "list", "csproj", "sln", "iml", "htaccess",
+)
+/** Файлы без расширения, которые точно текстовые. */
+private val TEXT_NAMES = setOf(
+    "readme", "license", "licence", "changelog", "authors", "makefile", "dockerfile", "gemfile", "procfile",
+    "cmakelists.txt", "build", "notice", "todo", "copying",
 )
 private val ARCHIVE_EXT = setOf("zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "tbz", "tbz2", "txz")
 /** Составные пакеты приложений: ZIP с несколькими APK (+ данные игры у XAPK). Ставятся через PackageInstaller. */
@@ -47,6 +57,8 @@ data class FileItem(
 fun File.toFileItem(): FileItem {
     val dir = isDirectory
     val ext = if (dir) "" else extension.lowercase()
+    var kind = kindOf(dir, ext)
+    if (kind == FileKind.OTHER && ext.isEmpty() && name.lowercase() in TEXT_NAMES) kind = FileKind.TEXT
     return FileItem(
         file = this,
         name = name,
@@ -54,7 +66,7 @@ fun File.toFileItem(): FileItem {
         size = if (dir) 0L else length(),
         modified = lastModified(),
         extension = ext,
-        kind = kindOf(dir, ext),
+        kind = kind,
         isHidden = name.startsWith("."),
     )
 }
@@ -77,4 +89,26 @@ fun List<FileItem>.sortedFor(by: SortBy, ascending: Boolean, foldersFirst: Boole
             cmp.compare(a, b)
         }
     })
+}
+
+/**
+ * Похож ли файл с неизвестным расширением на текст: смотрим первые 4 КБ — нет нулевых байтов
+ * и мало управляющих символов. Нужен, чтобы «любой текст» открывался во встроенном редакторе.
+ */
+fun looksLikeText(file: File): Boolean {
+    return try {
+        if (!file.isFile || file.length() == 0L) return file.isFile
+        val buf = ByteArray(4096)
+        val n = file.inputStream().use { it.read(buf) }
+        if (n <= 0) return false
+        var control = 0
+        for (i in 0 until n) {
+            val b = buf[i].toInt() and 0xFF
+            if (b == 0) return false
+            if (b < 9 || (b in 14..31 && b != 27)) control++
+        }
+        control * 100 < n * 2
+    } catch (e: Exception) {
+        false
+    }
 }

@@ -467,12 +467,14 @@ fun BrowserScreen(vm: MainViewModel) {
         },
         floatingActionButton = {
             val fabsVisible = currentDirectory != null && !selectionMode && !searchOpen
-            // играет трек с телефона — над «+» появляется кнопка «к играющему треку»
+            // играет трек из этой папки — над «+» появляется кнопка «к играющему треку»
             val playingPath = MusicPlayer.currentPath
             val playingFile = remember(playingPath) { playingPath?.takeIf { it.startsWith("/") }?.let { File(it) } }
+            // кнопка нужна только в той папке, где лежит играющий трек (он есть в списке)
+            val playingHere = playingFile != null && items.any { it.path == playingFile.absolutePath }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 AnimatedVisibility(
-                    visible = fabsVisible && MusicPlayer.hasMedia && playingFile != null,
+                    visible = fabsVisible && MusicPlayer.hasMedia && playingHere,
                     enter = scaleIn(tween(200)) + fadeIn(tween(200)),
                     exit = scaleOut(tween(150)) + fadeOut(tween(150)),
                 ) {

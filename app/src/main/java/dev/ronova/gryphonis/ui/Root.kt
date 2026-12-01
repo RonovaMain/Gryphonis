@@ -82,6 +82,10 @@ import dev.ronova.gryphonis.util.StorageUtil
 
 private data class OverlayState(val screen: Screen?, val depth: Int)
 
+/** Полноэкранные просмотрщики контента: мини-плеер поверх них не нужен. */
+private fun Screen?.isViewer(): Boolean =
+    this is Screen.Image || this is Screen.Video || this is Screen.Text || this is Screen.Audio
+
 /** Возвращает функцию, которая запрашивает доступ к файлам (экран настроек на Android 11+). */
 @Composable
 fun rememberStorageRequester(onResult: () -> Unit): () -> Unit {
@@ -140,8 +144,10 @@ fun GryphonisRoot(vm: MainViewModel) {
         knownKeys.addAll(live)
     }
 
+    // Мини-плеер живёт только в обычном интерфейсе (проводник и служебные экраны).
+    // Поверх просмотрщиков (фото, видео, текст, сам плеер) он не показывается.
     val top = vm.overlays.lastOrNull()
-    val showMini = vm.hasAccess && MusicPlayer.hasMedia && top !is Screen.Audio && top !is Screen.Video
+    val showMini = vm.hasAccess && MusicPlayer.hasMedia && !top.isViewer()
 
     Column(Modifier.fillMaxSize()) {
         Box(
