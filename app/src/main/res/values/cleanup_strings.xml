@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cleanup -->
+    <string name="tool_cleanup">Cleanup</string>
+    <string name="cleanup_tab_dupes">Duplicates</string>
+    <string name="cleanup_tab_empty">Empty folders</string>
+    <string name="cleanup_tab_large">Large &amp; old</string>
+    <string name="cleanup_scan">Scan</string>
+    <string name="cleanup_rescan">Scan again</string>
+    <string name="cleanup_listing">Looking at files… %1$d</string>
+    <string name="cleanup_comparing">Comparing files… %1$d of %2$d</string>
+    <string name="cleanup_dupes_hint">Finds files with identical content, even if their names differ. Choose which copies to delete — at least one copy of each file always stays.</string>
+    <string name="cleanup_min_size">Min size</string>
+    <string name="cleanup_hidden">Hidden</string>
+    <string name="cleanup_nothing">Nothing found</string>
+    <string name="cleanup_dupes_summary">%1$d groups · up to %2$s can be freed</string>
+    <string name="cleanup_keep_oldest">Keep oldest</string>
+    <string name="cleanup_keep_newest">Keep newest</string>
+    <string name="cleanup_clear">Clear</string>
+    <string name="cleanup_selected">Selected: %1$d · %2$s</string>
+    <string name="cleanup_selected_n">Selected: %1$d</string>
+    <string name="cleanup_keep_one">At least one copy of each file must stay</string>
+    <string name="cleanup_copies">%1$d copies · %2$s each</string>
+    <string name="cleanup_empty_summary">Empty folders: %1$d</string>
+    <string name="cleanup_select_all">Select all</string>
+    <string name="cleanup_larger_than">Larger than</string>
+    <string name="cleanup_not_modified">Not modified for</string>
+    <string name="cleanup_any_age">Any time</string>
+    <string name="cleanup_days">%1$d days</string>
+    <string name="cleanup_year">1 year</string>
+    <string name="cleanup_large_summary">%1$d files · %2$s</string>
+    <string name="cleanup_modified">Modified: %1$s</string>
+
+    <!-- Batch rename -->
+    <string name="menu_batch_rename">Batch rename</string>
+    <string name="batch_title">Batch rename</string>
+    <string name="batch_mode_template">Template</string>
+    <string name="batch_mode_replace">Find &amp; replace</string>
+    <string name="batch_mode_case">Case</string>
+    <string name="batch_mode_add">Prefix &amp; suffix</string>
+    <string name="batch_template">Name template</string>
+    <string name="batch_template_hint">{name} — original name, {n} — number, {date} and {time} — modified date and time, {parent} — folder name. The extension is kept.</string>
+    <string name="batch_start">Start</string>
+    <string name="batch_step">Step</string>
+    <string name="batch_digits">Digits (0 = auto)</string>
+    <string name="batch_find">Find</string>
+    <string name="batch_replace_with">Replace with</string>
+    <string name="batch_match_case">Match case</string>
+    <string name="batch_regex">Regex</string>
+    <string name="batch_include_ext">With extension</string>
+    <string name="batch_case_lower">lowercase</string>
+    <string name="batch_case_upper">UPPERCASE</string>
+    <string name="batch_case_title">Title Case</string>
+    <string name="batch_case_sentence">Sentence case</string>
+    <string name="batch_ext_keep">Extension: as is</string>
+    <string name="batch_ext_lower">Extension: lower</string>
+    <string name="batch_ext_upper">Extension: UPPER</string>
+    <string name="batch_prefix">Prefix</string>
+    <string name="batch_suffix">Suffix (before extension)</string>
+    <string name="batch_summary">Will be renamed: %1$d of %2$d</string>
+    <string name="batch_conflicts">Conflicts: %1$d</string>
+    <string name="batch_apply">Rename %1$d</string>
+    <string name="batch_status_dup">duplicate</string>
+    <string name="batch_status_exists">exists</string>
+    <string name="batch_status_invalid">invalid</string>
+    <string name="batch_renamed">Renamed: %1$d</string>
+    <string name="batch_renamed_partial">Renamed: %1$d, failed: %2$d</string>
+</resources>

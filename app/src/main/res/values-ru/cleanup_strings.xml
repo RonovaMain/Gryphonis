@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Чистка -->
+    <string name="tool_cleanup">Очистка</string>
+    <string name="cleanup_tab_dupes">Дубликаты</string>
+    <string name="cleanup_tab_empty">Пустые папки</string>
+    <string name="cleanup_tab_large">Старые крупные</string>
+    <string name="cleanup_scan">Искать</string>
+    <string name="cleanup_rescan">Искать снова</string>
+    <string name="cleanup_listing">Просматриваю файлы… %1$d</string>
+    <string name="cleanup_comparing">Сравниваю файлы… %1$d из %2$d</string>
+    <string name="cleanup_dupes_hint">Находит файлы с одинаковым содержимым, даже если названия разные. Выберите, какие копии удалить — хотя бы одна копия каждого файла всегда остаётся.</string>
+    <string name="cleanup_min_size">Размер от</string>
+    <string name="cleanup_hidden">Скрытые</string>
+    <string name="cleanup_nothing">Ничего не найдено</string>
+    <string name="cleanup_dupes_summary">Групп: %1$d · можно освободить до %2$s</string>
+    <string name="cleanup_keep_oldest">Оставить старые</string>
+    <string name="cleanup_keep_newest">Оставить новые</string>
+    <string name="cleanup_clear">Сбросить</string>
+    <string name="cleanup_selected">Выбрано: %1$d · %2$s</string>
+    <string name="cleanup_selected_n">Выбрано: %1$d</string>
+    <string name="cleanup_keep_one">Хотя бы одна копия каждого файла должна остаться</string>
+    <string name="cleanup_copies">Копий: %1$d · по %2$s</string>
+    <string name="cleanup_empty_summary">Пустых папок: %1$d</string>
+    <string name="cleanup_select_all">Выбрать все</string>
+    <string name="cleanup_larger_than">Больше</string>
+    <string name="cleanup_not_modified">Не менялись</string>
+    <string name="cleanup_any_age">Неважно</string>
+    <string name="cleanup_days">%1$d дн.</string>
+    <string name="cleanup_year">1 год</string>
+    <string name="cleanup_large_summary">Файлов: %1$d · %2$s</string>
+    <string name="cleanup_modified">Изменён: %1$s</string>
+
+    <!-- Пакетное переименование -->
+    <string name="menu_batch_rename">Пакетное переименование</string>
+    <string name="batch_title">Пакетное переименование</string>
+    <string name="batch_mode_template">Шаблон</string>
+    <string name="batch_mode_replace">Найти и заменить</string>
+    <string name="batch_mode_case">Регистр</string>
+    <string name="batch_mode_add">Приставка и окончание</string>
+    <string name="batch_template">Шаблон имени</string>
+    <string name="batch_template_hint">{name} — прежнее имя, {n} — номер, {date} и {time} — дата и время изменения, {parent} — имя папки. Расширение сохраняется.</string>
+    <string name="batch_start">Начать с</string>
+    <string name="batch_step">Шаг</string>
+    <string name="batch_digits">Знаков (0 = авто)</string>
+    <string name="batch_find">Найти</string>
+    <string name="batch_replace_with">Заменить на</string>
+    <string name="batch_match_case">Учитывать регистр</string>
+    <string name="batch_regex">Регулярное выражение</string>
+    <string name="batch_include_ext">С расширением</string>
+    <string name="batch_case_lower">строчные</string>
+    <string name="batch_case_upper">ЗАГЛАВНЫЕ</string>
+    <string name="batch_case_title">Каждое Слово</string>
+    <string name="batch_case_sentence">Как в предложении</string>
+    <string name="batch_ext_keep">Расширение: как есть</string>
+    <string name="batch_ext_lower">Расширение: строчные</string>
+    <string name="batch_ext_upper">Расширение: ЗАГЛАВНЫЕ</string>
+    <string name="batch_prefix">Приставка</string>
+    <string name="batch_suffix">Окончание (перед расширением)</string>
+    <string name="batch_summary">Будет переименовано: %1$d из %2$d</string>
+    <string name="batch_conflicts">Конфликтов: %1$d</string>
+    <string name="batch_apply">Переименовать (%1$d)</string>
+    <string name="batch_status_dup">повтор</string>
+    <string name="batch_status_exists">уже есть</string>
+    <string name="batch_status_invalid">нельзя</string>
+    <string name="batch_renamed">Переименовано: %1$d</string>
+    <string name="batch_renamed_partial">Переименовано: %1$d, не удалось: %2$d</string>
+</resources>

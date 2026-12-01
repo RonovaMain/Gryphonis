@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Очищення -->
+    <string name="tool_cleanup">Очищення</string>
+    <string name="cleanup_tab_dupes">Дублікати</string>
+    <string name="cleanup_tab_empty">Порожні теки</string>
+    <string name="cleanup_tab_large">Старі великі</string>
+    <string name="cleanup_scan">Шукати</string>
+    <string name="cleanup_rescan">Шукати знову</string>
+    <string name="cleanup_listing">Переглядаю файли… %1$d</string>
+    <string name="cleanup_comparing">Порівнюю файли… %1$d з %2$d</string>
+    <string name="cleanup_dupes_hint">Знаходить файли з однаковим вмістом, навіть якщо назви різні. Виберіть, які копії видалити — принаймні одна копія кожного файлу завжди залишається.</string>
+    <string name="cleanup_min_size">Розмір від</string>
+    <string name="cleanup_hidden">Приховані</string>
+    <string name="cleanup_nothing">Нічого не знайдено</string>
+    <string name="cleanup_dupes_summary">Груп: %1$d · можна звільнити до %2$s</string>
+    <string name="cleanup_keep_oldest">Залишити старі</string>
+    <string name="cleanup_keep_newest">Залишити нові</string>
+    <string name="cleanup_clear">Скинути</string>
+    <string name="cleanup_selected">Вибрано: %1$d · %2$s</string>
+    <string name="cleanup_selected_n">Вибрано: %1$d</string>
+    <string name="cleanup_keep_one">Принаймні одна копія кожного файлу має залишитися</string>
+    <string name="cleanup_copies">Копій: %1$d · по %2$s</string>
+    <string name="cleanup_empty_summary">Порожніх тек: %1$d</string>
+    <string name="cleanup_select_all">Вибрати всі</string>
+    <string name="cleanup_larger_than">Більше</string>
+    <string name="cleanup_not_modified">Не змінювались</string>
+    <string name="cleanup_any_age">Неважливо</string>
+    <string name="cleanup_days">%1$d дн.</string>
+    <string name="cleanup_year">1 рік</string>
+    <string name="cleanup_large_summary">Файлів: %1$d · %2$s</string>
+    <string name="cleanup_modified">Змінено: %1$s</string>
+
+    <!-- Пакетне перейменування -->
+    <string name="menu_batch_rename">Пакетне перейменування</string>
+    <string name="batch_title">Пакетне перейменування</string>
+    <string name="batch_mode_template">Шаблон</string>
+    <string name="batch_mode_replace">Знайти й замінити</string>
+    <string name="batch_mode_case">Регістр</string>
+    <string name="batch_mode_add">Префікс і закінчення</string>
+    <string name="batch_template">Шаблон імені</string>
+    <string name="batch_template_hint">{name} — попереднє ім’я, {n} — номер, {date} і {time} — дата й час зміни, {parent} — назва теки. Розширення зберігається.</string>
+    <string name="batch_start">Почати з</string>
+    <string name="batch_step">Крок</string>
+    <string name="batch_digits">Знаків (0 = авто)</string>
+    <string name="batch_find">Знайти</string>
+    <string name="batch_replace_with">Замінити на</string>
+    <string name="batch_match_case">Враховувати регістр</string>
+    <string name="batch_regex">Регулярний вираз</string>
+    <string name="batch_include_ext">З розширенням</string>
+    <string name="batch_case_lower">малі літери</string>
+    <string name="batch_case_upper">ВЕЛИКІ ЛІТЕРИ</string>
+    <string name="batch_case_title">Кожне Слово</string>
+    <string name="batch_case_sentence">Як у реченні</string>
+    <string name="batch_ext_keep">Розширення: як є</string>
+    <string name="batch_ext_lower">Розширення: малі</string>
+    <string name="batch_ext_upper">Розширення: ВЕЛИКІ</string>
+    <string name="batch_prefix">Префікс</string>
+    <string name="batch_suffix">Закінчення (перед розширенням)</string>
+    <string name="batch_summary">Буде перейменовано: %1$d з %2$d</string>
+    <string name="batch_conflicts">Конфліктів: %1$d</string>
+    <string name="batch_apply">Перейменувати (%1$d)</string>
+    <string name="batch_status_dup">повтор</string>
+    <string name="batch_status_exists">вже є</string>
+    <string name="batch_status_invalid">не можна</string>
+    <string name="batch_renamed">Перейменовано: %1$d</string>
+    <string name="batch_renamed_partial">Перейменовано: %1$d, не вдалося: %2$d</string>
+</resources>

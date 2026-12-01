@@ -247,6 +247,16 @@ fun BrowserScreen(vm: MainViewModel) {
                                         },
                                     )
                                 }
+                                if (single == null && selectedItems.size > 1) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_batch_rename)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
+                                        onClick = {
+                                            moreOpen = false
+                                            vm.openBatchRename()
+                                        },
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.menu_zip)) },
                                     leadingIcon = { Icon(Icons.Rounded.Archive, contentDescription = null) },

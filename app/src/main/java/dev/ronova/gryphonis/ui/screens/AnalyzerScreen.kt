@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -218,6 +219,11 @@ fun AnalyzerScreen(vm: MainViewModel, path: String, onBack: () -> Unit) {
                     },
                     navigationIcon = {
                         IconButton(onClick = { goBack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null) }
+                    },
+                    actions = {
+                        IconButton(onClick = { vm.openCleanup(currentPath) }) {
+                            Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.tool_cleanup))
+                        }
                     },
                 )
             }

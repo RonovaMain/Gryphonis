@@ -13,6 +13,8 @@ import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.AppSettings
 import dev.ronova.gryphonis.data.ArchiveOps
+import dev.ronova.gryphonis.data.BatchRename
+import dev.ronova.gryphonis.data.RenamePlanItem
 import dev.ronova.gryphonis.data.ClipHub
 import dev.ronova.gryphonis.data.ExtClip
 import dev.ronova.gryphonis.data.FileItem
@@ -74,6 +76,8 @@ sealed interface Screen {
     data object QuickAccess : Screen
     data class Archive(val path: String) : Screen
     data class Analyzer(val path: String) : Screen
+    data class Cleanup(val path: String) : Screen
+    data class BatchRename(val paths: List<String>) : Screen
     data class Text(val path: String, val queue: List<String> = emptyList()) : Screen
     data class Image(val path: String, val queue: List<String> = emptyList()) : Screen
     data class Audio(val path: String?) : Screen
@@ -512,6 +516,45 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!ensureAccess()) return
         val p = currentDir.value ?: StorageUtil.internalRoot()
         push(Screen.Analyzer(p.absolutePath))
+    }
+
+    // ---------------------------------------------------------------- чистка места
+    private var cleanup: CleanupSession? = null
+
+    /** Открывает чистку для папки [path] (поиск начинается заново). */
+    fun openCleanup(path: String) {
+        if (!ensureAccess()) return
+        cleanup?.cancelAll()
+        cleanup = CleanupSession(File(path), viewModelScope)
+        push(Screen.Cleanup(path))
+    }
+
+    /** Текущий сеанс чистки; пока на экране что-то поверх (просмотр файла), результаты сохраняются. */
+    fun cleanupFor(path: String): CleanupSession {
+        val c = cleanup
+        if (c != null && c.root.absolutePath == path) return c
+        val n = CleanupSession(File(path), viewModelScope)
+        cleanup = n
+        return n
+    }
+
+    // ---------------------------------------------------------------- пакетное переименование
+    fun openBatchRename() {
+        val files = selectedFiles()
+        if (files.size < 2) return
+        push(Screen.BatchRename(files.map { it.absolutePath }))
+    }
+
+    fun batchRename(plan: List<RenamePlanItem>) {
+        if (!ensureAccess()) return
+        viewModelScope.launch {
+            val (ok, failed) = withContext(Dispatchers.IO) { BatchRename.execute(plan) }
+            clearSelection()
+            reload(silent = true)
+            fsVersion.update { it + 1 }
+            if (overlays.lastOrNull() is Screen.BatchRename) pop()
+            say(if (failed == 0) R.string.batch_renamed else R.string.batch_renamed_partial, ok, failed)
+        }
     }
 
     // ---------------------------------------------------------------- недавние / переход к файлу

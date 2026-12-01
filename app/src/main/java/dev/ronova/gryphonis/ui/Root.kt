@@ -68,7 +68,9 @@ import dev.ronova.gryphonis.ui.components.ZipChoiceDialog
 import dev.ronova.gryphonis.ui.screens.AnalyzerScreen
 import dev.ronova.gryphonis.ui.screens.ArchiveScreen
 import dev.ronova.gryphonis.ui.screens.AudioPlayerScreen
+import dev.ronova.gryphonis.ui.screens.BatchRenameScreen
 import dev.ronova.gryphonis.ui.screens.BrowserScreen
+import dev.ronova.gryphonis.ui.screens.CleanupScreen
 import dev.ronova.gryphonis.ui.screens.FtpServerScreen
 import dev.ronova.gryphonis.ui.screens.ImageViewerScreen
 import dev.ronova.gryphonis.ui.screens.QuickAccessScreen
@@ -202,6 +204,8 @@ fun GryphonisRoot(vm: MainViewModel) {
                                 path = screen.path,
                                 onBack = { vm.pop() },
                             )
+                            is Screen.Cleanup -> CleanupScreen(vm, screen.path, onBack = { vm.pop() })
+                            is Screen.BatchRename -> BatchRenameScreen(vm, screen.paths, onBack = { vm.pop() })
                             is Screen.Text -> TextViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
                             is Screen.Image -> ImageViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
                             is Screen.Audio -> AudioPlayerScreen(
