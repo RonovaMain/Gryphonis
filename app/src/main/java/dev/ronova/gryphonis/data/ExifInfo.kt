@@ -63,11 +63,11 @@ object ExifInfo {
             val aperture = e.getAttributeDouble(ExifInterface.TAG_F_NUMBER, 0.0).let { v ->
                 if (v > 0.0) "f/" + String.format(Locale.US, "%.1f", v) else null
             }
-            val iso = clean(e.getAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY))
+            val iso = clean(e.getAttribute("PhotographicSensitivity") ?: e.getAttribute("ISOSpeedRatings"))
             val focal = e.getAttributeDouble(ExifInterface.TAG_FOCAL_LENGTH, 0.0).let { v ->
                 if (v > 0.0) String.format(Locale.US, "%.1f mm", v).replace(".0 mm", " mm") else null
             }
-            val lens = clean(e.getAttribute(ExifInterface.TAG_LENS_MODEL))
+            val lens = clean(e.getAttribute("LensModel"))
             val software = clean(e.getAttribute(ExifInterface.TAG_SOFTWARE))
 
             val ll = FloatArray(2)
