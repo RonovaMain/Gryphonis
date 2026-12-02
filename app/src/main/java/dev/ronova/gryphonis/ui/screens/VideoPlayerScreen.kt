@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.OpenInNew
@@ -83,18 +84,24 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.FileKind
+import dev.ronova.gryphonis.media.SubtitleFinder
+import dev.ronova.gryphonis.media.VideoResume
 import dev.ronova.gryphonis.data.kindOf
 import dev.ronova.gryphonis.media.MusicPlayer
 import dev.ronova.gryphonis.stream.AppDataSourceFactory
 import dev.ronova.gryphonis.stream.MediaRef
 import dev.ronova.gryphonis.stream.queueRefs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import java.io.File
 
 private fun Context.findActivity(): Activity? {
@@ -161,6 +168,26 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
     var dragValue by remember { mutableFloatStateOf(0f) }
     var hint by remember { mutableStateOf<String?>(null) }
     var hintId by remember { mutableIntStateOf(0) }
+    var lastId by remember { mutableStateOf<String?>(null) }
+    var textGroups by remember { mutableStateOf<List<Tracks.Group>>(emptyList()) }
+    var subIndex by remember { mutableIntStateOf(-1) }
+
+    fun saveResume(id: String?) {
+        val d = exo.duration
+        if (id != null && d > 0 && d != C.TIME_UNSET) VideoResume.put(ctx, id, exo.currentPosition, d)
+    }
+
+    fun applySubtitle(i: Int) {
+        val b = exo.trackSelectionParameters.buildUpon()
+        if (i < 0 || i >= textGroups.size) {
+            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+        } else {
+            b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+            b.setOverrideForType(TrackSelectionOverride(textGroups[i].mediaTrackGroup, 0))
+        }
+        exo.trackSelectionParameters = b.build()
+        subIndex = if (i < textGroups.size) i else -1
+    }
 
     fun seekBy(delta: Long) {
         val max = if (duration > 0) duration else Long.MAX_VALUE
@@ -204,9 +231,16 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
                 failed = true
                 buffering = false
             }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                val groups = tracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
+                textGroups = groups
+                subIndex = groups.indexOfFirst { it.isSelected }
+            }
         }
         exo.addListener(listener)
         onDispose {
+            saveResume(lastId)
             exo.removeListener(listener)
             exo.release()
         }
@@ -215,7 +249,10 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
     // ---- пауза при уходе приложения в фон
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) exo.pause()
+            if (event == Lifecycle.Event.ON_STOP) {
+                exo.pause()
+                saveResume(lastId)
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -237,20 +274,48 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
     LaunchedEffect(Unit) { MusicPlayer.pause() }
 
     LaunchedEffect(index) {
+        saveResume(lastId)
+        lastId = file.id
         failed = false
         buffering = true
         position = 0L
         duration = 0L
-        exo.setMediaItem(MediaItem.fromUri(file.uri))
+        val local = file.file
+        val subs = if (local != null) withContext(Dispatchers.IO) { SubtitleFinder.find(ctx, local) } else emptyList()
+        val resumeAt = withContext(Dispatchers.IO) { VideoResume.get(ctx, file.id) }
+        val item = MediaItem.Builder()
+            .setUri(file.uri)
+            .setSubtitleConfigurations(
+                subs.mapIndexed { i, sub ->
+                    MediaItem.SubtitleConfiguration.Builder(sub.uri)
+                        .setMimeType(sub.mime)
+                        .setLanguage(sub.language)
+                        .setLabel(sub.label)
+                        .setSelectionFlags(if (i == 0) C.SELECTION_FLAG_DEFAULT else 0)
+                        .build()
+                }
+            )
+            .build()
+        if (resumeAt > 0L) {
+            exo.setMediaItem(item, resumeAt)
+            position = resumeAt
+            hint = "▶ " + ctx.getString(R.string.video_resumed, formatTime(resumeAt))
+            hintId++
+        } else {
+            exo.setMediaItem(item)
+        }
         exo.prepare()
         exo.setPlaybackSpeed(speed)
         exo.playWhenReady = true
     }
 
     LaunchedEffect(Unit) {
+        var tick = 0
         while (true) {
             if (!dragging) position = exo.currentPosition
             delay(250)
+            tick++
+            if (tick % 20 == 0 && exo.isPlaying) saveResume(lastId)
         }
     }
 
@@ -264,7 +329,7 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
 
     LaunchedEffect(hintId) {
         if (hint != null) {
-            delay(700)
+            delay(if (hint?.startsWith("▶") == true) 2200 else 700)
             hint = null
         }
     }
@@ -403,6 +468,22 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
                                 )
                             }
                             HorizontalDivider()
+                            if (textGroups.isNotEmpty()) {
+                                val subLabel = if (subIndex in textGroups.indices) {
+                                    val f = textGroups[subIndex].getTrackFormat(0)
+                                    f.label ?: f.language?.uppercase() ?: "#" + (subIndex + 1)
+                                } else {
+                                    stringResource(R.string.video_subs_off)
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.video_subtitles) + ": " + subLabel) },
+                                    leadingIcon = { Icon(Icons.Rounded.Subtitles, contentDescription = null) },
+                                    onClick = {
+                                        applySubtitle(if (subIndex + 1 >= textGroups.size) -1 else subIndex + 1)
+                                        menuOpen = false
+                                    },
+                                )
+                            }
                             DropdownMenuItem(
                                 text = { Text(stringResource(if (fill) R.string.video_fit else R.string.video_fill)) },
                                 leadingIcon = { Icon(Icons.Rounded.AspectRatio, contentDescription = null) },

@@ -17,7 +17,9 @@ import dev.ronova.gryphonis.data.FtpProfiles
 import dev.ronova.gryphonis.data.ProgressTracker
 import dev.ronova.gryphonis.data.TransferManager
 import dev.ronova.gryphonis.data.TransferResult
+import dev.ronova.gryphonis.ftp.HostKeyStore
 import dev.ronova.gryphonis.ftp.RemoteItem
+import dev.ronova.gryphonis.ftp.RemoteProtocol
 import dev.ronova.gryphonis.ftp.RemoteSession
 import dev.ronova.gryphonis.ftp.joinRemote
 import dev.ronova.gryphonis.ftp.parentRemote
@@ -63,10 +65,19 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
             error = null
             try {
                 withContext(Dispatchers.IO) {
-                    RemoteSession.connect(profile.host.trim(), profile.port, profile.user, plainPassword)
+                    RemoteSession.connect(
+                        RemoteProtocol.fromId(profile.protocol),
+                        profile.host.trim(),
+                        profile.port,
+                        profile.user,
+                        plainPassword,
+                        profile.keyPath.trim(),
+                        HostKeys(getApplication()),
+                    )
                 }
                 if (save) repo.saveFtpProfile(profile.copy(secret = FtpProfiles.seal(plainPassword)))
-                val start = profile.path.trim().ifEmpty { "/" }
+                var start = profile.path.trim().ifEmpty { "/" }
+                if (start == "~") start = withContext(Dispatchers.IO) { RemoteSession.home() }
                 if (!load(start) && start != "/") load("/")
             } catch (e: Exception) {
                 error = e.message ?: e.javaClass.simpleName
@@ -74,6 +85,13 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
                 connecting = false
             }
         }
+    }
+
+    /** Забывает запомненный ключ SFTP-сервера (если сервер переустановили и ключ законно сменился). */
+    fun forgetHostKey(host: String, port: Int) {
+        val id = if (port == 22) host.trim() else "[" + host.trim() + "]:" + port
+        HostKeys(getApplication()).forget(id)
+        say(str(R.string.sftp_key_forgotten))
     }
 
     fun saveProfile(profile: FtpProfile, plainPassword: String) {
@@ -214,5 +232,17 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
                 say(e.message ?: e.javaClass.simpleName)
             }
         }
+    }
+}
+
+/** Отпечатки ключей SFTP-серверов в обычных настройках приложения. */
+private class HostKeys(app: Application) : HostKeyStore {
+    private val prefs = app.getSharedPreferences("sftp_host_keys", android.content.Context.MODE_PRIVATE)
+    override fun get(id: String): String? = prefs.getString(id, null)
+    override fun put(id: String, fingerprint: String) {
+        prefs.edit().putString(id, fingerprint).apply()
+    }
+    override fun forget(id: String) {
+        prefs.edit().remove(id).apply()
     }
 }

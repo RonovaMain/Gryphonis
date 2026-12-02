@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +55,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -91,8 +93,21 @@ import dev.ronova.gryphonis.util.formatDate
 import dev.ronova.gryphonis.util.formatSize
 import java.io.File
 
-private fun effectivePassword(user: String, pass: String): String =
-    if (pass.isEmpty() && (user.isEmpty() || user == "anonymous")) "anonymous@" else pass
+private fun effectivePassword(protocol: String, user: String, pass: String): String =
+    if (protocol == "ftp" && pass.isEmpty() && (user.isEmpty() || user == "anonymous")) "anonymous@" else pass
+
+private fun protocolLabel(protocol: String): String = when (protocol) {
+    "sftp" -> "SFTP"
+    "webdav" -> "WebDAV"
+    else -> "FTP"
+}
+
+private fun profileSubtitle(p: FtpProfile): String {
+    val who = if (p.user.isEmpty()) "" else p.user + "@"
+    val where = if (p.protocol == "webdav") p.host else p.host + ":" + p.port
+    val folder = if (p.path == "/") "" else "  " + p.path
+    return (if (p.protocol == "ftp") "" else protocolLabel(p.protocol) + " · ") + who + where + folder
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -230,13 +245,14 @@ fun RemoteScreen(vm: MainViewModel, onBack: () -> Unit) {
                         connecting = rvm.connecting,
                         error = rvm.error,
                         onConnect = { profile, plain, save ->
-                            rvm.connect(profile, effectivePassword(profile.user, plain), save)
+                            rvm.connect(profile, effectivePassword(profile.protocol, profile.user, plain), save)
                         },
                         onSave = { profile, plain ->
                             rvm.saveProfile(profile, plain)
                             creating = false
                             editing = null
                         },
+                        onForgetKey = { h, port -> rvm.forgetHostKey(h, port) },
                     )
                 }
                 !connected -> {
@@ -269,7 +285,7 @@ fun RemoteScreen(vm: MainViewModel, onBack: () -> Unit) {
                         for (p in settings.ftpProfiles) {
                             Card(
                                 onClick = {
-                                    rvm.connect(p, effectivePassword(p.user, FtpProfiles.password(p)), false)
+                                    rvm.connect(p, effectivePassword(p.protocol, p.user, FtpProfiles.password(p)), false)
                                 },
                                 enabled = !rvm.connecting,
                                 modifier = Modifier.fillMaxWidth(),
@@ -281,7 +297,7 @@ fun RemoteScreen(vm: MainViewModel, onBack: () -> Unit) {
                                     Column(Modifier.weight(1f)) {
                                         Text(p.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text(
-                                            (if (p.user.isEmpty()) "" else p.user + "@") + p.host + ":" + p.port + (if (p.path == "/") "" else "  " + p.path),
+                                            profileSubtitle(p),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -446,27 +462,47 @@ private fun ProfileEditor(
     error: String?,
     onConnect: (FtpProfile, String, Boolean) -> Unit,
     onSave: (FtpProfile, String) -> Unit,
+    onForgetKey: (String, Int) -> Unit,
 ) {
+    var protocol by remember(initial) { mutableStateOf(initial?.protocol ?: "ftp") }
     var name by remember(initial) { mutableStateOf(initial?.name ?: "") }
     var host by remember(initial) { mutableStateOf(initial?.host ?: "") }
     var portText by remember(initial) { mutableStateOf((initial?.port ?: 21).toString()) }
     var user by remember(initial) { mutableStateOf(initial?.user ?: "") }
     var pass by remember(initial) { mutableStateOf(initialPassword) }
     var path by remember(initial) { mutableStateOf(initial?.path ?: "/") }
+    var keyPath by remember(initial) { mutableStateOf(initial?.keyPath ?: "") }
     var save by remember(initial) { mutableStateOf(true) }
 
+    fun defaultPort(p: String): Int = when (p) {
+        "sftp" -> 22
+        "webdav" -> 443
+        else -> 21
+    }
+
+    fun switchProtocol(next: String) {
+        if (next == protocol) return
+        // порт по умолчанию меняем только если пользователь его не правил
+        if (portText.toIntOrNull() == defaultPort(protocol)) portText = defaultPort(next).toString()
+        if (next == "sftp" && path == "/") path = "~"
+        if (next != "sftp" && path == "~") path = "/"
+        protocol = next
+    }
+
     fun build(): FtpProfile {
-        val u = user.trim().ifEmpty { "anonymous" }
+        val u = if (protocol == "ftp") user.trim().ifEmpty { "anonymous" } else user.trim()
         var p = path.trim().ifEmpty { "/" }
-        if (!p.startsWith("/")) p = "/$p"
+        if (p != "~" && !p.startsWith("/")) p = "/$p"
         return FtpProfile(
             id = initial?.id ?: FtpProfiles.newId(),
             name = name.trim(),
             host = host.trim(),
-            port = portText.toIntOrNull() ?: 21,
+            port = portText.toIntOrNull() ?: defaultPort(protocol),
             user = u,
             secret = "",
             path = p,
+            protocol = protocol,
+            keyPath = if (protocol == "sftp") keyPath.trim() else "",
         )
     }
 
@@ -474,6 +510,11 @@ private fun ProfileEditor(
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (id in listOf("ftp", "sftp", "webdav")) {
+                FilterChip(selected = protocol == id, onClick = { switchProtocol(id) }, label = { Text(protocolLabel(id)) })
+            }
+        }
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
@@ -484,19 +525,21 @@ private fun ProfileEditor(
         OutlinedTextField(
             value = host,
             onValueChange = { host = it },
-            label = { Text(stringResource(R.string.remote_host)) },
+            label = { Text(stringResource(if (protocol == "webdav") R.string.remote_webdav_url else R.string.remote_host)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
-            value = portText,
-            onValueChange = { portText = it.filter { c -> c.isDigit() }.take(5) },
-            label = { Text(stringResource(R.string.ftp_port)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (protocol != "webdav") {
+            OutlinedTextField(
+                value = portText,
+                onValueChange = { portText = it.filter { c -> c.isDigit() }.take(5) },
+                label = { Text(stringResource(R.string.ftp_port)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         OutlinedTextField(
             value = user,
             onValueChange = { user = it },
@@ -512,13 +555,34 @@ private fun ProfileEditor(
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
         )
+        if (protocol == "sftp") {
+            OutlinedTextField(
+                value = keyPath,
+                onValueChange = { keyPath = it },
+                label = { Text(stringResource(R.string.sftp_key_path)) },
+                supportingText = { Text(stringResource(R.string.sftp_key_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         OutlinedTextField(
             value = path,
             onValueChange = { path = it },
             label = { Text(stringResource(R.string.ftp_start_folder)) },
+            supportingText = when (protocol) {
+                "sftp" -> ({ Text(stringResource(R.string.sftp_home_hint)) })
+                "webdav" -> ({ Text(stringResource(R.string.webdav_hint)) })
+                else -> null
+            },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (protocol == "sftp") {
+            TextButton(onClick = { onForgetKey(host, portText.toIntOrNull() ?: 22) }, enabled = host.isNotBlank()) {
+                Text(stringResource(R.string.sftp_forget_key))
+            }
+        }
         Row(
             Modifier.fillMaxWidth().clickable { save = !save },
             verticalAlignment = Alignment.CenterVertically,

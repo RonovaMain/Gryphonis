@@ -32,7 +32,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 3
-        versionName = "1.17.3"
+        versionName = "1.18.7"
     }
 
     signingConfigs {
@@ -86,6 +86,8 @@ android {
                 "/META-INF/DEPENDENCIES",
                 "/META-INF/LICENSE*",
                 "/META-INF/NOTICE*",
+                "/META-INF/versions/**",
+                "/META-INF/INDEX.LIST",
             )
         }
     }
@@ -110,6 +112,9 @@ dependencies {
 
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("commons-net:commons-net:3.11.1")
+    // SFTP (SSH) и WebDAV (HTTP)
+    implementation("com.github.mwiede:jsch:0.2.20")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Чтение 7z и tar (tar.gz / tar.bz2 / tar.xz) без распаковки. ZIP читается штатным java.util.zip.
     implementation("org.apache.commons:commons-compress:1.24.0")

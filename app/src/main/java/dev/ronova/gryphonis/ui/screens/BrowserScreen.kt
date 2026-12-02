@@ -160,6 +160,8 @@ fun BrowserScreen(vm: MainViewModel) {
     val recursive by vm.searchRecursive.collectAsStateWithLifecycle()
     val searching by vm.searching.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val view by vm.effectiveSettings.collectAsStateWithLifecycle()
+    val folderViews by vm.folderViews.collectAsStateWithLifecycle()
     val roots by vm.roots.collectAsStateWithLifecycle()
     val remoteConnected by RemoteSession.connected.collectAsStateWithLifecycle()
     val refreshing by vm.refreshing.collectAsStateWithLifecycle()
@@ -184,7 +186,7 @@ fun BrowserScreen(vm: MainViewModel) {
             scrolledFor = h to revealTick
             delay(150)
             val target = (index - 2).coerceAtLeast(0)
-            if (settings.gridView) gridState.animateScrollToItem(target) else listState.animateScrollToItem(target)
+            if (view.gridView) gridState.animateScrollToItem(target) else listState.animateScrollToItem(target)
         }
     }
 
@@ -310,7 +312,7 @@ fun BrowserScreen(vm: MainViewModel) {
                                             },
                                         )
                                         DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.menu_sha)) },
+                                            text = { Text(stringResource(R.string.menu_checksums)) },
                                             leadingIcon = { Icon(Icons.Rounded.Check, contentDescription = null) },
                                             onClick = {
                                                 moreOpen = false
@@ -387,8 +389,8 @@ fun BrowserScreen(vm: MainViewModel) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.menu_grid)) },
                                     leadingIcon = { Icon(Icons.Rounded.ViewModule, contentDescription = null) },
-                                    trailingIcon = { Checkbox(checked = settings.gridView, onCheckedChange = null) },
-                                    onClick = { vm.setPref(Keys.GRID, !settings.gridView) },
+                                    trailingIcon = { Checkbox(checked = view.gridView, onCheckedChange = null) },
+                                    onClick = { vm.setGrid(!view.gridView) },
                                 )
                                 if (currentDirectory != null) {
                                     val marked = currentDirectory.absolutePath in settings.bookmarks
@@ -424,6 +426,25 @@ fun BrowserScreen(vm: MainViewModel) {
                                         onClick = {
                                             menuOpen = false
                                             vm.toggleQuickFolder(currentDirectory)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_folder_view)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ViewModule, contentDescription = null) },
+                                        trailingIcon = {
+                                            Checkbox(checked = currentDirectory.absolutePath in folderViews, onCheckedChange = null)
+                                        },
+                                        onClick = {
+                                            menuOpen = false
+                                            vm.toggleFolderView()
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_add_shortcut)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Folder, contentDescription = null) },
+                                        onClick = {
+                                            menuOpen = false
+                                            vm.pinShortcut(currentDirectory)
                                         },
                                     )
                                     DropdownMenuItem(
@@ -589,7 +610,7 @@ fun BrowserScreen(vm: MainViewModel) {
                     CenterMessage(
                         stringResource(if (searchOpen && query.isNotBlank()) R.string.nothing_found else R.string.folder_empty)
                     )
-                } else if (settings.gridView) {
+                } else if (view.gridView) {
                     LazyVerticalGrid(
                         state = gridState,
                         columns = GridCells.Adaptive(104.dp),
@@ -641,12 +662,12 @@ fun BrowserScreen(vm: MainViewModel) {
     }
     if (showSort) {
         SortDialog(
-            sortBy = settings.sortBy,
-            ascending = settings.sortAscending,
-            foldersFirst = settings.foldersFirst,
-            onSortBy = { vm.setPref(Keys.SORT_BY, it.name) },
-            onAscending = { vm.setPref(Keys.SORT_ASC, it) },
-            onFoldersFirst = { vm.setPref(Keys.FOLDERS_FIRST, it) },
+            sortBy = view.sortBy,
+            ascending = view.sortAscending,
+            foldersFirst = view.foldersFirst,
+            onSortBy = { vm.setSortBy(it) },
+            onAscending = { vm.setSortAscending(it) },
+            onFoldersFirst = { vm.setFoldersFirst(it) },
             onDismiss = { showSort = false },
         )
     }

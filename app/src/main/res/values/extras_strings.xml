@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Checksums -->
+    <string name="menu_checksums">Checksums</string>
+    <string name="calculating_checksums">Calculating checksums</string>
+    <string name="hash_tap_copy">Tap a value to copy it</string>
+    <string name="hash_compare">Compare with…</string>
+    <string name="hash_match">Matches</string>
+    <string name="hash_no_match">Does not match</string>
+
+    <!-- Photo EXIF -->
+    <string name="exif_camera">Camera</string>
+    <string name="exif_lens">Lens</string>
+    <string name="exif_taken">Taken</string>
+    <string name="exif_resolution">Resolution</string>
+    <string name="exif_exposure">Shot settings</string>
+    <string name="exif_software">Software</string>
+    <string name="exif_gps">Location</string>
+    <string name="exif_open_map">Open map</string>
+
+    <!-- Video -->
+    <string name="video_resumed">Resumed from %1$s</string>
+    <string name="video_subtitles">Subtitles</string>
+    <string name="video_subs_off">off</string>
+
+    <!-- Folder -->
+    <string name="menu_folder_view">Own view for this folder</string>
+    <string name="folder_view_saved">This folder will keep its own view and sorting</string>
+    <string name="folder_view_reset">This folder uses the general view again</string>
+    <string name="menu_add_shortcut">Add to home screen</string>
+    <string name="shortcut_unsupported">Your launcher does not support pinned shortcuts</string>
+</resources>

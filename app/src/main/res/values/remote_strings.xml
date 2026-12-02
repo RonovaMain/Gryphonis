@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_webdav_url">Address (URL)</string>
+    <string name="sftp_key_path">Private key file (optional)</string>
+    <string name="sftp_key_hint">With a key, the password field is the key passphrase</string>
+    <string name="sftp_home_hint">~ is the home folder</string>
+    <string name="webdav_hint">Basic authentication; prefer https://</string>
+    <string name="sftp_forget_key">Forget saved server key</string>
+    <string name="sftp_key_forgotten">Saved server key removed</string>
+</resources>

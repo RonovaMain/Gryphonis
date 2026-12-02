@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Контрольные суммы -->
+    <string name="menu_checksums">Контрольные суммы</string>
+    <string name="calculating_checksums">Считаю контрольные суммы</string>
+    <string name="hash_tap_copy">Нажмите на значение, чтобы скопировать</string>
+    <string name="hash_compare">Сравнить с…</string>
+    <string name="hash_match">Совпадает</string>
+    <string name="hash_no_match">Не совпадает</string>
+
+    <!-- EXIF фото -->
+    <string name="exif_camera">Камера</string>
+    <string name="exif_lens">Объектив</string>
+    <string name="exif_taken">Снято</string>
+    <string name="exif_resolution">Разрешение</string>
+    <string name="exif_exposure">Параметры съёмки</string>
+    <string name="exif_software">Программа</string>
+    <string name="exif_gps">Место съёмки</string>
+    <string name="exif_open_map">Открыть на карте</string>
+
+    <!-- Видео -->
+    <string name="video_resumed">Продолжено с %1$s</string>
+    <string name="video_subtitles">Субтитры</string>
+    <string name="video_subs_off">выкл.</string>
+
+    <!-- Папка -->
+    <string name="menu_folder_view">Свой вид для этой папки</string>
+    <string name="folder_view_saved">У этой папки будет свой вид и сортировка</string>
+    <string name="folder_view_reset">Папка снова использует общий вид</string>
+    <string name="menu_add_shortcut">На рабочий стол</string>
+    <string name="shortcut_unsupported">Лаунчер не поддерживает закреплённые ярлыки</string>
+</resources>

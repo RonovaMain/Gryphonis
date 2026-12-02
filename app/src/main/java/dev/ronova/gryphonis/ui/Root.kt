@@ -281,8 +281,8 @@ fun GryphonisRoot(vm: MainViewModel) {
         )
     }
 
-    hash?.let { (name, value) ->
-        HashDialog(name, value) { vm.hashResult.value = null }
+    hash?.let { (name, sums) ->
+        HashDialog(name, sums) { vm.hashResult.value = null }
     }
 }
 

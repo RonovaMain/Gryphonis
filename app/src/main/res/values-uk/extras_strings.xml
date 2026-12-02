@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Контрольні суми -->
+    <string name="menu_checksums">Контрольні суми</string>
+    <string name="calculating_checksums">Рахую контрольні суми</string>
+    <string name="hash_tap_copy">Натисніть на значення, щоб скопіювати</string>
+    <string name="hash_compare">Порівняти з…</string>
+    <string name="hash_match">Збігається</string>
+    <string name="hash_no_match">Не збігається</string>
+
+    <!-- EXIF фото -->
+    <string name="exif_camera">Камера</string>
+    <string name="exif_lens">Об’єктив</string>
+    <string name="exif_taken">Знято</string>
+    <string name="exif_resolution">Роздільність</string>
+    <string name="exif_exposure">Параметри зйомки</string>
+    <string name="exif_software">Програма</string>
+    <string name="exif_gps">Місце зйомки</string>
+    <string name="exif_open_map">Відкрити на мапі</string>
+
+    <!-- Відео -->
+    <string name="video_resumed">Продовжено з %1$s</string>
+    <string name="video_subtitles">Субтитри</string>
+    <string name="video_subs_off">вимк.</string>
+
+    <!-- Тека -->
+    <string name="menu_folder_view">Свій вигляд для цієї теки</string>
+    <string name="folder_view_saved">Ця тека матиме свій вигляд і сортування</string>
+    <string name="folder_view_reset">Тека знову використовує загальний вигляд</string>
+    <string name="menu_add_shortcut">На робочий стіл</string>
+    <string name="shortcut_unsupported">Лаунчер не підтримує закріплені ярлики</string>
+</resources>

@@ -14,7 +14,7 @@
 
 ---
 
-**Gryphonis** is a fast, feature-rich Android file explorer built with **Kotlin** and **Jetpack Compose**. It combines everyday file management, direct archive browsing without extraction, built-in media players, a storage analyzer, and full-featured FTP tools — with zero ads or trackers.
+**Gryphonis** is a fast, feature-rich Android file explorer built with **Kotlin** and **Jetpack Compose**. It combines everyday file management, direct archive browsing without extraction, built-in media players, a storage analyzer, and full-featured FTP/SFTP/WebDAV tools — with zero ads or trackers.
 
 ## Screenshots
 

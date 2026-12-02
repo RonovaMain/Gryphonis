@@ -1,6 +1,10 @@
 package dev.ronova.gryphonis.ui.components
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,6 +56,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.FileItem
+import dev.ronova.gryphonis.data.Checksums
+import dev.ronova.gryphonis.data.ExifData
+import dev.ronova.gryphonis.data.ExifInfo
+import dev.ronova.gryphonis.data.FileKind
 import dev.ronova.gryphonis.data.FileOps
 import dev.ronova.gryphonis.data.SortBy
 import dev.ronova.gryphonis.data.TransferManager
@@ -383,21 +391,48 @@ fun ZipChoiceDialog(
 }
 
 @Composable
-fun HashDialog(name: String, hash: String, onDismiss: () -> Unit) {
+fun HashDialog(name: String, sums: Checksums, onDismiss: () -> Unit) {
     val clipboard = LocalClipboardManager.current
+    var other by remember { mutableStateOf("") }
+    val cleaned = other.filter { it.isLetterOrDigit() }.lowercase()
+    val matched: Boolean? = when {
+        cleaned.isEmpty() -> null
+        cleaned == sums.md5 || cleaned == sums.sha1 || cleaned == sums.sha256 -> true
+        else -> false
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("SHA-256") },
+        title = { Text(stringResource(R.string.menu_checksums)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(hash, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                for ((label, value) in listOf("MD5" to sums.md5, "SHA-1" to sums.sha1, "SHA-256" to sums.sha256)) {
+                    Column(Modifier.clickable { clipboard.setText(AnnotatedString(value)) }) {
+                        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(value, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Text(
+                    stringResource(R.string.hash_tap_copy),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = other,
+                    onValueChange = { other = it },
+                    label = { Text(stringResource(R.string.hash_compare)) },
+                    singleLine = true,
+                    isError = matched == false,
+                    supportingText = {
+                        if (matched != null) {
+                            Text(stringResource(if (matched) R.string.hash_match else R.string.hash_no_match))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
-        dismissButton = {
-            TextButton(onClick = { clipboard.setText(AnnotatedString(hash)) }) { Text(stringResource(R.string.copy)) }
-        },
     )
 }
 
@@ -412,7 +447,7 @@ fun PropertiesDialog(item: FileItem, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(item.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 PropLine(stringResource(R.string.prop_path), item.file.parent ?: "/")
                 PropLine(
                     stringResource(R.string.prop_type),
@@ -431,6 +466,34 @@ fun PropertiesDialog(item: FileItem, onDismiss: () -> Unit) {
                     stringResource(R.string.prop_access),
                     (if (item.file.canRead()) "R" else "-") + (if (item.file.canWrite()) "W" else "-"),
                 )
+                if (item.kind == FileKind.IMAGE) {
+                    val exif by produceState<ExifData?>(null, item.path) {
+                        value = withContext(Dispatchers.IO) { ExifInfo.read(item.file) }
+                    }
+                    val x = exif
+                    if (x != null && !x.isEmpty) {
+                        HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                        x.camera?.let { PropLine(stringResource(R.string.exif_camera), it) }
+                        x.lens?.let { PropLine(stringResource(R.string.exif_lens), it) }
+                        x.taken?.let { PropLine(stringResource(R.string.exif_taken), it) }
+                        x.resolution?.let { PropLine(stringResource(R.string.exif_resolution), it) }
+                        val shot = listOfNotNull(x.exposure, x.aperture, x.iso?.let { "ISO $it" }, x.focal).joinToString("  ·  ")
+                        if (shot.isNotEmpty()) PropLine(stringResource(R.string.exif_exposure), shot)
+                        x.software?.let { PropLine(stringResource(R.string.exif_software), it) }
+                        val lat = x.lat
+                        val lon = x.lon
+                        if (lat != null && lon != null) {
+                            PropLine(stringResource(R.string.exif_gps), String.format(java.util.Locale.US, "%.5f, %.5f", lat, lon))
+                            TextButton(onClick = {
+                                try {
+                                    val uri = Uri.parse("geo:$lat,$lon?q=$lat,$lon")
+                                    ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                } catch (e: Exception) {
+                                }
+                            }) { Text(stringResource(R.string.exif_open_map)) }
+                        }
+                    }
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },

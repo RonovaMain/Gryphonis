@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_webdav_url">Адреса (URL)</string>
+    <string name="sftp_key_path">Файл закритого ключа (необов’язково)</string>
+    <string name="sftp_key_hint">Якщо вказано ключ, поле пароля — це пароль ключа</string>
+    <string name="sftp_home_hint">~ — домашня тека</string>
+    <string name="webdav_hint">Звичайна (Basic) авторизація; краще https://</string>
+    <string name="sftp_forget_key">Забути збережений ключ сервера</string>
+    <string name="sftp_key_forgotten">Збережений ключ сервера видалено</string>
+</resources>

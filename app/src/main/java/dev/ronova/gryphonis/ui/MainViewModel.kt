@@ -12,10 +12,15 @@ import androidx.lifecycle.viewModelScope
 import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.AppSettings
+import dev.ronova.gryphonis.data.SortBy
+import dev.ronova.gryphonis.data.Keys
 import dev.ronova.gryphonis.data.ArchiveOps
 import dev.ronova.gryphonis.data.BatchRename
 import dev.ronova.gryphonis.data.RenamePlanItem
+import dev.ronova.gryphonis.data.Checksums
 import dev.ronova.gryphonis.data.ClipHub
+import dev.ronova.gryphonis.data.FolderView
+import dev.ronova.gryphonis.data.FolderViews
 import dev.ronova.gryphonis.data.ExtClip
 import dev.ronova.gryphonis.data.FileItem
 import dev.ronova.gryphonis.data.FileKind
@@ -35,6 +40,7 @@ import dev.ronova.gryphonis.install.PackageInstall
 import dev.ronova.gryphonis.data.toFileItem
 import dev.ronova.gryphonis.data.sortedFor
 import dev.ronova.gryphonis.ftp.RemoteSession
+import dev.ronova.gryphonis.util.FolderShortcut
 import dev.ronova.gryphonis.media.MusicPlayer
 import dev.ronova.gryphonis.data.ArchiveEntry
 import dev.ronova.gryphonis.data.ArchiveFormat
@@ -147,7 +153,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val searchResults = MutableStateFlow<List<FileItem>?>(null)
     val roots = MutableStateFlow<List<StorageRoot>>(emptyList())
     val zipTarget = MutableStateFlow<FileItem?>(null)
-    val hashResult = MutableStateFlow<Pair<String, String>?>(null)
+    val hashResult = MutableStateFlow<Pair<String, Checksums>?>(null)
     val events = MutableSharedFlow<String>(extraBufferCapacity = 16)
 
     init {
@@ -173,8 +179,79 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val fsVersion = MutableStateFlow(0)
     val extClip: StateFlow<ExtClip?> = ClipHub.state
 
+    // ---------------------------------------------------------------- свой вид для отдельных папок
+    val folderViews = MutableStateFlow(FolderViews.load(app))
+
+    /** Общие настройки, а в папке со своим видом — с её списком/сеткой и сортировкой. */
+    val effectiveSettings: StateFlow<AppSettings> = combine(settings, currentDir, folderViews) { s, dir, views ->
+        val v = dir?.let { views[it.absolutePath] }
+        if (v == null) s else s.copy(gridView = v.grid, sortBy = v.sortBy, sortAscending = v.ascending, foldersFirst = v.foldersFirst)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, settings.value)
+
+    private fun hasOwnView(): Boolean {
+        val dir = currentDir.value ?: return false
+        return folderViews.value.containsKey(dir.absolutePath)
+    }
+
+    private fun updateOwnView(change: (FolderView) -> FolderView) {
+        val dir = currentDir.value ?: return
+        val cur = effectiveSettings.value
+        val old = folderViews.value[dir.absolutePath]
+            ?: FolderView(cur.gridView, cur.sortBy, cur.sortAscending, cur.foldersFirst)
+        val next = folderViews.value + (dir.absolutePath to change(old))
+        folderViews.value = next
+        FolderViews.save(getApplication<Application>(), next)
+    }
+
+    fun setGrid(v: Boolean) {
+        if (hasOwnView()) updateOwnView { it.copy(grid = v) } else setPref(Keys.GRID, v)
+    }
+
+    fun setSortBy(v: SortBy) {
+        if (hasOwnView()) updateOwnView { it.copy(sortBy = v) } else setPref(Keys.SORT_BY, v.name)
+    }
+
+    fun setSortAscending(v: Boolean) {
+        if (hasOwnView()) updateOwnView { it.copy(ascending = v) } else setPref(Keys.SORT_ASC, v)
+    }
+
+    fun setFoldersFirst(v: Boolean) {
+        if (hasOwnView()) updateOwnView { it.copy(foldersFirst = v) } else setPref(Keys.FOLDERS_FIRST, v)
+    }
+
+    /** Включает/выключает свой вид для текущей папки. */
+    fun toggleFolderView() {
+        val dir = currentDir.value ?: return
+        val key = dir.absolutePath
+        if (folderViews.value.containsKey(key)) {
+            val next = folderViews.value - key
+            folderViews.value = next
+            FolderViews.save(getApplication<Application>(), next)
+            say(R.string.folder_view_reset)
+        } else {
+            updateOwnView { it }
+            say(R.string.folder_view_saved)
+        }
+    }
+
+    /** Ярлык текущей папки на рабочий стол. */
+    fun pinShortcut(dir: File) {
+        if (!FolderShortcut.pin(getApplication<Application>(), dir)) say(R.string.shortcut_unsupported)
+    }
+
+    /** Открытие по ярлыку: закрываем всё поверх проводника и заходим в папку. */
+    fun openDirFromShortcut(path: String) {
+        val dir = File(path)
+        if (!dir.isDirectory) {
+            say(R.string.reveal_missing)
+            return
+        }
+        overlays = emptyList()
+        openDir(dir)
+    }
+
     val displayed: StateFlow<List<FileItem>> = combine(
-        rawItems, searchResults, settings, searchQuery, searchRecursive,
+        rawItems, searchResults, effectiveSettings, searchQuery, searchRecursive,
     ) { raw, found, s, q, rec ->
         val query = q.trim()
         var list = when {
@@ -965,15 +1042,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun hash(file: File) {
         if (!ensureAccess()) return
-        var result = ""
+        var result: Checksums? = null
         TransferManager.run(
-            str(R.string.calculating_hash),
+            str(R.string.calculating_checksums),
             true,
             onResult = { r ->
-                if (r is TransferResult.Success) hashResult.value = file.name to result
+                val sums = result
+                if (r is TransferResult.Success && sums != null) hashResult.value = file.name to sums
                 if (r is TransferResult.Cancelled) say(R.string.cancelled)
             },
-        ) { t -> result = FileOps.sha256(file, t) }
+        ) { t -> result = FileOps.checksums(file, t) }
     }
 
     fun uploadSelectedToRemote() {

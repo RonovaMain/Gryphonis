@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN_PLAYER = "open_player"
+        const val EXTRA_OPEN_DIR = "open_dir"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +68,12 @@ class MainActivity : ComponentActivity() {
         if (i.action == Intent.ACTION_VIEW && data != null) {
             i.data = null
             vm.openArchiveUri(data)
+            return
+        }
+        val dir = i.getStringExtra(EXTRA_OPEN_DIR)
+        if (dir != null) {
+            i.removeExtra(EXTRA_OPEN_DIR)
+            vm.openDirFromShortcut(dir)
             return
         }
         if (i.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) {

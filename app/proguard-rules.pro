@@ -21,3 +21,13 @@
 -dontwarn org.osgi.**
 # ContentProvider для стриминга файлов из архивов и FTP
 -keep class dev.ronova.gryphonis.stream.StreamProvider { *; }
+
+# SFTP (JSch): алгоритмы подгружаются по именам классов
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
+-dontwarn org.ietf.jgss.**
+-dontwarn org.slf4j.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn com.sun.jna.**
+-dontwarn org.bouncycastle.**
+-dontwarn javax.naming.**

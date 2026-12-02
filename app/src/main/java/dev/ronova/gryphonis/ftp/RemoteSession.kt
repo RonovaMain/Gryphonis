@@ -40,6 +40,9 @@ object RemoteSession {
     private var user = ""
     private var pass = ""
 
+    // SFTP и WebDAV идут через общий код; FTP остаётся на собственной реализации ниже
+    private var backend: RemoteBackend? = null
+
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
@@ -93,25 +96,50 @@ object RemoteSession {
         return n
     }
 
-    fun connect(h: String, p: Int, u: String, pw: String) {
+    fun connect(h: String, p: Int, u: String, pw: String) = connect(RemoteProtocol.FTP, h, p, u, pw)
+
+    fun connect(
+        protocol: RemoteProtocol,
+        h: String,
+        p: Int,
+        u: String,
+        pw: String,
+        keyPath: String = "",
+        hostKeys: HostKeyStore? = null,
+    ) {
         synchronized(lock) {
             disconnectLocked()
-            host = h
-            port = p
-            user = u
-            pass = pw
-            client = open()
-            cwd = "/"
-            label = "$h:$p"
-            _connected.value = true
+            if (protocol == RemoteProtocol.FTP) {
+                host = h
+                port = p
+                user = u
+                pass = pw
+                client = open()
+                cwd = "/"
+                label = "$h:$p"
+                _connected.value = true
+            } else {
+                val b: RemoteBackend =
+                    if (protocol == RemoteProtocol.SFTP) SftpBackend(h, p, u, pw, keyPath, hostKeys) else WebDavBackend(h, u, pw)
+                b.connect()
+                backend = b
+                cwd = "/"
+                label = if (protocol == RemoteProtocol.SFTP) (if (u.isEmpty()) "" else "$u@") + "$h:$p" else h
+                _connected.value = true
+            }
         }
     }
+
+    /** Папка, с которой начинать: у SFTP — домашняя, у остальных — корень. */
+    fun home(): String = synchronized(lock) { backend?.home() ?: "/" }
 
     fun disconnect() {
         synchronized(lock) { disconnectLocked() }
     }
 
     private fun disconnectLocked() {
+        backend?.close()
+        backend = null
         val c = client
         client = null
         host = ""
@@ -136,6 +164,8 @@ object RemoteSession {
      * для списков и операций. Закрытие потока закрывает соединение.
      */
     fun openStream(path: String, offset: Long = 0L): InputStream {
+        val b = synchronized(lock) { backend?.also { it.ensureConnected() } }
+        if (b != null) return b.openRead(path, offset)
         val cr = synchronized(lock) {
             if (host.isEmpty()) throw IOException("Not connected")
             Creds(host, port, user, pass)
@@ -192,7 +222,15 @@ object RemoteSession {
 
     // ------------------------------------------------------------------ browsing
 
-    fun list(path: String): List<RemoteItem> = synchronized(lock) { listRaw(ensure(), path) }
+    fun list(path: String): List<RemoteItem> = synchronized(lock) {
+        val b = backend
+        if (b != null) {
+            b.ensureConnected()
+            b.list(path)
+        } else {
+            listRaw(ensure(), path)
+        }
+    }
 
     private fun listRaw(c: FTPClient, path: String): List<RemoteItem> {
         if (!c.changeWorkingDirectory(path)) throw IOException("Cannot open $path: " + c.replyString.trim())
@@ -207,18 +245,36 @@ object RemoteSession {
 
     fun mkdir(path: String) {
         synchronized(lock) {
+            val b = backend
+            if (b != null) {
+                b.ensureConnected()
+                b.mkdir(path)
+                return
+            }
             if (!ensure().makeDirectory(path)) throw IOException("Cannot create folder: $path")
         }
     }
 
     fun rename(from: String, to: String) {
         synchronized(lock) {
+            val b = backend
+            if (b != null) {
+                b.ensureConnected()
+                b.rename(from, to)
+                return
+            }
             if (!ensure().rename(from, to)) throw IOException("Cannot rename: $from")
         }
     }
 
     fun delete(items: List<RemoteItem>, t: ProgressTracker) {
         synchronized(lock) {
+            val b = backend
+            if (b != null) {
+                b.ensureConnected()
+                genDelete(b, items, t)
+                return
+            }
             val c = ensure()
             t.begin(items.size.toLong(), items.size)
             for (it in items) {
@@ -245,6 +301,12 @@ object RemoteSession {
 
     fun download(items: List<RemoteItem>, destDir: File, t: ProgressTracker) {
         synchronized(lock) {
+            val b = backend
+            if (b != null) {
+                b.ensureConnected()
+                genDownload(b, items, destDir, t)
+                return
+            }
             val c = ensure()
             var bytes = 0L
             var files = 0
@@ -325,6 +387,12 @@ object RemoteSession {
 
     fun upload(files: List<File>, remoteDir: String, t: ProgressTracker) {
         synchronized(lock) {
+            val b = backend
+            if (b != null) {
+                b.ensureConnected()
+                genUpload(b, files, remoteDir, t)
+                return
+            }
             val c = ensure()
             val stats = files.map { FileOps.scan(it, t) }
             t.begin(stats.sumOf { it.bytes }, stats.sumOf { it.files })
@@ -371,5 +439,131 @@ object RemoteSession {
         }
         out.close()
         if (!c.completePendingCommand()) throw IOException("Upload failed: " + c.replyString.trim())
+    }
+
+    // ------------------------------------------------------------------ SFTP / WebDAV (общий код)
+
+    private fun genDelete(b: RemoteBackend, items: List<RemoteItem>, t: ProgressTracker) {
+        t.begin(items.size.toLong(), items.size)
+        for (it in items) {
+            t.check()
+            t.file(it.name)
+            genDeleteRec(b, it, t)
+            t.add(1)
+            t.fileDone()
+        }
+    }
+
+    private fun genDeleteRec(b: RemoteBackend, item: RemoteItem, t: ProgressTracker) {
+        t.check()
+        if (item.isDir) {
+            for (child in b.list(item.path)) genDeleteRec(b, child, t)
+            b.deleteDir(item.path)
+        } else {
+            b.deleteFile(item.path)
+        }
+    }
+
+    private fun genScan(b: RemoteBackend, path: String, t: ProgressTracker): Pair<Long, Int> {
+        t.check()
+        var bytes = 0L
+        var files = 0
+        for (child in b.list(path)) {
+            if (child.isDir) {
+                val (x, n) = genScan(b, child.path, t)
+                bytes += x
+                files += n
+            } else {
+                bytes += child.size
+                files += 1
+            }
+        }
+        return bytes to files
+    }
+
+    private fun genDownload(b: RemoteBackend, items: List<RemoteItem>, destDir: File, t: ProgressTracker) {
+        var bytes = 0L
+        var files = 0
+        for (item in items) {
+            if (item.isDir) {
+                val (x, n) = genScan(b, item.path, t)
+                bytes += x
+                files += n
+            } else {
+                bytes += item.size
+                files += 1
+            }
+        }
+        t.begin(bytes, files)
+        for (item in items) genDownloadRec(b, item, destDir, t)
+    }
+
+    private fun genDownloadRec(b: RemoteBackend, item: RemoteItem, destDir: File, t: ProgressTracker) {
+        t.check()
+        val target = FileOps.uniqueTarget(destDir, item.name)
+        if (item.isDir) {
+            if (!target.mkdirs()) throw IOException("Cannot create folder: ${target.name}")
+            for (child in b.list(item.path)) genDownloadRec(b, child, target, t)
+            return
+        }
+        t.file(item.name)
+        try {
+            b.openRead(item.path, 0L).use { input ->
+                FileOutputStream(target).use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        t.check()
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        t.add(n.toLong())
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            target.delete()
+            throw e
+        }
+        t.fileDone()
+    }
+
+    private fun genUpload(b: RemoteBackend, files: List<File>, remoteDir: String, t: ProgressTracker) {
+        val stats = files.map { FileOps.scan(it, t) }
+        t.begin(stats.sumOf { it.bytes }, stats.sumOf { it.files })
+        for (f in files) genUploadRec(b, f, remoteDir, t)
+    }
+
+    private fun genUploadRec(b: RemoteBackend, local: File, remoteDir: String, t: ProgressTracker) {
+        t.check()
+        if (FileOps.isSymlink(local)) return
+        val remote = joinRemote(remoteDir, local.name)
+        if (local.isDirectory) {
+            try {
+                b.mkdir(remote)
+            } catch (_: IOException) {
+                // папка уже может существовать
+            }
+            local.listFiles()?.forEach { genUploadRec(b, it, remote, t) }
+            return
+        }
+        t.file(local.name)
+        FileInputStream(local).use { fin ->
+            val counting = object : FilterInputStream(fin) {
+                override fun read(): Int {
+                    val r = super.read()
+                    if (r >= 0) t.add(1)
+                    return r
+                }
+
+                override fun read(buffer: ByteArray, off: Int, len: Int): Int {
+                    t.check()
+                    val n = super.read(buffer, off, len)
+                    if (n > 0) t.add(n.toLong())
+                    return n
+                }
+            }
+            b.write(remote, counting, local.length())
+        }
+        t.fileDone()
     }
 }

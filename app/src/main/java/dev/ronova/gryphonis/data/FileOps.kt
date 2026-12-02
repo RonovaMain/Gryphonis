@@ -318,4 +318,28 @@ object FileOps {
         }
         return md.digest().joinToString("") { "%02x".format(it) }
     }
+
+    /** MD5, SHA-1 и SHA-256 за один проход по файлу. */
+    fun checksums(file: File, t: ProgressTracker): Checksums {
+        t.begin(file.length(), 1)
+        t.file(file.name)
+        val md5 = MessageDigest.getInstance("MD5")
+        val sha1 = MessageDigest.getInstance("SHA-1")
+        val sha256 = MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buf = ByteArray(BUF)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md5.update(buf, 0, n)
+                sha1.update(buf, 0, n)
+                sha256.update(buf, 0, n)
+                t.add(n.toLong())
+            }
+        }
+        fun hex(d: ByteArray) = d.joinToString("") { "%02x".format(it) }
+        return Checksums(hex(md5.digest()), hex(sha1.digest()), hex(sha256.digest()))
+    }
 }
+
+data class Checksums(val md5: String, val sha1: String, val sha256: String)
