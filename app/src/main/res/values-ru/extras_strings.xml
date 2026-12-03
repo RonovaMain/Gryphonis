@@ -17,6 +17,8 @@
     <string name="exif_software">Программа</string>
     <string name="exif_gps">Место съёмки</string>
     <string name="exif_open_map">Открыть на карте</string>
+    <string name="photo_info">О фото</string>
+    <string name="exif_none">В этом фото нет данных съёмки (EXIF)</string>
 
     <!-- Видео -->
     <string name="video_resumed">Продолжено с %1$s</string>

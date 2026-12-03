@@ -2,6 +2,7 @@ package dev.ronova.gryphonis.data
 
 import android.graphics.BitmapFactory
 import android.media.ExifInterface
+import dev.ronova.gryphonis.stream.MediaRef
 import java.io.File
 import java.util.Locale
 
@@ -28,9 +29,26 @@ object ExifInfo {
 
     private fun clean(s: String?): String? = s?.trim()?.trim('\u0000')?.takeIf { it.isNotEmpty() }
 
-    fun read(file: File): ExifData? {
+    fun read(file: File): ExifData? = try {
+        parse(ExifInterface(file.absolutePath)) { o -> BitmapFactory.decodeFile(file.absolutePath, o) }
+    } catch (ex: Exception) {
+        null
+    }
+
+    /** Для фото с телефона, из архива или с FTP: читается потоком, ничего не копируется. */
+    fun read(ref: MediaRef): ExifData? {
+        ref.file?.let { return read(it) }
         return try {
-            val e = ExifInterface(file.absolutePath)
+            ref.open().use { input ->
+                parse(ExifInterface(input)) { o -> ref.open().use { s -> BitmapFactory.decodeStream(s, null, o) } }
+            }
+        } catch (ex: Exception) {
+            null
+        }
+    }
+
+    private fun parse(e: ExifInterface, decodeBounds: (BitmapFactory.Options) -> Unit): ExifData? {
+        return try {
 
             val make = clean(e.getAttribute(ExifInterface.TAG_MAKE))
             val model = clean(e.getAttribute(ExifInterface.TAG_MODEL))
@@ -47,7 +65,7 @@ object ExifInfo {
             var h = e.getAttributeInt(ExifInterface.TAG_IMAGE_LENGTH, 0)
             if (w <= 0 || h <= 0) {
                 val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeFile(file.absolutePath, o)
+                decodeBounds(o)
                 w = o.outWidth
                 h = o.outHeight
             }

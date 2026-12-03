@@ -17,6 +17,8 @@
     <string name="exif_software">Software</string>
     <string name="exif_gps">Location</string>
     <string name="exif_open_map">Open map</string>
+    <string name="photo_info">Photo info</string>
+    <string name="exif_none">No shooting data (EXIF) in this photo</string>
 
     <!-- Video -->
     <string name="video_resumed">Resumed from %1$s</string>

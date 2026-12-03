@@ -813,7 +813,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val started = transfer(str(if (clip.cut) R.string.moving else R.string.copying)) { t ->
             FileOps.copy(clip.files, dest, t, clip.cut)
         }
-        if (started && clip.cut) clipboard.value = null
+        // панель «Вставить» пропадает после вставки и для копирования, и для перемещения
+        if (started) clipboard.value = null
     }
 
     /** permanent = false — в корзину приложения, true — безвозвратно. */
@@ -875,10 +876,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     ClipHub.state.value = null
                     return
                 }
-                transfer(str(R.string.downloading)) { t -> RemoteSession.download(c.items, dest, t) }
+                if (transfer(str(R.string.downloading)) { t -> RemoteSession.download(c.items, dest, t) }) {
+                    ClipHub.state.value = null
+                }
             }
             is ExtClip.Archive -> {
-                transfer(str(R.string.unzipping)) { t -> ArchiveOps.extractSelected(c.zip, c.paths, dest, t) }
+                if (transfer(str(R.string.unzipping)) { t -> ArchiveOps.extractSelected(c.zip, c.paths, dest, t) }) {
+                    ClipHub.state.value = null
+                }
             }
             null -> {}
         }

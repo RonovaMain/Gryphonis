@@ -24,6 +24,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -53,6 +54,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -62,8 +64,10 @@ import androidx.core.view.WindowInsetsControllerCompat
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
+import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.FileKind
 import dev.ronova.gryphonis.ui.components.FileTypeBadge
+import dev.ronova.gryphonis.ui.components.PhotoInfoDialog
 import dev.ronova.gryphonis.stream.MediaRef
 import dev.ronova.gryphonis.stream.StreamImages
 import dev.ronova.gryphonis.stream.queueRefs
@@ -95,6 +99,7 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
     val pagerState = rememberPagerState(initialPage = startIndex) { images.size }
 
     var uiVisible by remember { mutableStateOf(true) }
+    var showInfo by remember { mutableStateOf(false) }
     // true, пока текущее фото приближено: тогда листание пальцем отключено, чтобы двигать фото
     var zoomed by remember { mutableStateOf(false) }
 
@@ -152,6 +157,9 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
                     if (images.size > 1) {
                         Text("${pagerState.currentPage + 1} / ${images.size}", modifier = Modifier.padding(end = 4.dp))
                     }
+                    IconButton(onClick = { showInfo = true }) {
+                        Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.photo_info))
+                    }
                     IconButton(onClick = { OpenUtil.shareRef(ctx, file) }) { Icon(Icons.Rounded.Share, contentDescription = null) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -163,6 +171,8 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
             )
         }
     }
+
+    if (showInfo) PhotoInfoDialog(ref = file, onDismiss = { showInfo = false })
 }
 
 @Composable

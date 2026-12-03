@@ -66,6 +66,7 @@ import dev.ronova.gryphonis.data.TransferManager
 import dev.ronova.gryphonis.data.TransferState
 import dev.ronova.gryphonis.data.toFileItem
 import dev.ronova.gryphonis.util.StorageUtil
+import dev.ronova.gryphonis.stream.MediaRef
 import dev.ronova.gryphonis.util.formatDate
 import dev.ronova.gryphonis.util.formatEta
 import dev.ronova.gryphonis.util.formatSize
@@ -473,25 +474,7 @@ fun PropertiesDialog(item: FileItem, onDismiss: () -> Unit) {
                     val x = exif
                     if (x != null && !x.isEmpty) {
                         HorizontalDivider(Modifier.padding(vertical = 2.dp))
-                        x.camera?.let { PropLine(stringResource(R.string.exif_camera), it) }
-                        x.lens?.let { PropLine(stringResource(R.string.exif_lens), it) }
-                        x.taken?.let { PropLine(stringResource(R.string.exif_taken), it) }
-                        x.resolution?.let { PropLine(stringResource(R.string.exif_resolution), it) }
-                        val shot = listOfNotNull(x.exposure, x.aperture, x.iso?.let { "ISO $it" }, x.focal).joinToString("  ·  ")
-                        if (shot.isNotEmpty()) PropLine(stringResource(R.string.exif_exposure), shot)
-                        x.software?.let { PropLine(stringResource(R.string.exif_software), it) }
-                        val lat = x.lat
-                        val lon = x.lon
-                        if (lat != null && lon != null) {
-                            PropLine(stringResource(R.string.exif_gps), String.format(java.util.Locale.US, "%.5f, %.5f", lat, lon))
-                            TextButton(onClick = {
-                                try {
-                                    val uri = Uri.parse("geo:$lat,$lon?q=$lat,$lon")
-                                    ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                } catch (e: Exception) {
-                                }
-                            }) { Text(stringResource(R.string.exif_open_map)) }
-                        }
+                        ExifLines(x)
                     }
                 }
             }
@@ -502,6 +485,69 @@ fun PropertiesDialog(item: FileItem, onDismiss: () -> Unit) {
                 Text(stringResource(R.string.prop_copy_path))
             }
         },
+    )
+}
+
+/** Строки с данными съёмки; общие для свойств файла и для окна «i» в просмотрщике фото. */
+@Composable
+private fun ExifLines(x: ExifData) {
+    val ctx = LocalContext.current
+    x.camera?.let { PropLine(stringResource(R.string.exif_camera), it) }
+    x.lens?.let { PropLine(stringResource(R.string.exif_lens), it) }
+    x.taken?.let { PropLine(stringResource(R.string.exif_taken), it) }
+    x.resolution?.let { PropLine(stringResource(R.string.exif_resolution), it) }
+    val shot = listOfNotNull(x.exposure, x.aperture, x.iso?.let { "ISO $it" }, x.focal).joinToString("  ·  ")
+    if (shot.isNotEmpty()) PropLine(stringResource(R.string.exif_exposure), shot)
+    x.software?.let { PropLine(stringResource(R.string.exif_software), it) }
+    val lat = x.lat
+    val lon = x.lon
+    if (lat != null && lon != null) {
+        PropLine(stringResource(R.string.exif_gps), String.format(java.util.Locale.US, "%.5f, %.5f", lat, lon))
+        TextButton(onClick = {
+            try {
+                val uri = Uri.parse("geo:$lat,$lon?q=$lat,$lon")
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {
+            }
+        }) { Text(stringResource(R.string.exif_open_map)) }
+    }
+}
+
+/** Окно «i» в просмотрщике: имя, размер и всё, что удалось прочитать из EXIF. */
+@Composable
+fun PhotoInfoDialog(ref: MediaRef, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    var loaded by remember(ref.id) { mutableStateOf(false) }
+    val exif by produceState<ExifData?>(null, ref.id) {
+        value = withContext(Dispatchers.IO) { ExifInfo.read(ref) }
+        loaded = true
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.photo_info)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                PropLine(stringResource(R.string.name), ref.name)
+                ref.file?.let { f ->
+                    PropLine(stringResource(R.string.prop_size), formatSize(ctx, f.length()))
+                    PropLine(stringResource(R.string.prop_modified), formatDate(f.lastModified()))
+                    PropLine(stringResource(R.string.prop_path), f.parent ?: "/")
+                }
+                val x = exif
+                if (x != null && !x.isEmpty) {
+                    HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                    ExifLines(x)
+                } else if (loaded) {
+                    HorizontalDivider(Modifier.padding(vertical = 2.dp))
+                    Text(
+                        stringResource(R.string.exif_none),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }
 
