@@ -35,7 +35,7 @@
     <string name="home_quick">Швидкий доступ</string>
     <string name="home_tools">Інструменти</string>
     <string name="free_of">Вільно %1$s із %2$s</string>
-    <string name="tool_ftp_server">FTP-сервер</string>
+    <string name="tool_ftp_server">FTP-сервер / SFTP</string>
     <string name="tool_ftp_client">Підключитися до FTP</string>
     <string name="tool_analyzer">Аналіз пам’яті</string>
     <string name="tool_settings">Налаштування</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Тема</string>
     <string name="set_palette_dynamic_on">Кольори шпалер увімкнено (виберіть схему, щоб повернутися)</string>
-    <string name="palette_default">Типова</string>
+    <string name="palette_default">Попіл і корал</string>
     <string name="palette_default_sub">Темна: попелясто-сірий, світла: кремовий. Коралові акценти</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Фірмова веселка з рожевого, лілового та небесного з градієнтами</string>

@@ -35,7 +35,7 @@
     <string name="home_quick">Acceso rápido</string>
     <string name="home_tools">Herramientas</string>
     <string name="free_of">%1$s libres de %2$s</string>
-    <string name="tool_ftp_server">Servidor FTP</string>
+    <string name="tool_ftp_server">Servidor FTP / SFTP</string>
     <string name="tool_ftp_client">Conectar por FTP</string>
     <string name="tool_analyzer">Analizador de espacio</string>
     <string name="tool_settings">Ajustes</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Tema</string>
     <string name="set_palette_dynamic_on">Colores del fondo de pantalla activados (elige un esquema para volver)</string>
-    <string name="palette_default">Predeterminado</string>
+    <string name="palette_default">Ceniza y coral</string>
     <string name="palette_default_sub">Oscuro: gris ceniza, claro: crema. Acento coral</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Arcoíris de marca rosa, lila y celeste con degradados</string>

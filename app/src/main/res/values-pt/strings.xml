@@ -35,7 +35,7 @@
     <string name="home_quick">Acesso rápido</string>
     <string name="home_tools">Ferramentas</string>
     <string name="free_of">%1$s livres de %2$s</string>
-    <string name="tool_ftp_server">Servidor FTP</string>
+    <string name="tool_ftp_server">Servidor FTP / SFTP</string>
     <string name="tool_ftp_client">Conectar ao FTP</string>
     <string name="tool_analyzer">Analisador de armazenamento</string>
     <string name="tool_settings">Configurações</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Tema</string>
     <string name="set_palette_dynamic_on">Cores do papel de parede ativadas (escolha um esquema para voltar)</string>
-    <string name="palette_default">Padrão</string>
+    <string name="palette_default">Cinza e coral</string>
     <string name="palette_default_sub">Escuro: cinza-chumbo, claro: creme. Destaque coral</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Arco-íris da marca em rosa, lilás e azul-céu, com degradês</string>

@@ -61,7 +61,11 @@
 2. Set a port (default `2121`), username, and password, then tap **Start**.
 3. Enter the displayed address (e.g., `ftp://192.168.1.50:2121`) into Windows File Explorer's address bar or **FileZilla**.
 
-> **Note:** Encryption (FTPS) is not supported. Only use the FTP server on trusted local networks or via your phone's hotspot.
+> **Note:** Plain FTP is not encrypted (FTPS is not supported). For anything beyond a trusted home network, switch the server to **SFTP** (see below).
+
+### Encrypted sharing via SFTP
+
+In the same screen choose **SFTP** instead of FTP (default port `2222`). Login, password, file names and contents are all encrypted (SSH-2, `ecdh-sha2-nistp256`, `aes128/256-ctr`, `hmac-sha2`). Connect with **WinSCP**, **FileZilla** or `sftp -P 2222 user@address`, and on the first connection compare the key fingerprint shown by the client with the one shown in the app. The server is built into the app, without extra libraries, and never lets a client leave the storage root.
 
 ---
 

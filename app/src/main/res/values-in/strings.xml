@@ -35,7 +35,7 @@
     <string name="home_quick">Akses cepat</string>
     <string name="home_tools">Alat</string>
     <string name="free_of">%1$s tersedia dari %2$s</string>
-    <string name="tool_ftp_server">Server FTP</string>
+    <string name="tool_ftp_server">Server FTP / SFTP</string>
     <string name="tool_ftp_client">Hubungkan ke FTP</string>
     <string name="tool_analyzer">Penganalisis penyimpanan</string>
     <string name="tool_settings">Pengaturan</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Tema</string>
     <string name="set_palette_dynamic_on">Warna wallpaper aktif (pilih skema untuk kembali)</string>
-    <string name="palette_default">Bawaan</string>
+    <string name="palette_default">Abu &amp; koral</string>
     <string name="palette_default_sub">Gelap: abu-abu pucat, terang: krem. Aksen koral</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Pelangi merek merah muda, lilac, dan biru langit dengan gradasi</string>

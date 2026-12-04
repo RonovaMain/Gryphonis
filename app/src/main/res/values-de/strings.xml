@@ -35,7 +35,7 @@
     <string name="home_quick">Schnellzugriff</string>
     <string name="home_tools">Werkzeuge</string>
     <string name="free_of">%1$s frei von %2$s</string>
-    <string name="tool_ftp_server">FTP-Server</string>
+    <string name="tool_ftp_server">FTP-Server / SFTP</string>
     <string name="tool_ftp_client">Mit FTP verbinden</string>
     <string name="tool_analyzer">Speicheranalyse</string>
     <string name="tool_settings">Einstellungen</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Design</string>
     <string name="set_palette_dynamic_on">Hintergrundfarben sind aktiv (wähle ein Schema, um zurückzuwechseln)</string>
-    <string name="palette_default">Standard</string>
+    <string name="palette_default">Asche &amp; Koralle</string>
     <string name="palette_default_sub">Dunkel: Aschgrau, hell: Creme. Korallen-Akzent</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Marken-Regenbogen aus Rosa, Flieder und Himmelblau mit Farbverläufen</string>

@@ -35,7 +35,7 @@
     <string name="home_quick">Хуткі доступ</string>
     <string name="home_tools">Інструменты</string>
     <string name="free_of">Вольна %1$s з %2$s</string>
-    <string name="tool_ftp_server">FTP-сервер</string>
+    <string name="tool_ftp_server">FTP-сервер / SFTP</string>
     <string name="tool_ftp_client">Падключыцца да FTP</string>
     <string name="tool_analyzer">Аналіз памяці</string>
     <string name="tool_settings">Налады</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Тэма</string>
     <string name="set_palette_dynamic_on">Колеры шпалер уключаны (выберыце схему, каб вярнуцца)</string>
-    <string name="palette_default">Стандартная</string>
+    <string name="palette_default">Попел і карал</string>
     <string name="palette_default_sub">Цёмная: попельна-шэры, светлая: кремавы. Каралавыя акцэнты</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Фірмовая вясёлка з ружовага, ліловага і нябеснага колераў з градыентамі</string>

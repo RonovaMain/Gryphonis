@@ -27,7 +27,7 @@ enum class AppPalette { DEFAULT, GRYPHONIS, OCEAN, FOREST, VIOLET, ROSE, AMBER, 
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
-    val palette: AppPalette = AppPalette.DEFAULT,
+    val palette: AppPalette = AppPalette.GRAPHITE,
     val dynamicColor: Boolean = false,
     val showHidden: Boolean = false,
     val sortBy: SortBy = SortBy.NAME,
@@ -40,6 +40,9 @@ data class AppSettings(
     val ftpUser: String = "gryphonis",
     val ftpPassword: String = "",
     val ftpReadOnly: Boolean = false,
+    /** Раздавать файлы по SFTP (шифрование) вместо FTP. */
+    val serverSftp: Boolean = false,
+    val sftpPort: Int = 2222,
     val remoteHost: String = "",
     val remotePort: Int = 21,
     val remoteUser: String = "",
@@ -67,6 +70,8 @@ object Keys {
     val FTP_USER = stringPreferencesKey("ftp_user")
     val FTP_PASS = stringPreferencesKey("ftp_pass")
     val FTP_RO = booleanPreferencesKey("ftp_readonly")
+    val SERVER_SFTP = booleanPreferencesKey("server_sftp")
+    val SFTP_PORT = intPreferencesKey("sftp_port")
     val REMOTE_HOST = stringPreferencesKey("remote_host")
     val REMOTE_PORT = intPreferencesKey("remote_port")
     val REMOTE_USER = stringPreferencesKey("remote_user")
@@ -84,7 +89,7 @@ class SettingsRepository(private val context: Context) {
         .map { p ->
             AppSettings(
                 themeMode = runCatching { ThemeMode.valueOf(p[Keys.THEME] ?: "DARK") }.getOrDefault(ThemeMode.DARK),
-                palette = runCatching { AppPalette.valueOf(p[Keys.PALETTE] ?: "DEFAULT") }.getOrDefault(AppPalette.DEFAULT),
+                palette = runCatching { AppPalette.valueOf(p[Keys.PALETTE] ?: "GRAPHITE") }.getOrDefault(AppPalette.GRAPHITE),
                 dynamicColor = p[Keys.DYNAMIC] ?: false,
                 showHidden = p[Keys.HIDDEN] ?: false,
                 sortBy = runCatching { SortBy.valueOf(p[Keys.SORT_BY] ?: "NAME") }.getOrDefault(SortBy.NAME),
@@ -97,6 +102,8 @@ class SettingsRepository(private val context: Context) {
                 ftpUser = p[Keys.FTP_USER] ?: "gryphonis",
                 ftpPassword = p[Keys.FTP_PASS] ?: "",
                 ftpReadOnly = p[Keys.FTP_RO] ?: false,
+                serverSftp = p[Keys.SERVER_SFTP] ?: false,
+                sftpPort = p[Keys.SFTP_PORT] ?: 2222,
                 remoteHost = p[Keys.REMOTE_HOST] ?: "",
                 remotePort = p[Keys.REMOTE_PORT] ?: 21,
                 remoteUser = p[Keys.REMOTE_USER] ?: "",

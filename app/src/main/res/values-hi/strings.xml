@@ -35,7 +35,7 @@
     <string name="home_quick">क्विक एक्सेस</string>
     <string name="home_tools">टूल</string>
     <string name="free_of">%2$s में से %1$s खाली</string>
-    <string name="tool_ftp_server">FTP सर्वर</string>
+    <string name="tool_ftp_server">FTP सर्वर / SFTP</string>
     <string name="tool_ftp_client">FTP से कनेक्ट करें</string>
     <string name="tool_analyzer">स्टोरेज विश्लेषक</string>
     <string name="tool_settings">सेटिंग</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">थीम</string>
     <string name="set_palette_dynamic_on">वॉलपेपर के रंग चालू हैं (वापस जाने के लिए कोई स्कीम चुनें)</string>
-    <string name="palette_default">डिफ़ॉल्ट</string>
+    <string name="palette_default">राख और कोरल</string>
     <string name="palette_default_sub">डार्क: राख जैसा धूसर, लाइट: क्रीम। कोरल एक्सेंट</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">गुलाबी, बैंगनी और आसमानी रंगों का ब्रांड इंद्रधनुष, ग्रेडिएंट के साथ</string>

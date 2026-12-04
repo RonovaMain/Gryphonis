@@ -31,4 +31,11 @@
     <string name="folder_view_reset">This folder uses the general view again</string>
     <string name="menu_add_shortcut">Add to home screen</string>
     <string name="shortcut_unsupported">Your launcher does not support pinned shortcuts</string>
+    <string name="sftp_chip">SFTP · encrypted</string>
+    <string name="sftp_note">SFTP encrypts everything: login, password, file names and contents.</string>
+    <string name="ftp_plain_note">FTP is not encrypted: the password and files travel over the network as plain data. Use it only on a network you trust, or choose SFTP.</string>
+    <string name="sftp_port_hint">1024–65535, default 2222</string>
+    <string name="sftp_how_to">On your PC (same Wi-Fi) open WinSCP, FileZilla or run sftp in a terminal: pick the SFTP protocol, enter the address above, then this login and password. On the first connection check that the key fingerprint shown by the program matches the one above.</string>
+    <string name="sftp_fingerprint">Server key fingerprint</string>
+    <string name="sftp_notif_title">Gryphonis SFTP server is running</string>
 </resources>

@@ -35,7 +35,7 @@
     <string name="home_quick">وصول سريع</string>
     <string name="home_tools">الأدوات</string>
     <string name="free_of">%1$s متاح من %2$s</string>
-    <string name="tool_ftp_server">خادم FTP</string>
+    <string name="tool_ftp_server">خادم FTP / SFTP</string>
     <string name="tool_ftp_client">الاتصال بـ FTP</string>
     <string name="tool_analyzer">محلّل التخزين</string>
     <string name="tool_settings">الإعدادات</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">السمة</string>
     <string name="set_palette_dynamic_on">ألوان الخلفية مفعّلة (اختر مخططًا للعودة)</string>
-    <string name="palette_default">الافتراضي</string>
+    <string name="palette_default">رماد ومرجان</string>
     <string name="palette_default_sub">داكن: رمادي داكن، فاتح: كريمي. لمسة مرجانية</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">قوس قزح العلامة التجارية بالوردي والبنفسجي الفاتح والأزرق السماوي مع تدرجات</string>

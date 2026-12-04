@@ -35,7 +35,7 @@
     <string name="home_quick">快捷访问</string>
     <string name="home_tools">工具</string>
     <string name="free_of">可用 %1$s，共 %2$s</string>
-    <string name="tool_ftp_server">FTP 服务器</string>
+    <string name="tool_ftp_server">FTP 服务器 / SFTP</string>
     <string name="tool_ftp_client">连接 FTP</string>
     <string name="tool_analyzer">存储分析</string>
     <string name="tool_settings">设置</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">主题</string>
     <string name="set_palette_dynamic_on">已启用壁纸颜色（选择配色方案即可切换回来）</string>
-    <string name="palette_default">默认</string>
+    <string name="palette_default">灰烬与珊瑚</string>
     <string name="palette_default_sub">深色：灰烬色，浅色：奶油色。珊瑚色点缀</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">品牌粉色、淡紫与天蓝色彩虹渐变</string>

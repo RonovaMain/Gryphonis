@@ -35,7 +35,7 @@
     <string name="home_quick">Hızlı erişim</string>
     <string name="home_tools">Araçlar</string>
     <string name="free_of">%2$s içinde %1$s boş</string>
-    <string name="tool_ftp_server">FTP sunucusu</string>
+    <string name="tool_ftp_server">FTP sunucusu / SFTP</string>
     <string name="tool_ftp_client">FTP’ye bağlan</string>
     <string name="tool_analyzer">Depolama çözümleyici</string>
     <string name="tool_settings">Ayarlar</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Tema</string>
     <string name="set_palette_dynamic_on">Duvar kâğıdı renkleri açık (geri dönmek için bir şema seçin)</string>
-    <string name="palette_default">Varsayılan</string>
+    <string name="palette_default">Kül ve mercan</string>
     <string name="palette_default_sub">Koyu: kül grisi, açık: krem. Mercan vurgu</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Pembe, eflatun ve gök mavisi marka gökkuşağı, geçişli</string>

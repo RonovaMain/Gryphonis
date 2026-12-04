@@ -35,7 +35,7 @@
     <string name="home_quick">Quick access</string>
     <string name="home_tools">Tools</string>
     <string name="free_of">%1$s free of %2$s</string>
-    <string name="tool_ftp_server">FTP server</string>
+    <string name="tool_ftp_server">FTP / SFTP server</string>
     <string name="tool_ftp_client">Connect to FTP</string>
     <string name="tool_analyzer">Storage analyzer</string>
     <string name="tool_settings">Settings</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Theme</string>
     <string name="set_palette_dynamic_on">Wallpaper colors are on (pick a scheme to switch back)</string>
-    <string name="palette_default">Default</string>
+    <string name="palette_default">Ash &amp; coral</string>
     <string name="palette_default_sub">Dark: ash gray, light: cream. Coral accent</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Brand pink-lilac-sky rainbow with gradients</string>

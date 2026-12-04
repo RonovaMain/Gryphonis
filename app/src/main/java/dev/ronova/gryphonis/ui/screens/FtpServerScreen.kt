@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,7 +78,8 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
     val state by FtpServerManager.state.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
 
-    var portText by remember { mutableStateOf(settings.ftpPort.toString()) }
+    var sftp by remember { mutableStateOf(settings.serverSftp) }
+    var portText by remember { mutableStateOf((if (settings.serverSftp) settings.sftpPort else settings.ftpPort).toString()) }
     var user by remember { mutableStateOf(settings.ftpUser) }
     var pass by remember { mutableStateOf(settings.ftpPassword) }
     var showPass by remember { mutableStateOf(false) }
@@ -88,12 +90,13 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
     val errPass = stringResource(R.string.ftp_err_pass)
 
     val startNow = {
-        val port = portText.toIntOrNull() ?: 2121
-        vm.setPref(Keys.FTP_PORT, port)
+        val port = portText.toIntOrNull() ?: if (sftp) 2222 else 2121
+        vm.setPref(Keys.SERVER_SFTP, sftp)
+        vm.setPref(if (sftp) Keys.SFTP_PORT else Keys.FTP_PORT, port)
         vm.setPref(Keys.FTP_USER, user.trim())
         vm.setPref(Keys.FTP_PASS, pass)
         FtpServerManager.clearError()
-        FtpServerService.start(ctx, port, user.trim(), pass, settings.ftpReadOnly)
+        FtpServerService.start(ctx, port, user.trim(), pass, settings.ftpReadOnly, sftp)
     }
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { startNow() }
 
@@ -157,6 +160,20 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
                                 }
                             }
                         }
+                        if (state.sftp && state.fingerprint.isNotEmpty()) {
+                            Text(stringResource(R.string.sftp_fingerprint), style = MaterialTheme.typography.labelMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    state.fingerprint,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                IconButton(onClick = { clipboard.setText(AnnotatedString(state.fingerprint)) }) {
+                                    Icon(Icons.Rounded.ContentCopy, contentDescription = null)
+                                }
+                            }
+                        }
                         Text(
                             stringResource(
                                 R.string.ftp_stats,
@@ -178,11 +195,37 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
 
             // ---- настройки (меняются только при остановленном сервере)
+            val useSftp = if (state.running) state.sftp else sftp
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = !useSftp,
+                    onClick = {
+                        sftp = false
+                        portText = settings.ftpPort.toString()
+                    },
+                    enabled = !state.running,
+                    label = { Text("FTP") },
+                )
+                FilterChip(
+                    selected = useSftp,
+                    onClick = {
+                        sftp = true
+                        portText = settings.sftpPort.toString()
+                    },
+                    enabled = !state.running,
+                    label = { Text(stringResource(R.string.sftp_chip)) },
+                )
+            }
+            Text(
+                stringResource(if (useSftp) R.string.sftp_note else R.string.ftp_plain_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (useSftp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            )
             OutlinedTextField(
                 value = portText,
                 onValueChange = { portText = it.filter { c -> c.isDigit() }.take(5) },
                 label = { Text(stringResource(R.string.ftp_port)) },
-                supportingText = { Text(stringResource(R.string.ftp_port_hint)) },
+                supportingText = { Text(stringResource(if (useSftp) R.string.sftp_port_hint else R.string.ftp_port_hint)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 enabled = !state.running,
@@ -232,7 +275,7 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
             }
 
             Text(
-                stringResource(R.string.ftp_how_to),
+                stringResource(if (useSftp) R.string.sftp_how_to else R.string.ftp_how_to),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

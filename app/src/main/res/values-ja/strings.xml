@@ -35,7 +35,7 @@
     <string name="home_quick">クイックアクセス</string>
     <string name="home_tools">ツール</string>
     <string name="free_of">空き %1$s / %2$s</string>
-    <string name="tool_ftp_server">FTPサーバー</string>
+    <string name="tool_ftp_server">FTPサーバー / SFTP</string>
     <string name="tool_ftp_client">FTPに接続</string>
     <string name="tool_analyzer">ストレージ分析</string>
     <string name="tool_settings">設定</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">テーマ</string>
     <string name="set_palette_dynamic_on">壁紙の色がオンです（配色を選ぶと元に戻ります）</string>
-    <string name="palette_default">デフォルト</string>
+    <string name="palette_default">アッシュ＆コーラル</string>
     <string name="palette_default_sub">ダーク：アッシュグレー、ライト：クリーム。コーラルのアクセント</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">ピンク・ライラック・スカイブルーのブランドレインボー（グラデーション）</string>

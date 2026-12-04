@@ -35,7 +35,7 @@
     <string name="home_quick">Accès rapide</string>
     <string name="home_tools">Outils</string>
     <string name="free_of">%1$s libres sur %2$s</string>
-    <string name="tool_ftp_server">Serveur FTP</string>
+    <string name="tool_ftp_server">Serveur FTP / SFTP</string>
     <string name="tool_ftp_client">Se connecter en FTP</string>
     <string name="tool_analyzer">Analyse du stockage</string>
     <string name="tool_settings">Paramètres</string>
@@ -225,7 +225,7 @@
     <!-- Themes -->
     <string name="set_palette">Thème</string>
     <string name="set_palette_dynamic_on">Les couleurs du fond d’écran sont activées (choisissez un schéma pour revenir)</string>
-    <string name="palette_default">Par défaut</string>
+    <string name="palette_default">Cendre et corail</string>
     <string name="palette_default_sub">Sombre : gris cendre, clair : crème. Accent corail</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Arc-en-ciel de la marque rose, lilas et bleu ciel avec dégradés</string>

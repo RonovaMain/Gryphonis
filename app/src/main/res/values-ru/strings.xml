@@ -35,7 +35,7 @@
     <string name="home_quick">Быстрый доступ</string>
     <string name="home_tools">Инструменты</string>
     <string name="free_of">Свободно %1$s из %2$s</string>
-    <string name="tool_ftp_server">FTP-сервер</string>
+    <string name="tool_ftp_server">FTP-сервер / SFTP</string>
     <string name="tool_ftp_client">Подключиться к FTP</string>
     <string name="tool_analyzer">Анализ памяти</string>
     <string name="tool_settings">Настройки</string>
@@ -225,7 +225,7 @@
     <!-- Темы -->
     <string name="set_palette">Тема оформления</string>
     <string name="set_palette_dynamic_on">Включены цвета обоев (выберите схему, чтобы вернуться)</string>
-    <string name="palette_default">По умолчанию</string>
+    <string name="palette_default">Пепел и коралл</string>
     <string name="palette_default_sub">Тёмная — пепельная, светлая — кремовая. Коралловый акцент</string>
     <string name="palette_gryphonis">Gryphonis</string>
     <string name="palette_gryphonis_sub">Фирменная радуга: розовый, лиловый, небесный, с переливами</string>

@@ -18,6 +18,7 @@ import dev.ronova.gryphonis.MainActivity
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.util.NetUtil
 import dev.ronova.gryphonis.util.StorageUtil
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,6 +44,10 @@ data class FtpUiState(
     val received: Long = 0,
     val log: List<String> = emptyList(),
     val error: String? = null,
+    /** Сервер работает по SFTP (шифрованное соединение), а не по FTP. */
+    val sftp: Boolean = false,
+    /** Отпечаток ключа SFTP-сервера: его сверяют при первом подключении. */
+    val fingerprint: String = "",
 )
 
 object FtpServerManager {
@@ -71,16 +76,18 @@ class FtpServerService : Service() {
         private const val EXTRA_USER = "user"
         private const val EXTRA_PASS = "pass"
         private const val EXTRA_RO = "ro"
+        private const val EXTRA_SFTP = "sftp"
         private const val CHANNEL_ID = "ftp_server"
         private const val NOTIF_ID = 2121
 
-        fun start(context: Context, port: Int, user: String, pass: String, readOnly: Boolean) {
+        fun start(context: Context, port: Int, user: String, pass: String, readOnly: Boolean, sftp: Boolean = false) {
             val i = Intent(context, FtpServerService::class.java)
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_PORT, port)
                 .putExtra(EXTRA_USER, user)
                 .putExtra(EXTRA_PASS, pass)
                 .putExtra(EXTRA_RO, readOnly)
+                .putExtra(EXTRA_SFTP, sftp)
             ContextCompat.startForegroundService(context, i)
         }
 
@@ -90,6 +97,7 @@ class FtpServerService : Service() {
     }
 
     private var server: FtpServer? = null
+    private var sftpServer: SftpServer? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -106,22 +114,68 @@ class FtpServerService : Service() {
         val user = intent?.getStringExtra(EXTRA_USER).orEmpty()
         val pass = intent?.getStringExtra(EXTRA_PASS).orEmpty()
         val readOnly = intent?.getBooleanExtra(EXTRA_RO, false) ?: false
+        val sftp = intent?.getBooleanExtra(EXTRA_SFTP, false) ?: false
 
         val ips = NetUtil.localIps()
         ensureChannel()
-        val notification = buildNotification(port, ips)
+        val notification = buildNotification(port, ips, sftp)
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
             startForeground(NOTIF_ID, notification)
         }
-        startServer(port, user, pass, readOnly, ips)
+        if (sftp) startSftp(port, user, pass, readOnly, ips) else startServer(port, user, pass, readOnly, ips)
         return START_NOT_STICKY
+    }
+
+    private fun startSftp(port: Int, user: String, pass: String, readOnly: Boolean, ips: List<String>) {
+        server?.stop()
+        server = null
+        sftpServer?.stop()
+        sftpServer = null
+        val stamp = SimpleDateFormat("HH:mm:ss", Locale.US)
+        val srv = SftpServer(
+            StorageUtil.internalRoot(),
+            port,
+            user,
+            pass,
+            readOnly,
+            File(filesDir, "sftp_host_key.txt"),
+            { line -> FtpServerManager.appendLog(stamp.format(Date()) + "  " + line) },
+            { n -> FtpServerManager.update { s -> s.copy(clients = n) } },
+        )
+        try {
+            srv.start()
+            sftpServer = srv
+            acquireLocks()
+            FtpServerManager.update { s ->
+                FtpUiState(
+                    running = true,
+                    port = port,
+                    addresses = ips.map { "sftp://$it:$port" },
+                    log = s.log,
+                    sftp = true,
+                    fingerprint = srv.fingerprint(),
+                )
+            }
+            statsJob?.cancel()
+            statsJob = scope.launch {
+                while (isActive) {
+                    delay(1000)
+                    FtpServerManager.update { s -> s.copy(sent = srv.bytesSent.get(), received = srv.bytesReceived.get()) }
+                }
+            }
+        } catch (e: Exception) {
+            FtpServerManager.update { s -> s.copy(running = false, error = e.message ?: e.javaClass.simpleName) }
+            stopEverything()
+        }
     }
 
     private fun startServer(port: Int, user: String, pass: String, readOnly: Boolean, ips: List<String>) {
         server?.stop()
         server = null
+        sftpServer?.stop()
+        sftpServer = null
         val stamp = SimpleDateFormat("HH:mm:ss", Locale.US)
         val srv = FtpServer(
             root = StorageUtil.internalRoot(),
@@ -188,8 +242,10 @@ class FtpServerService : Service() {
         statsJob?.cancel()
         server?.stop()
         server = null
+        sftpServer?.stop()
+        sftpServer = null
         releaseLocks()
-        FtpServerManager.update { s -> s.copy(running = false, clients = 0, addresses = emptyList()) }
+        FtpServerManager.update { s -> s.copy(running = false, clients = 0, addresses = emptyList(), fingerprint = "") }
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -198,8 +254,10 @@ class FtpServerService : Service() {
         statsJob?.cancel()
         server?.stop()
         server = null
+        sftpServer?.stop()
+        sftpServer = null
         releaseLocks()
-        FtpServerManager.update { s -> s.copy(running = false, clients = 0, addresses = emptyList()) }
+        FtpServerManager.update { s -> s.copy(running = false, clients = 0, addresses = emptyList(), fingerprint = "") }
         scope.cancel()
         super.onDestroy()
     }
@@ -211,8 +269,9 @@ class FtpServerService : Service() {
         )
     }
 
-    private fun buildNotification(port: Int, ips: List<String>): Notification {
-        val address = ips.firstOrNull()?.let { "ftp://$it:$port" } ?: ":$port"
+    private fun buildNotification(port: Int, ips: List<String>, sftp: Boolean): Notification {
+        val scheme = if (sftp) "sftp" else "ftp"
+        val address = ips.firstOrNull()?.let { "$scheme://$it:$port" } ?: ":$port"
         val openIntent = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -223,7 +282,7 @@ class FtpServerService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.ftp_notif_title))
+            .setContentTitle(getString(if (sftp) R.string.sftp_notif_title else R.string.ftp_notif_title))
             .setContentText(address)
             .setOngoing(true)
             .setContentIntent(openIntent)

@@ -319,7 +319,7 @@ fun previewColors(palette: AppPalette, dark: Boolean): Pair<Color, Color> {
 fun GryphonisTheme(
     darkTheme: Boolean,
     dynamicColor: Boolean,
-    palette: AppPalette = AppPalette.DEFAULT,
+    palette: AppPalette = AppPalette.GRAPHITE,
     amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {

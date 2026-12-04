@@ -31,4 +31,11 @@
     <string name="folder_view_reset">Папка снова использует общий вид</string>
     <string name="menu_add_shortcut">На рабочий стол</string>
     <string name="shortcut_unsupported">Лаунчер не поддерживает закреплённые ярлыки</string>
+    <string name="sftp_chip">SFTP · с шифрованием</string>
+    <string name="sftp_note">SFTP шифрует всё: логин, пароль, имена и содержимое файлов.</string>
+    <string name="ftp_plain_note">FTP без шифрования: пароль и файлы идут по сети открытым текстом. Используйте его только в доверенной сети или выберите SFTP.</string>
+    <string name="sftp_port_hint">1024–65535, по умолчанию 2222</string>
+    <string name="sftp_how_to">На ПК (в той же сети Wi-Fi) откройте WinSCP, FileZilla или запустите sftp в терминале: выберите протокол SFTP, введите адрес выше, затем этот логин и пароль. При первом подключении сверьте отпечаток ключа, который покажет программа, с тем, что указан выше.</string>
+    <string name="sftp_fingerprint">Отпечаток ключа сервера</string>
+    <string name="sftp_notif_title">SFTP-сервер Gryphonis работает</string>
 </resources>

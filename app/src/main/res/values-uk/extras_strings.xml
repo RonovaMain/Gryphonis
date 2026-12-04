@@ -31,4 +31,11 @@
     <string name="folder_view_reset">Тека знову використовує загальний вигляд</string>
     <string name="menu_add_shortcut">На робочий стіл</string>
     <string name="shortcut_unsupported">Лаунчер не підтримує закріплені ярлики</string>
+    <string name="sftp_chip">SFTP · із шифруванням</string>
+    <string name="sftp_note">SFTP шифрує все: логін, пароль, назви та вміст файлів.</string>
+    <string name="ftp_plain_note">FTP без шифрування: пароль і файли йдуть мережею відкритим текстом. Використовуйте його лише в довіреній мережі або оберіть SFTP.</string>
+    <string name="sftp_port_hint">1024–65535, типово 2222</string>
+    <string name="sftp_how_to">На ПК (в тій самій мережі Wi-Fi) відкрийте WinSCP, FileZilla або запустіть sftp у терміналі: оберіть протокол SFTP, введіть адресу вище, потім цей логін і пароль. Під час першого підключення звірте відбиток ключа, який покаже програма, з тим, що вказано вище.</string>
+    <string name="sftp_fingerprint">Відбиток ключа сервера</string>
+    <string name="sftp_notif_title">SFTP-сервер Gryphonis працює</string>
 </resources>
