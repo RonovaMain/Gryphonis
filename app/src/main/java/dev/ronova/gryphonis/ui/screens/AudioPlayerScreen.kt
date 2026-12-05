@@ -208,7 +208,8 @@ fun AudioPlayerScreen(
                 )
             )
     ) {
-        val landscape = maxWidth > maxHeight
+        val screenHeight = maxHeight
+        val landscape = maxWidth > screenHeight
         Column(Modifier.fillMaxSize()) {
             // сверху и по бокам учитываем системные вырезы, а снизу полоса «Очередь» сама уходит под навигацию
             Box(
@@ -227,7 +228,7 @@ fun AudioPlayerScreen(
                         onBack = onBack,
                         onReveal = reveal,
                         onDelete = delete,
-                        compact = maxHeight < 380.dp,
+                        compact = screenHeight < 380.dp,
                     )
                 } else {
                     PortraitLayout(
