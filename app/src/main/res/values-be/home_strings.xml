@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">Наладзіць галоўны экран</string>
+    <string name="home_edit_done">Гатова</string>
+    <string name="home_edit_hint">Заціміце плітку і перацягніце, каб перамясціць. Кнопкі на пліцы мяняюць памер і прыбіраюць яе.</string>
+    <string name="home_edit_reset">Скінуць размяшчэнне</string>
+    <string name="home_edit_hidden">Прыбраныя пліткі</string>
+    <string name="home_edit_hidden_empty">Усе пліткі на экране</string>
+    <string name="home_tile_empty">Пакуль пуста</string>
+    <string name="home_tile_remove">Прыбраць плітку</string>
+    <string name="home_tile_add">Дадаць плітку</string>
+    <string name="home_tile_resize">Змяніць памер</string>
+</resources>

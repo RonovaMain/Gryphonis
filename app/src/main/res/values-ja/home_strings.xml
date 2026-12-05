@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">ホーム画面をカスタマイズ</string>
+    <string name="home_edit_done">完了</string>
+    <string name="home_edit_hint">タイルを長押ししてドラッグすると並べ替えられます。タイルのボタンでサイズ変更や削除ができます。</string>
+    <string name="home_edit_reset">配置をリセット</string>
+    <string name="home_edit_hidden">非表示のタイル</string>
+    <string name="home_edit_hidden_empty">すべてのタイルが画面に表示されています</string>
+    <string name="home_tile_empty">まだ何もありません</string>
+    <string name="home_tile_remove">タイルを削除</string>
+    <string name="home_tile_add">タイルを追加</string>
+    <string name="home_tile_resize">サイズを変更</string>
+</resources>

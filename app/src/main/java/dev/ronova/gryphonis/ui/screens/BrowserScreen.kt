@@ -212,6 +212,9 @@ fun BrowserScreen(vm: MainViewModel) {
         }
     }
 
+    // в режиме настройки главного экрана «назад» закрывает его (раскладка уже сохранена)
+    BackHandler(enabled = vm.homeEditing && dir == null) { vm.stopHomeEdit() }
+
     fun requestDelete() {
         // без подтверждения всё равно уходит в корзину — безвозвратно удалить можно только через диалог
         if (settings.confirmDelete) deleteTargets = selectedItems.map { it.file } else vm.deleteSelected(false)
@@ -219,7 +222,7 @@ fun BrowserScreen(vm: MainViewModel) {
 
     Scaffold(
         topBar = {
-            val topMode = if (selectionMode) 1 else if (searchOpen) 2 else 0
+            val topMode = if (selectionMode) 1 else if (searchOpen) 2 else if (vm.homeEditing && currentDirectory == null) 3 else 0
             AnimatedContent(
                 targetState = topMode,
                 transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
@@ -348,6 +351,30 @@ fun BrowserScreen(vm: MainViewModel) {
                     title = { SearchField(query) { vm.setQuery(it) } },
                     navigationIcon = {
                         IconButton(onClick = { vm.closeSearch() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null) }
+                    },
+                )
+
+                3 -> TopAppBar(
+                    title = { Text(stringResource(R.string.app_name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    actions = {
+                        // ✓ — готово: раскладка уже сохранена, режим настройки закрывается
+                        IconButton(onClick = { vm.stopHomeEdit() }) {
+                            Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.home_edit_done))
+                        }
+                        Box {
+                            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = null) }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.home_edit_reset)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
+                                    onClick = {
+                                        menuOpen = false
+                                        resetHomeLayout(vm)
+                                        vm.stopHomeEdit()
+                                    },
+                                )
+                            }
+                        }
                     },
                 )
 
@@ -481,6 +508,17 @@ fun BrowserScreen(vm: MainViewModel) {
                                         vm.openAnalyzer()
                                     },
                                 )
+                                if (currentDirectory == null) {
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_edit_home)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
+                                        onClick = {
+                                            menuOpen = false
+                                            vm.startHomeEdit()
+                                        },
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.tool_settings)) },
                                     leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
@@ -603,7 +641,10 @@ fun BrowserScreen(vm: MainViewModel) {
                     label = "home",
                 ) { isHome ->
                 if (isHome) {
-                    HomeContent(vm, roots, settings.bookmarks, trash, settings.quickAccess, settings.quickFolders)
+                    HomeContent(
+                        vm, roots, settings.bookmarks, trash, settings.quickAccess, settings.quickFolders,
+                        settings.homeLayout, vm.homeEditing,
+                    )
                 } else if (loadError != null) {
                     CenterMessage(loadError ?: "")
                 } else if (items.isEmpty() && !loading && !searching) {
@@ -940,231 +981,3 @@ private fun Modifier.revealPulse(active: Boolean): Modifier {
     }
     return drawBehind { if (alpha.value > 0f) drawRect(color.copy(alpha = alpha.value)) }
 }
-
-// ---------------------------------------------------------------------- home
-
-@Composable
-private fun HomeContent(
-    vm: MainViewModel,
-    roots: List<StorageRoot>,
-    bookmarkPaths: Set<String>,
-    trash: List<TrashItem>,
-    quickEnabled: Boolean,
-    quickPaths: List<String>?,
-) {
-    val ctx = LocalContext.current
-    val quick = remember(quickEnabled, quickPaths) {
-        if (quickEnabled) StorageUtil.resolveQuick(quickPaths) else emptyList()
-    }
-    val bookmarks = remember(bookmarkPaths) { bookmarkPaths.map { File(it) }.filter { it.isDirectory }.sortedBy { it.name.lowercase() } }
-
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { SectionTitle(stringResource(R.string.home_storage)) }
-        items(roots, key = { it.dir.path }) { root ->
-            Card(
-                onClick = { vm.openDir(root.dir) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            ) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        if (root.removable) Icons.Rounded.SdCard else Icons.Rounded.Storage,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp),
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(root.name, style = MaterialTheme.typography.titleMedium)
-                        if (root.total > 0) {
-                            val used = (root.total - root.free).coerceAtLeast(0)
-                            Spacer(Modifier.height(6.dp))
-                            LinearProgressIndicator(
-                                progress = { (used.toFloat() / root.total.toFloat()).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                stringResource(R.string.free_of, formatSize(ctx, root.free), formatSize(ctx, root.total)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            Card(
-                onClick = { vm.openRecent() },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            ) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Rounded.History,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp),
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(R.string.home_recent_sub),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-
-        item {
-            Card(
-                onClick = { vm.push(Screen.Trash) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            ) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Rounded.Delete,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp),
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.home_trash), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            if (trash.isEmpty()) {
-                                stringResource(R.string.trash_empty_short)
-                            } else {
-                                stringResource(R.string.trash_summary, trash.size, formatSize(ctx, trash.sumOf { it.size }))
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-
-        if (quick.isNotEmpty()) {
-            item { SectionTitle(stringResource(R.string.home_quick)) }
-            item {
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(quick, key = { it.path }) { f ->
-                        Column(
-                            Modifier
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable { vm.openDir(f) }
-                                .padding(10.dp)
-                                .width(72.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            FolderIcon(Modifier.size(48.dp))
-                            Spacer(Modifier.height(4.dp))
-                            Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
-            }
-        }
-
-        if (bookmarks.isNotEmpty()) {
-            item { SectionTitle(stringResource(R.string.home_bookmarks)) }
-            items(bookmarks, key = { "bm:" + it.path }) { f ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { vm.openDir(f) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    FolderIcon(Modifier.size(40.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            f.absolutePath,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(onClick = { vm.toggleBookmark(f) }) {
-                        Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
-        }
-
-        item { SectionTitle(stringResource(R.string.home_tools)) }
-        item {
-            val tools = listOf(
-                ToolTile(Icons.Rounded.Dns, stringResource(R.string.tool_ftp_server)) { vm.push(Screen.FtpServer) },
-                ToolTile(Icons.Rounded.Cloud, stringResource(R.string.tool_ftp_client)) { vm.push(Screen.Remote) },
-                ToolTile(Icons.Rounded.PieChart, stringResource(R.string.tool_analyzer)) { vm.openAnalyzer() },
-                ToolTile(Icons.Rounded.Settings, stringResource(R.string.tool_settings)) { vm.push(Screen.Settings) },
-            )
-            // На узком экране плитки 2×2, на планшете и в альбомной ориентации — все в один ряд.
-            // Плитки одного ряда всегда одной высоты, независимо от длины подписи и языка.
-            BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
-                val perRow = if (maxWidth >= 600.dp) 4 else 2
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (rowTiles in tools.chunked(perRow)) {
-                        Row(
-                            Modifier.height(IntrinsicSize.Max),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            for (t in rowTiles) {
-                                ToolCard(t.icon, t.title, Modifier.weight(1f).fillMaxHeight(), t.onClick)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
-    )
-}
-
-@Composable
-private fun ToolCard(icon: ImageVector, title: String, modifier: Modifier, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            Spacer(Modifier.height(10.dp))
-            // две строки резервируются всегда: «Подключиться к FTP» переносится, «FTP-сервер» нет,
-            // но плитки при этом остаются одинаковыми по высоте
-            Text(
-                title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                minLines = 2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-private class ToolTile(val icon: ImageVector, val title: String, val onClick: () -> Unit)

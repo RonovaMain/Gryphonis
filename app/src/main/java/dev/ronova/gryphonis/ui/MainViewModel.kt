@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
+import dev.ronova.gryphonis.data.HomeTile
 import dev.ronova.gryphonis.data.AppSettings
 import dev.ronova.gryphonis.data.SortBy
 import dev.ronova.gryphonis.data.Keys
@@ -413,6 +414,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { repo.setQuickFolders(paths) }
     }
 
+    // ---------------------------------------------------------------- конструктор главного экрана
+    /** true, пока главный экран в режиме настройки плиток. */
+    var homeEditing by mutableStateOf(false)
+        private set
+
+    fun startHomeEdit() {
+        if (currentDir.value == null) homeEditing = true
+    }
+
+    fun stopHomeEdit() {
+        homeEditing = false
+    }
+
+    /** null — вернуть стандартную раскладку. */
+    fun setHomeLayout(layout: List<HomeTile>?) {
+        viewModelScope.launch { repo.setHomeLayout(layout) }
+    }
+
     fun toggleQuickFolder(dir: File) {
         val cur = quickPaths()
         val p = dir.absolutePath
@@ -471,6 +490,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openDir(dir: File) {
         if (!ensureAccess()) return
+        homeEditing = false
         currentDir.value = dir
         selected.value = emptySet()
         closeSearch()

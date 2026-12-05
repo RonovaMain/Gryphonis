@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">Startbildschirm anpassen</string>
+    <string name="home_edit_done">Fertig</string>
+    <string name="home_edit_hint">Kachel gedrückt halten und ziehen, um sie zu verschieben. Mit den Tasten auf der Kachel änderst du die Größe oder entfernst sie.</string>
+    <string name="home_edit_reset">Anordnung zurücksetzen</string>
+    <string name="home_edit_hidden">Ausgeblendete Kacheln</string>
+    <string name="home_edit_hidden_empty">Alle Kacheln sind auf dem Bildschirm</string>
+    <string name="home_tile_empty">Noch leer</string>
+    <string name="home_tile_remove">Kachel entfernen</string>
+    <string name="home_tile_add">Kachel hinzufügen</string>
+    <string name="home_tile_resize">Größe ändern</string>
+</resources>

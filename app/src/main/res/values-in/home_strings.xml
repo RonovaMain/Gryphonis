@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">Sesuaikan layar utama</string>
+    <string name="home_edit_done">Selesai</string>
+    <string name="home_edit_hint">Tekan lama ubin lalu seret untuk memindahkan. Tombol pada ubin mengubah ukuran atau menghapusnya.</string>
+    <string name="home_edit_reset">Atur ulang tata letak</string>
+    <string name="home_edit_hidden">Ubin tersembunyi</string>
+    <string name="home_edit_hidden_empty">Semua ubin ada di layar</string>
+    <string name="home_tile_empty">Belum ada isi</string>
+    <string name="home_tile_remove">Hapus ubin</string>
+    <string name="home_tile_add">Tambah ubin</string>
+    <string name="home_tile_resize">Ubah ukuran</string>
+</resources>

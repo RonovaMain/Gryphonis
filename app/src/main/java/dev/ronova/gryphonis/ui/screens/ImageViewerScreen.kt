@@ -66,6 +66,7 @@ import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.FileKind
+import dev.ronova.gryphonis.ui.components.DragDismissBox
 import dev.ronova.gryphonis.ui.components.FileTypeBadge
 import dev.ronova.gryphonis.ui.components.PhotoInfoDialog
 import dev.ronova.gryphonis.stream.MediaRef
@@ -126,7 +127,15 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    // Смахивание фото вниз закрывает просмотр: фото едет за пальцем и уменьшается, чёрный фон тает и проступает
+    // проводник; если отпустить раньше времени, фото плавно возвращается. При приближении жест отключён (фото двигают).
+    DragDismissBox(
+        onDismiss = onBack,
+        enabled = !zoomed,
+        scrim = Color.Black,
+        minScale = 0.78f,
+        maxCorner = 24.dp,
+    ) {
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),

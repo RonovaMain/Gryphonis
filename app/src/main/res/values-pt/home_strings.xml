@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">Personalizar tela inicial</string>
+    <string name="home_edit_done">Concluído</string>
+    <string name="home_edit_hint">Mantenha um bloco pressionado e arraste para mover. Os botões do bloco mudam o tamanho ou o removem.</string>
+    <string name="home_edit_reset">Redefinir disposição</string>
+    <string name="home_edit_hidden">Blocos ocultos</string>
+    <string name="home_edit_hidden_empty">Todos os blocos estão na tela</string>
+    <string name="home_tile_empty">Nada por aqui ainda</string>
+    <string name="home_tile_remove">Remover bloco</string>
+    <string name="home_tile_add">Adicionar bloco</string>
+    <string name="home_tile_resize">Alterar tamanho</string>
+</resources>

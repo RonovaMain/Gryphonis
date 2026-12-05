@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">Personnaliser l\'écran d\'accueil</string>
+    <string name="home_edit_done">Terminé</string>
+    <string name="home_edit_hint">Maintenez une tuile et faites-la glisser pour la déplacer. Les boutons de la tuile servent à la redimensionner ou à la retirer.</string>
+    <string name="home_edit_reset">Réinitialiser la disposition</string>
+    <string name="home_edit_hidden">Tuiles masquées</string>
+    <string name="home_edit_hidden_empty">Toutes les tuiles sont à l\'écran</string>
+    <string name="home_tile_empty">Rien pour le moment</string>
+    <string name="home_tile_remove">Retirer la tuile</string>
+    <string name="home_tile_add">Ajouter la tuile</string>
+    <string name="home_tile_resize">Changer la taille</string>
+</resources>

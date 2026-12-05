@@ -3,6 +3,8 @@ package dev.ronova.gryphonis.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +13,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -72,6 +79,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalDensity
+
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import dev.ronova.gryphonis.ui.components.DragDismissBox
+import dev.ronova.gryphonis.ui.components.WavySeekBar
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -175,6 +192,9 @@ fun AudioPlayerScreen(
     // Экран лежит поверх папки: сначала сплошной фон (иначе сквозь верх градиента просвечивает список файлов),
     // и цвет содержимого задаём сами — вне Surface иконки по умолчанию чёрные и на тёмном фоне не видны.
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+    // Смахивание плеера сверху вниз закрывает (сворачивает) его: экран едет за пальцем, а если отпустить
+    // раньше времени, плавно возвращается — можно передумать.
+    DragDismissBox(onDismiss = onBack) {
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
@@ -189,32 +209,42 @@ fun AudioPlayerScreen(
             )
     ) {
         val landscape = maxWidth > maxHeight
-        if (landscape) {
-            LandscapeLayout(
-                modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-                cover = meta?.cover,
-                title = title,
-                sub = sub,
-                seek = seek,
-                onBack = onBack,
-                onQueue = { showQueue = true },
-                onReveal = reveal,
-                onDelete = delete,
-                compact = maxHeight < 380.dp,
-            )
-        } else {
-            PortraitLayout(
-                modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-                cover = meta?.cover,
-                title = title,
-                sub = sub,
-                seek = seek,
-                onBack = onBack,
-                onQueue = { showQueue = true },
-                onReveal = reveal,
-                onDelete = delete,
-            )
+        Column(Modifier.fillMaxSize()) {
+            // сверху и по бокам учитываем системные вырезы, а снизу полоса «Очередь» сама уходит под навигацию
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            ) {
+                if (landscape) {
+                    LandscapeLayout(
+                        modifier = Modifier.fillMaxSize(),
+                        cover = meta?.cover,
+                        title = title,
+                        sub = sub,
+                        seek = seek,
+                        onBack = onBack,
+                        onReveal = reveal,
+                        onDelete = delete,
+                        compact = maxHeight < 380.dp,
+                    )
+                } else {
+                    PortraitLayout(
+                        modifier = Modifier.fillMaxSize(),
+                        cover = meta?.cover,
+                        title = title,
+                        sub = sub,
+                        seek = seek,
+                        onBack = onBack,
+                        onReveal = reveal,
+                        onDelete = delete,
+                    )
+                }
+            }
+            QueuePeek(onOpen = { showQueue = true })
         }
+    }
     }
     }
 
@@ -254,12 +284,11 @@ private fun PortraitLayout(
     sub: String,
     seek: SeekState,
     onBack: () -> Unit,
-    onQueue: () -> Unit,
     onReveal: (() -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
     Column(modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, onDelete = onDelete, modifier = Modifier.padding(top = 4.dp))
+        TopBar(onBack = onBack, onReveal = onReveal, onDelete = onDelete, modifier = Modifier.padding(top = 4.dp))
 
         // Обложка занимает всё свободное место по высоте и никогда не выталкивает кнопки за экран
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -280,9 +309,7 @@ private fun PortraitLayout(
         SeekSection(seek)
         Spacer(Modifier.height(6.dp))
         Controls(playSize = 76.dp, sideIcon = 44.dp, toggleIcon = 28.dp)
-        Spacer(Modifier.height(8.dp))
-        TrackCounter()
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -294,14 +321,13 @@ private fun LandscapeLayout(
     sub: String,
     seek: SeekState,
     onBack: () -> Unit,
-    onQueue: () -> Unit,
     onReveal: (() -> Unit)?,
     onDelete: (() -> Unit)?,
     compact: Boolean,
 ) {
     Column(modifier.padding(horizontal = 16.dp)) {
-        // панель сверху на всю ширину: «свернуть» — в левом углу, очередь и меню — в правом
-        TopBar(onBack = onBack, onQueue = onQueue, onReveal = onReveal, onDelete = onDelete, modifier = Modifier.padding(top = 4.dp))
+        // панель сверху на всю ширину: «свернуть» — в левом углу, меню — в правом
+        TopBar(onBack = onBack, onReveal = onReveal, onDelete = onDelete, modifier = Modifier.padding(top = 4.dp))
         Row(
             Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -333,10 +359,6 @@ private fun LandscapeLayout(
                     sideIcon = if (compact) 34.dp else 42.dp,
                     toggleIcon = 26.dp,
                 )
-                if (!compact) {
-                    Spacer(Modifier.height(4.dp))
-                    TrackCounter()
-                }
             }
         }
     }
@@ -347,7 +369,6 @@ private fun LandscapeLayout(
 @Composable
 private fun TopBar(
     onBack: () -> Unit,
-    onQueue: () -> Unit,
     onReveal: (() -> Unit)?,
     onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -374,26 +395,11 @@ private fun TopBar(
         } else {
             Spacer(Modifier.weight(1f))
         }
-        IconButton(onClick = onQueue) {
-            Icon(
-                Icons.Rounded.QueueMusic,
-                contentDescription = stringResource(R.string.queue),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
         Box {
             IconButton(onClick = { menuOpen = true }) {
                 Icon(Icons.Rounded.MoreVert, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.queue_count, MusicPlayer.count)) },
-                    leadingIcon = { Icon(Icons.Rounded.QueueMusic, contentDescription = null) },
-                    onClick = {
-                        menuOpen = false
-                        onQueue()
-                    },
-                )
                 if (onReveal != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.show_in_folder)) },
@@ -472,20 +478,15 @@ private fun TrackInfo(title: String, sub: String, centered: Boolean) {
 private fun SeekSection(seek: SeekState) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth()) {
-        Slider(
+        WavySeekBar(
             value = seek.value,
-            onValueChange = seek.onChange,
-            onValueChangeFinished = seek.onFinished,
-            valueRange = 0f..seek.max,
+            max = seek.max,
             enabled = seek.enabled,
-            colors = SliderDefaults.colors(
-                thumbColor = scheme.primary,
-                activeTrackColor = scheme.primary,
-                inactiveTrackColor = scheme.onSurface.copy(alpha = 0.22f),
-                disabledThumbColor = scheme.onSurface.copy(alpha = 0.38f),
-                disabledActiveTrackColor = scheme.onSurface.copy(alpha = 0.38f),
-                disabledInactiveTrackColor = scheme.onSurface.copy(alpha = 0.16f),
-            ),
+            playing = MusicPlayer.playWhenReady,
+            onChange = seek.onChange,
+            onFinished = seek.onFinished,
+            activeColor = if (seek.enabled) scheme.primary else scheme.onSurface.copy(alpha = 0.38f),
+            inactiveColor = scheme.onSurface.copy(alpha = if (seek.enabled) 0.22f else 0.16f),
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
             Text(
@@ -575,13 +576,94 @@ private fun ToggleButton(active: Boolean, onClick: () -> Unit, content: @Composa
     ) { content() }
 }
 
+/**
+ * Полоса «Очередь» внизу плеера: вместо отдельной кнопки и счётчика треков. Нажатие открывает очередь,
+ * а если потянуть полосу вверх, она вытягивается под пальцем и очередь выезжает.
+ */
 @Composable
-private fun TrackCounter() {
-    Text(
-        stringResource(R.string.track_of, MusicPlayer.index + 1, MusicPlayer.count.coerceAtLeast(1)),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+private fun QueuePeek(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    var lift by remember { mutableFloatStateOf(0f) }
+    val openState = rememberUpdatedState(onOpen)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .pointerInput(Unit) {
+                val slop = viewConfiguration.touchSlop
+                val maxLift = 56.dp.toPx()
+                val openAt = 40.dp.toPx()
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var dx = 0f
+                    var dy = 0f
+                    var dragging = false
+                    var other = false
+                    var opened = false
+                    do {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (change.isConsumed) {
+                            other = true
+                        } else if (!other) {
+                            val d = change.positionChange()
+                            dx += d.x
+                            dy += d.y
+                            if (!dragging) {
+                                if (dy < -slop && abs(dy) > abs(dx)) {
+                                    dragging = true
+                                } else if (abs(dy) > slop || abs(dx) > slop) {
+                                    other = true // вниз или вбок: это не наш жест
+                                }
+                            }
+                            if (dragging) {
+                                change.consume()
+                                lift = (-dy).coerceIn(0f, maxLift)
+                                if (lift >= openAt) {
+                                    opened = true
+                                    openState.value()
+                                    break
+                                }
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
+                    if (lift > 0f || opened) {
+                        val from = lift
+                        scope.launch { animate(from, 0f, animationSpec = tween(220)) { v, _ -> lift = v } }
+                    } else if (!dragging && !other) {
+                        openState.value()
+                    }
+                }
+            },
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        color = scheme.surfaceContainerHigh,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(top = 8.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // при вытягивании полоса растёт вверх под пальцем
+            Spacer(Modifier.height(with(density) { lift.toDp() }))
+            Box(
+                Modifier
+                    .width(36.dp)
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(scheme.onSurfaceVariant.copy(alpha = 0.5f))
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.queue),
+                style = MaterialTheme.typography.titleSmall,
+                color = scheme.onSurface,
+            )
+        }
+    }
 }
 
 // ------------------------------------------------------------------ очередь

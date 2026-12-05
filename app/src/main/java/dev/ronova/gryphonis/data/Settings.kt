@@ -53,6 +53,8 @@ data class AppSettings(
     val quickAccess: Boolean = true,
     /** Папки быстрого доступа по порядку; null — пользователь ничего не менял, берутся стандартные. */
     val quickFolders: List<String>? = null,
+    /** Расположение плиток главного экрана; null — стандартное. */
+    val homeLayout: List<HomeTile>? = null,
 )
 
 object Keys {
@@ -80,6 +82,7 @@ object Keys {
     val FTP_PROFILES = stringPreferencesKey("ftp_profiles")
     val QUICK_ENABLED = booleanPreferencesKey("quick_enabled")
     val QUICK_FOLDERS = stringPreferencesKey("quick_folders")
+    val HOME_LAYOUT = stringPreferencesKey("home_layout")
 }
 
 class SettingsRepository(private val context: Context) {
@@ -112,6 +115,7 @@ class SettingsRepository(private val context: Context) {
                 ftpProfiles = FtpProfiles.decode(p[Keys.FTP_PROFILES]),
                 quickAccess = p[Keys.QUICK_ENABLED] ?: true,
                 quickFolders = decodeQuick(p[Keys.QUICK_FOLDERS]),
+                homeLayout = HomeLayout.decode(p[Keys.HOME_LAYOUT]),
             )
         }
 
@@ -127,6 +131,13 @@ class SettingsRepository(private val context: Context) {
             } else {
                 p[Keys.QUICK_FOLDERS] = JSONArray(paths.distinct()).toString()
             }
+        }
+    }
+
+    /** null — вернуть стандартную раскладку главного экрана. */
+    suspend fun setHomeLayout(layout: List<HomeTile>?) {
+        context.dataStore.edit { p ->
+            if (layout == null) p.remove(Keys.HOME_LAYOUT) else p[Keys.HOME_LAYOUT] = HomeLayout.encode(layout)
         }
     }
 

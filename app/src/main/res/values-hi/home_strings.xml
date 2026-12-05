@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">होम स्क्रीन अनुकूलित करें</string>
+    <string name="home_edit_done">हो गया</string>
+    <string name="home_edit_hint">टाइल को दबाए रखें और खींचकर जगह बदलें। टाइल के बटन से उसका आकार बदलें या उसे हटाएँ।</string>
+    <string name="home_edit_reset">लेआउट रीसेट करें</string>
+    <string name="home_edit_hidden">छिपी हुई टाइलें</string>
+    <string name="home_edit_hidden_empty">सभी टाइलें स्क्रीन पर हैं</string>
+    <string name="home_tile_empty">अभी कुछ नहीं है</string>
+    <string name="home_tile_remove">टाइल हटाएँ</string>
+    <string name="home_tile_add">टाइल जोड़ें</string>
+    <string name="home_tile_resize">आकार बदलें</string>
+</resources>

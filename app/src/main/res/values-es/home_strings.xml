@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">Personalizar pantalla de inicio</string>
+    <string name="home_edit_done">Listo</string>
+    <string name="home_edit_hint">Mantén pulsado un mosaico y arrástralo para moverlo. Los botones del mosaico cambian su tamaño o lo quitan.</string>
+    <string name="home_edit_reset">Restablecer disposición</string>
+    <string name="home_edit_hidden">Mosaicos ocultos</string>
+    <string name="home_edit_hidden_empty">Todos los mosaicos están en pantalla</string>
+    <string name="home_tile_empty">Aún no hay nada</string>
+    <string name="home_tile_remove">Quitar mosaico</string>
+    <string name="home_tile_add">Añadir mosaico</string>
+    <string name="home_tile_resize">Cambiar tamaño</string>
+</resources>

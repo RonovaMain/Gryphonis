@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_edit_home">Настроить главный экран</string>
+    <string name="home_edit_done">Готово</string>
+    <string name="home_edit_hint">Зажмите плитку и перетащите, чтобы переставить. Кнопки на плитке меняют размер и убирают её.</string>
+    <string name="home_edit_reset">Сбросить расположение</string>
+    <string name="home_edit_hidden">Убранные плитки</string>
+    <string name="home_edit_hidden_empty">Все плитки на экране</string>
+    <string name="home_tile_empty">Пока пусто</string>
+    <string name="home_tile_remove">Убрать плитку</string>
+    <string name="home_tile_add">Добавить плитку</string>
+    <string name="home_tile_resize">Изменить размер</string>
+</resources>
