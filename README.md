@@ -19,8 +19,9 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/screenshot0.png" width="32%" alt="Home Screen" />
-  <img src="docs/images/screenshot1.png" width="32%" alt="File Explorer" />
+  <img src="docs/images/screenshot0.png" width="32%" alt="Music" />
+  <img src="docs/images/screenshot1.png" width="32%" alt="Home Screen" />
+  <img src="docs/images/screenshot2.png" width="32%" alt="Home Screen Edit" />
 </p>
 
 ---

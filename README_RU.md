@@ -19,8 +19,9 @@
 ## Скриншоты
 
 <p align="center">
-  <img src="docs/images/screenshot0.png" width="32%" alt="Главный экран" />
-  <img src="docs/images/screenshot1.png" width="32%" alt="Проводник" />
+  <img src="docs/images/screenshot0.png" width="32%" alt="Музыка" />
+  <img src="docs/images/screenshot1.png" width="32%" alt="Главный экран" />
+  <img src="docs/images/screenshot2.png" width="32%" alt="Редактирование главного экрана" />
 </p>
 
 ---
