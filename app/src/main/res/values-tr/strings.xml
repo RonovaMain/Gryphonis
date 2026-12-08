@@ -296,4 +296,9 @@
     <string name="quick_pick_empty">Burada alt klasör yok</string>
     <string name="menu_quick_add">Hızlı erişime ekle</string>
     <string name="menu_quick_remove">Hızlı erişimden kaldır</string>
+    <string name="history_title">Geçmiş</string>
+    <string name="history_empty">Geçmiş boş</string>
+    <string name="history_unavailable">Seçilen dosya kullanılamıyor</string>
+    <string name="history_clear">Geçmişi temizle</string>
+    <string name="history_clear_confirm">Tüm geçmiş silinsin mi? Dosyalar silinmez.</string>
 </resources>

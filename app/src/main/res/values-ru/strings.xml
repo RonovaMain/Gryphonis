@@ -296,4 +296,9 @@
     <string name="quick_pick_empty">Здесь нет вложенных папок</string>
     <string name="menu_quick_add">В быстрый доступ</string>
     <string name="menu_quick_remove">Убрать из быстрого доступа</string>
+    <string name="history_title">История</string>
+    <string name="history_empty">История пуста</string>
+    <string name="history_unavailable">Выбранный файл недоступен</string>
+    <string name="history_clear">Очистить историю</string>
+    <string name="history_clear_confirm">Удалить все записи истории? Сами файлы останутся.</string>
 </resources>

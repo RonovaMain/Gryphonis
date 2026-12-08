@@ -296,4 +296,9 @@
     <string name="quick_pick_empty">Não há subpastas aqui</string>
     <string name="menu_quick_add">Adicionar ao acesso rápido</string>
     <string name="menu_quick_remove">Remover do acesso rápido</string>
+    <string name="history_title">Histórico</string>
+    <string name="history_empty">O histórico está vazio</string>
+    <string name="history_unavailable">O arquivo selecionado não está disponível</string>
+    <string name="history_clear">Limpar histórico</string>
+    <string name="history_clear_confirm">Remover todo o histórico? Os arquivos não serão excluídos.</string>
 </resources>

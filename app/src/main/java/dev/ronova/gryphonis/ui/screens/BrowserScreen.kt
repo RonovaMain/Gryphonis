@@ -65,6 +65,7 @@ import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Refresh
@@ -484,6 +485,14 @@ fun BrowserScreen(vm: MainViewModel) {
                                     )
                                 }
                                 HorizontalDivider()
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.history_title)) },
+                                    leadingIcon = { Icon(Icons.Rounded.History, contentDescription = null) },
+                                    onClick = {
+                                        menuOpen = false
+                                        vm.push(Screen.History)
+                                    },
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.tool_ftp_server)) },
                                     leadingIcon = { Icon(Icons.Rounded.Dns, contentDescription = null) },

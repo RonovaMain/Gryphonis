@@ -72,6 +72,7 @@ import dev.ronova.gryphonis.ui.screens.BatchRenameScreen
 import dev.ronova.gryphonis.ui.screens.BrowserScreen
 import dev.ronova.gryphonis.ui.screens.CleanupScreen
 import dev.ronova.gryphonis.ui.screens.FtpServerScreen
+import dev.ronova.gryphonis.ui.screens.HistoryScreen
 import dev.ronova.gryphonis.ui.screens.ImageViewerScreen
 import dev.ronova.gryphonis.ui.screens.QuickAccessScreen
 import dev.ronova.gryphonis.ui.screens.RecentScreen
@@ -197,6 +198,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                             is Screen.Remote -> RemoteScreen(vm, onBack = { vm.pop() })
                             is Screen.Trash -> TrashScreen(vm, onBack = { vm.pop() })
                             is Screen.Recent -> RecentScreen(vm, onBack = { vm.pop() })
+                            is Screen.History -> HistoryScreen(vm, onBack = { vm.pop() })
                             is Screen.QuickAccess -> QuickAccessScreen(vm, onBack = { vm.pop() })
                             is Screen.Archive -> ArchiveScreen(vm, screen.path, onBack = { vm.pop() })
                             is Screen.Analyzer -> AnalyzerScreen(

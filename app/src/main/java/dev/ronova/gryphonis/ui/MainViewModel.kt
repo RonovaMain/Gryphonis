@@ -73,6 +73,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import dev.ronova.gryphonis.data.History as FileHistory
 
 sealed interface Screen {
     data object Settings : Screen
@@ -80,6 +81,7 @@ sealed interface Screen {
     data object Remote : Screen
     data object Trash : Screen
     data object Recent : Screen
+    data object History : Screen
     data object QuickAccess : Screen
     data class Archive(val path: String) : Screen
     data class Analyzer(val path: String) : Screen
@@ -532,6 +534,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun openFrom(item: FileItem, pool: List<FileItem>) {
         if (!ensureAccess()) return
+        if (!item.isDirectory) FileHistory.add(getApplication(), item.path)
         val queue = pool.filter { !it.isDirectory && it.kind == item.kind }.map { it.path }
         when (item.kind) {
             FileKind.FOLDER -> openDir(item.file)
@@ -595,7 +598,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (overlays.lastOrNull() !is Screen.Audio) push(Screen.Audio(null))
     }
 
+    fun openFromHistory(path: String) {
+        val file = File(path)
+        if (file.isFile && file.canRead()) openFile(file) else say(R.string.history_unavailable)
+    }
+
     fun openAsText(file: File) {
+        FileHistory.add(getApplication(), file.absolutePath)
         push(Screen.Text(file.absolutePath))
     }
 
@@ -983,6 +992,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openFile(file: File) {
         if (!ensureAccess()) return
         val item = file.toFileItem()
+        if (file.isFile) FileHistory.add(getApplication(), item.path)
         val queue = listOf(item.path)
         when (item.kind) {
             FileKind.AUDIO -> {
