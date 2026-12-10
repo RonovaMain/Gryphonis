@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">スキップ</string>
+    <string name="ob_next">次へ</string>
+    <string name="ob_back">戻る</string>
+    <string name="ob_done">完了</string>
+    <string name="ob_try_home">今すぐホーム画面をカスタマイズ</string>
+    <string name="ob_welcome_title">Gryphonis へようこそ</string>
+    <string name="ob_welcome_text">主な使い方を手短にご紹介します。ホーム画面の並べ替え、テーマの選択、便利な機能の有効化まで、1分もかかりません。</string>
+    <string name="ob_edit_title">ホーム画面を自分好みに</string>
+    <string name="ob_edit_text">ホーム画面の ⋮ メニューを開き、「%1$s」を選びます。配置が決まったら、上部の ✓ をタップしてください。</string>
+    <string name="ob_move_title">タイルをドラッグ</string>
+    <string name="ob_move_text">編集モードでタイルを長押しし、新しい場所までドラッグします。ほかのタイルが場所を空けます。</string>
+    <string name="ob_resize_title">サイズ変更と削除</string>
+    <string name="ob_resize_text">タイル上のボタンで、幅を1マスと2マスで切り替えたり、タイルを外したりできます。外したタイルは下のリストに残り、＋で戻せます。内部ストレージのタイルは常に表示されます。</string>
+    <string name="ob_theme_title">テーマを選ぶ</string>
+    <string name="ob_theme_text">配色をタップすると、すぐに反映されます。既定はグラファイトで、ピンクと空色のブランドテーマや単色テーマもあります。</string>
+    <string name="ob_theme_more">AMOLED ブラックや壁紙の色は、設定 →「%1$s」にあります。</string>
+    <string name="ob_icon_title">テーマに合わせて変わるアイコン</string>
+    <string name="ob_icon_text">オンにすると、アプリのアイコンの色がテーマに合わせて変わります。手動で選ぶこともできます：設定 →「%1$s」。</string>
+    <string name="ob_more_title">便利な使い方をもう少し</string>
+    <string name="ob_more_text">見落としがちな小さな機能です。</string>
+    <string name="ob_more_history">⋮ →「%1$s」：開いたファイルの一覧から、もう一度開けます</string>
+    <string name="ob_more_swipe">下にスワイプすると、プレーヤーと写真ビューアーを閉じられます</string>
+    <string name="ob_more_queue">音楽プレーヤーでは、下部のバーを上に引くと再生キューが表示されます</string>
+    <string name="ob_more_trash">削除したファイルはまずゴミ箱に移り、復元できます</string>
+    <string name="ob_more_cleanup">ストレージ分析で、重複ファイル、空のフォルダー、大きなファイルを見つけられます</string>
+    <string name="ob_more_network">FTP/SFTP サーバーで Wi-Fi 経由でファイルを共有したり、FTP・SFTP・WebDAV に接続したりできます</string>
+    <string name="ob_finish_title">準備完了です！</string>
+    <string name="ob_finish_text">このガイドはいつでもやり直せます：設定 →「%1$s」。</string>
+    <string name="set_help">ヘルプ</string>
+    <string name="set_tutorial">ガイドを見る</string>
+    <string name="set_tutorial_sub">ホーム画面、テーマ、便利な機能のヒント</string>
+</resources>

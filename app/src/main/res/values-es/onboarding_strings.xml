@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Omitir</string>
+    <string name="ob_next">Siguiente</string>
+    <string name="ob_back">Atrás</string>
+    <string name="ob_done">Listo</string>
+    <string name="ob_try_home">Personalizar la pantalla de inicio ahora</string>
+    <string name="ob_welcome_title">Te damos la bienvenida a Gryphonis</string>
+    <string name="ob_welcome_text">Un recorrido rápido por los trucos principales: cómo organizar la pantalla de inicio, elegir un tema y activar funciones extra. Lleva menos de un minuto.</string>
+    <string name="ob_edit_title">Tu pantalla de inicio, a tu manera</string>
+    <string name="ob_edit_text">Abre el menú ⋮ en la pantalla de inicio y elige «%1$s». Cuando todo esté en su sitio, toca ✓ arriba.</string>
+    <string name="ob_move_title">Arrastra los mosaicos</string>
+    <string name="ob_move_text">En el modo de edición, mantén pulsado un mosaico y arrástralo a otro lugar. Los demás le dejan espacio.</string>
+    <string name="ob_resize_title">Tamaño y eliminación</string>
+    <string name="ob_resize_text">Los botones de un mosaico lo cambian entre una y dos celdas o lo quitan. Los mosaicos quitados esperan en la lista de abajo: toca + para recuperarlos. El mosaico del almacenamiento interno siempre se queda.</string>
+    <string name="ob_theme_title">Elige un tema</string>
+    <string name="ob_theme_text">Toca un esquema de colores y se aplica al instante. Grafito es el predeterminado; también está el tema de marca rosa y celeste y los temas de un solo color.</string>
+    <string name="ob_theme_more">El negro AMOLED y los colores del fondo de pantalla están en Ajustes → «%1$s».</string>
+    <string name="ob_icon_title">Un icono que sigue al tema</string>
+    <string name="ob_icon_text">Actívalo y el icono de la app cambiará de color junto con el tema. O elige cualquier icono a mano: Ajustes → «%1$s».</string>
+    <string name="ob_more_title">Unos cuantos trucos más</string>
+    <string name="ob_more_text">Detalles que es fácil pasar por alto.</string>
+    <string name="ob_more_history">⋮ → %1$s: todos los archivos que abriste, listos para volver a abrirlos</string>
+    <string name="ob_more_swipe">Desliza hacia abajo para cerrar el reproductor y el visor de fotos</string>
+    <string name="ob_more_queue">En el reproductor de música, sube la barra inferior para ver la cola</string>
+    <string name="ob_more_trash">Los archivos eliminados van primero a la papelera y se pueden restaurar</string>
+    <string name="ob_more_cleanup">El análisis de almacenamiento encuentra duplicados, carpetas vacías y archivos grandes</string>
+    <string name="ob_more_network">Comparte archivos por Wi-Fi con el servidor FTP/SFTP o conéctate a FTP, SFTP y WebDAV</string>
+    <string name="ob_finish_title">¡Todo listo!</string>
+    <string name="ob_finish_text">Puedes repetir este recorrido cuando quieras: Ajustes → «%1$s».</string>
+    <string name="set_help">Ayuda</string>
+    <string name="set_tutorial">Hacer el recorrido</string>
+    <string name="set_tutorial_sub">Consejos sobre la pantalla de inicio, los temas y las funciones extra</string>
+</resources>

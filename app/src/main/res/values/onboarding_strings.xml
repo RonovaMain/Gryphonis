@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_step" translatable="false">%1$d / %2$d</string>
+    <string name="ob_skip">Skip</string>
+    <string name="ob_next">Next</string>
+    <string name="ob_back">Back</string>
+    <string name="ob_done">Done</string>
+    <string name="ob_try_home">Set up the home screen now</string>
+    <string name="ob_welcome_title">Welcome to Gryphonis</string>
+    <string name="ob_welcome_text">A quick tour of the main tricks: how to arrange the home screen, pick a theme and turn on extra features. It takes less than a minute.</string>
+    <string name="ob_edit_title">Make the home screen yours</string>
+    <string name="ob_edit_text">Open the ⋮ menu on the home screen and choose “%1$s”. When everything is in place, tap ✓ at the top.</string>
+    <string name="ob_move_title">Drag tiles around</string>
+    <string name="ob_move_text">In edit mode, press and hold a tile, then drag it to a new spot. The other tiles make room.</string>
+    <string name="ob_resize_title">Resize and remove</string>
+    <string name="ob_resize_text">The buttons on a tile switch it between one and two cells or remove it. Removed tiles wait in the list below: tap + to bring one back. The internal storage tile always stays.</string>
+    <string name="ob_theme_title">Pick a theme</string>
+    <string name="ob_theme_text">Tap a color scheme and it applies right away. Graphite is the default; there’s also the pink-and-sky brand theme and single-color ones.</string>
+    <string name="ob_theme_more">AMOLED black and wallpaper colors live in Settings → “%1$s”.</string>
+    <string name="ob_icon_title">An icon that follows the theme</string>
+    <string name="ob_icon_text">Turn this on and the launcher icon changes color together with the theme. Or pick any icon by hand: Settings → “%1$s”.</string>
+    <string name="ob_more_title">A few more tricks</string>
+    <string name="ob_more_text">Small things that are easy to miss.</string>
+    <string name="ob_more_history">⋮ → %1$s: every file you opened, ready to reopen</string>
+    <string name="ob_more_swipe">Swipe down to close the player and the photo viewer</string>
+    <string name="ob_more_queue">In the music player, pull up the bottom bar to see the queue</string>
+    <string name="ob_more_trash">Deleted files go to the Trash first and can be restored</string>
+    <string name="ob_more_cleanup">Storage analysis finds duplicates, empty folders and large files</string>
+    <string name="ob_more_network">Share files over Wi-Fi with the FTP/SFTP server, or connect to FTP, SFTP and WebDAV</string>
+    <string name="ob_finish_title">All set!</string>
+    <string name="ob_finish_text">You can take this tour again any time: Settings → “%1$s”.</string>
+    <string name="set_help">Help</string>
+    <string name="set_tutorial">Take the tour</string>
+    <string name="set_tutorial_sub">Tips on the home screen, themes and extra features</string>
+</resources>

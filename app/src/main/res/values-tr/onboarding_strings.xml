@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Atla</string>
+    <string name="ob_next">İleri</string>
+    <string name="ob_back">Geri</string>
+    <string name="ob_done">Bitti</string>
+    <string name="ob_try_home">Ana ekranı şimdi özelleştir</string>
+    <string name="ob_welcome_title">Gryphonis’e hoş geldiniz</string>
+    <string name="ob_welcome_text">Temel püf noktalarına kısa bir tur: ana ekranı düzenleme, tema seçme ve ek özellikleri açma. Bir dakikadan kısa sürer.</string>
+    <string name="ob_edit_title">Ana ekranı kendinize göre ayarlayın</string>
+    <string name="ob_edit_text">Ana ekranda ⋮ menüsünü açın ve “%1$s” seçeneğine dokunun. Her şey yerine oturunca üstteki ✓ simgesine dokunun.</string>
+    <string name="ob_move_title">Kutucukları sürükleyin</string>
+    <string name="ob_move_text">Düzenleme modunda bir kutucuğa basılı tutun ve yeni bir yere sürükleyin. Diğerleri yer açar.</string>
+    <string name="ob_resize_title">Boyutlandırma ve kaldırma</string>
+    <string name="ob_resize_text">Kutucuktaki düğmeler onu bir veya iki hücre genişliğine getirir ya da kaldırır. Kaldırılan kutucuklar aşağıdaki listede bekler: geri getirmek için + simgesine dokunun. Dahili depolama kutucuğu her zaman kalır.</string>
+    <string name="ob_theme_title">Bir tema seçin</string>
+    <string name="ob_theme_text">Bir renk şemasına dokunun, hemen uygulanır. Varsayılan Grafit’tir; ayrıca pembe-gök mavisi marka teması ve tek renkli temalar da var.</string>
+    <string name="ob_theme_more">AMOLED siyahı ve duvar kağıdı renkleri Ayarlar → “%1$s” bölümünde.</string>
+    <string name="ob_icon_title">Temaya uyan simge</string>
+    <string name="ob_icon_text">Bunu açın, uygulama simgesi temayla birlikte renk değiştirsin. Ya da istediğiniz simgeyi elle seçin: Ayarlar → “%1$s”.</string>
+    <string name="ob_more_title">Birkaç püf noktası daha</string>
+    <string name="ob_more_text">Kolayca gözden kaçan küçük şeyler.</string>
+    <string name="ob_more_history">⋮ → %1$s: açtığınız tüm dosyalar, yeniden açmaya hazır</string>
+    <string name="ob_more_swipe">Oynatıcıyı ve fotoğraf görüntüleyiciyi kapatmak için aşağı kaydırın</string>
+    <string name="ob_more_queue">Müzik çalarda sırayı görmek için alt çubuğu yukarı çekin</string>
+    <string name="ob_more_trash">Silinen dosyalar önce Çöp Kutusu’na gider ve geri yüklenebilir</string>
+    <string name="ob_more_cleanup">Depolama analizi kopyaları, boş klasörleri ve büyük dosyaları bulur</string>
+    <string name="ob_more_network">FTP/SFTP sunucusuyla dosyaları Wi-Fi üzerinden paylaşın ya da FTP, SFTP ve WebDAV’a bağlanın</string>
+    <string name="ob_finish_title">Her şey hazır!</string>
+    <string name="ob_finish_text">Bu turu istediğiniz zaman tekrarlayabilirsiniz: Ayarlar → “%1$s”.</string>
+    <string name="set_help">Yardım</string>
+    <string name="set_tutorial">Turu başlat</string>
+    <string name="set_tutorial_sub">Ana ekran, temalar ve ek özellikler hakkında ipuçları</string>
+</resources>

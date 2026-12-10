@@ -74,6 +74,7 @@ import dev.ronova.gryphonis.ui.screens.CleanupScreen
 import dev.ronova.gryphonis.ui.screens.FtpServerScreen
 import dev.ronova.gryphonis.ui.screens.HistoryScreen
 import dev.ronova.gryphonis.ui.screens.ImageViewerScreen
+import dev.ronova.gryphonis.ui.screens.OnboardingHost
 import dev.ronova.gryphonis.ui.screens.QuickAccessScreen
 import dev.ronova.gryphonis.ui.screens.RecentScreen
 import dev.ronova.gryphonis.ui.screens.RemoteScreen
@@ -152,106 +153,111 @@ fun GryphonisRoot(vm: MainViewModel) {
     val top = vm.overlays.lastOrNull()
     val showMini = vm.hasAccess && MusicPlayer.hasMedia && !top.isViewer()
 
-    Column(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .then(if (showMini) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
-        ) {
-            if (!vm.hasAccess) {
-                PermissionScreen(onGrant = requestAccess)
-            } else {
-                BrowserScreen(vm)
-                BackHandler(enabled = vm.overlays.isNotEmpty()) { vm.pop() }
-                // Экраны поверх проводника выезжают справа и уходят обратно плавно
-                AnimatedContent(
-                    targetState = OverlayState(vm.overlays.lastOrNull(), vm.overlays.size),
-                    transitionSpec = {
-                        if (targetState.depth >= initialState.depth) {
-                            ContentTransform(
-                                targetContentEnter = slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { it / 5 } +
-                                    fadeIn(tween(240)),
-                                initialContentExit = ExitTransition.None,
-                                targetContentZIndex = 1f,
-                                sizeTransform = null,
-                            )
-                        } else {
-                            ContentTransform(
-                                targetContentEnter = EnterTransition.None,
-                                initialContentExit = slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 5 } +
-                                    fadeOut(tween(220)),
-                                targetContentZIndex = -1f,
-                                sizeTransform = null,
-                            )
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .then(if (showMini) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
+            ) {
+                if (!vm.hasAccess) {
+                    PermissionScreen(onGrant = requestAccess)
+                } else {
+                    BrowserScreen(vm)
+                    BackHandler(enabled = vm.overlays.isNotEmpty()) { vm.pop() }
+                    // Экраны поверх проводника выезжают справа и уходят обратно плавно
+                    AnimatedContent(
+                        targetState = OverlayState(vm.overlays.lastOrNull(), vm.overlays.size),
+                        transitionSpec = {
+                            if (targetState.depth >= initialState.depth) {
+                                ContentTransform(
+                                    targetContentEnter = slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { it / 5 } +
+                                        fadeIn(tween(240)),
+                                    initialContentExit = ExitTransition.None,
+                                    targetContentZIndex = 1f,
+                                    sizeTransform = null,
+                                )
+                            } else {
+                                ContentTransform(
+                                    targetContentEnter = EnterTransition.None,
+                                    initialContentExit = slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 5 } +
+                                        fadeOut(tween(220)),
+                                    targetContentZIndex = -1f,
+                                    sizeTransform = null,
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        label = "overlay",
+                    ) { state ->
+                        val screen = state.screen
+                        if (screen != null) stateHolder.SaveableStateProvider("${state.depth - 1}:${screen.hashCode()}") {
+                          Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
+                            when (screen) {
+                                is Screen.Settings -> SettingsScreen(vm, onBack = { vm.pop() })
+                                is Screen.FtpServer -> FtpServerScreen(vm, onBack = { vm.pop() })
+                                is Screen.Remote -> RemoteScreen(vm, onBack = { vm.pop() })
+                                is Screen.Trash -> TrashScreen(vm, onBack = { vm.pop() })
+                                is Screen.Recent -> RecentScreen(vm, onBack = { vm.pop() })
+                                is Screen.History -> HistoryScreen(vm, onBack = { vm.pop() })
+                                is Screen.QuickAccess -> QuickAccessScreen(vm, onBack = { vm.pop() })
+                                is Screen.Archive -> ArchiveScreen(vm, screen.path, onBack = { vm.pop() })
+                                is Screen.Analyzer -> AnalyzerScreen(
+                                    vm = vm,
+                                    path = screen.path,
+                                    onBack = { vm.pop() },
+                                )
+                                is Screen.Cleanup -> CleanupScreen(vm, screen.path, onBack = { vm.pop() })
+                                is Screen.BatchRename -> BatchRenameScreen(vm, screen.paths, onBack = { vm.pop() })
+                                is Screen.Text -> TextViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
+                                is Screen.Image -> ImageViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
+                                is Screen.Audio -> AudioPlayerScreen(
+                                    path = screen.path,
+                                    onBack = { vm.pop() },
+                                    onReveal = { vm.revealInFolder(it) },
+                                    trashDays = settings.trashDays,
+                                    onDelete = { file, permanent ->
+                                        // сначала убираем трек из очереди (плеер отпускает файл), потом удаляем сам файл
+                                        MusicPlayer.removeCurrent()
+                                        vm.deleteFiles(listOf(file), permanent)
+                                    },
+                                )
+                                is Screen.Video -> VideoPlayerScreen(
+                                    startPath = screen.path,
+                                    queue = screen.queue,
+                                    onBack = { vm.pop() },
+                                    onOpenWith = { vm.openExternalRef(it) },
+                                )
+                            }
+                          }
                         }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                    label = "overlay",
-                ) { state ->
-                    val screen = state.screen
-                    if (screen != null) stateHolder.SaveableStateProvider("${state.depth - 1}:${screen.hashCode()}") {
-                      Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
-                        when (screen) {
-                            is Screen.Settings -> SettingsScreen(vm, onBack = { vm.pop() })
-                            is Screen.FtpServer -> FtpServerScreen(vm, onBack = { vm.pop() })
-                            is Screen.Remote -> RemoteScreen(vm, onBack = { vm.pop() })
-                            is Screen.Trash -> TrashScreen(vm, onBack = { vm.pop() })
-                            is Screen.Recent -> RecentScreen(vm, onBack = { vm.pop() })
-                            is Screen.History -> HistoryScreen(vm, onBack = { vm.pop() })
-                            is Screen.QuickAccess -> QuickAccessScreen(vm, onBack = { vm.pop() })
-                            is Screen.Archive -> ArchiveScreen(vm, screen.path, onBack = { vm.pop() })
-                            is Screen.Analyzer -> AnalyzerScreen(
-                                vm = vm,
-                                path = screen.path,
-                                onBack = { vm.pop() },
-                            )
-                            is Screen.Cleanup -> CleanupScreen(vm, screen.path, onBack = { vm.pop() })
-                            is Screen.BatchRename -> BatchRenameScreen(vm, screen.paths, onBack = { vm.pop() })
-                            is Screen.Text -> TextViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
-                            is Screen.Image -> ImageViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
-                            is Screen.Audio -> AudioPlayerScreen(
-                                path = screen.path,
-                                onBack = { vm.pop() },
-                                onReveal = { vm.revealInFolder(it) },
-                                trashDays = settings.trashDays,
-                                onDelete = { file, permanent ->
-                                    // сначала убираем трек из очереди (плеер отпускает файл), потом удаляем сам файл
-                                    MusicPlayer.removeCurrent()
-                                    vm.deleteFiles(listOf(file), permanent)
-                                },
-                            )
-                            is Screen.Video -> VideoPlayerScreen(
-                                startPath = screen.path,
-                                queue = screen.queue,
-                                onBack = { vm.pop() },
-                                onOpenWith = { vm.openExternalRef(it) },
-                            )
-                        }
-                      }
                     }
                 }
+
+                SnackbarHost(
+                    hostState = snackbar,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 80.dp),
+                )
             }
 
-            SnackbarHost(
-                hostState = snackbar,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = 80.dp),
-            )
+            AnimatedVisibility(
+                visible = showMini,
+                enter = slideInVertically(tween(250)) { it } + fadeIn(tween(250)),
+                exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200)),
+            ) {
+                MiniPlayer(
+                    onOpen = { vm.showPlayer() },
+                    modifier = Modifier.navigationBarsPadding(),
+                )
+            }
         }
 
-        AnimatedVisibility(
-            visible = showMini,
-            enter = slideInVertically(tween(250)) { it } + fadeIn(tween(250)),
-            exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200)),
-        ) {
-            MiniPlayer(
-                onOpen = { vm.showPlayer() },
-                modifier = Modifier.navigationBarsPadding(),
-            )
-        }
+        // Обучение поверх всего интерфейса (само — только при первой установке, вручную — из настроек)
+        OnboardingHost(vm)
     }
 
     transfer?.let { TransferDialog(it) }

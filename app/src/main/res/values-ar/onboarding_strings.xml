@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">تخطٍّ</string>
+    <string name="ob_next">التالي</string>
+    <string name="ob_back">رجوع</string>
+    <string name="ob_done">تم</string>
+    <string name="ob_try_home">تخصيص الشاشة الرئيسية الآن</string>
+    <string name="ob_welcome_title">مرحبًا بك في Gryphonis</string>
+    <string name="ob_welcome_text">جولة قصيرة على أهم الحيل: كيفية ترتيب الشاشة الرئيسية واختيار سمة وتفعيل الميزات الإضافية. تستغرق أقل من دقيقة.</string>
+    <string name="ob_edit_title">اجعل الشاشة الرئيسية على ذوقك</string>
+    <string name="ob_edit_text">افتح القائمة ⋮ في الشاشة الرئيسية واختر «%1$s». عندما يصبح كل شيء في مكانه، اضغط ✓ في الأعلى.</string>
+    <string name="ob_move_title">اسحب المربعات</string>
+    <string name="ob_move_text">في وضع التعديل، اضغط مطولًا على مربع ثم اسحبه إلى مكان جديد، وستفسح له المربعات الأخرى المجال.</string>
+    <string name="ob_resize_title">تغيير الحجم والإزالة</string>
+    <string name="ob_resize_text">تبدّل الأزرار على المربع حجمه بين خلية وخليتين أو تزيله. تنتظر المربعات المُزالة في القائمة بالأسفل: اضغط + لإعادة أي منها. يبقى مربع وحدة التخزين الداخلية دائمًا.</string>
+    <string name="ob_theme_title">اختر سمة</string>
+    <string name="ob_theme_text">اضغط على نظام ألوان ليُطبَّق فورًا. السمة الافتراضية هي الغرافيت، وهناك أيضًا سمة العلامة الوردية والسماوية وسمات بلون واحد.</string>
+    <string name="ob_theme_more">الأسود AMOLED وألوان الخلفية موجودة في الإعدادات ← «%1$s».</string>
+    <string name="ob_icon_title">أيقونة تتبع السمة</string>
+    <string name="ob_icon_text">فعّل هذا الخيار وسيتغير لون أيقونة التطبيق مع السمة. أو اختر أي أيقونة يدويًا: الإعدادات ← «%1$s».</string>
+    <string name="ob_more_title">بعض الحيل الإضافية</string>
+    <string name="ob_more_text">تفاصيل صغيرة يسهل تفويتها.</string>
+    <string name="ob_more_history">⋮ ← %1$s: كل الملفات التي فتحتها، جاهزة لإعادة فتحها</string>
+    <string name="ob_more_swipe">اسحب لأسفل لإغلاق المشغّل وعارض الصور</string>
+    <string name="ob_more_queue">في مشغّل الموسيقى، اسحب الشريط السفلي لأعلى لرؤية قائمة الانتظار</string>
+    <string name="ob_more_trash">تذهب الملفات المحذوفة أولًا إلى سلة المهملات ويمكن استعادتها</string>
+    <string name="ob_more_cleanup">يعثر تحليل التخزين على الملفات المكررة والمجلدات الفارغة والملفات الكبيرة</string>
+    <string name="ob_more_network">شارك الملفات عبر Wi-Fi باستخدام خادم FTP/SFTP، أو اتصل بـ FTP وSFTP وWebDAV</string>
+    <string name="ob_finish_title">كل شيء جاهز!</string>
+    <string name="ob_finish_text">يمكنك إعادة هذه الجولة في أي وقت: الإعدادات ← «%1$s».</string>
+    <string name="set_help">مساعدة</string>
+    <string name="set_tutorial">ابدأ الجولة</string>
+    <string name="set_tutorial_sub">نصائح حول الشاشة الرئيسية والسمات والميزات الإضافية</string>
+</resources>

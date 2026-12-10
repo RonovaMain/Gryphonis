@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">छोड़ें</string>
+    <string name="ob_next">आगे</string>
+    <string name="ob_back">पीछे</string>
+    <string name="ob_done">हो गया</string>
+    <string name="ob_try_home">होम स्क्रीन अभी अनुकूलित करें</string>
+    <string name="ob_welcome_title">Gryphonis में आपका स्वागत है</string>
+    <string name="ob_welcome_text">मुख्य तरकीबों का छोटा-सा दौरा: होम स्क्रीन कैसे सजाएँ, थीम कैसे चुनें और अतिरिक्त सुविधाएँ कैसे चालू करें। इसमें एक मिनट से भी कम लगेगा।</string>
+    <string name="ob_edit_title">होम स्क्रीन अपने हिसाब से</string>
+    <string name="ob_edit_text">होम स्क्रीन पर ⋮ मेनू खोलें और “%1$s” चुनें। सब कुछ ठीक जगह पर हो जाए तो ऊपर ✓ पर टैप करें।</string>
+    <string name="ob_move_title">टाइल्स खिसकाएँ</string>
+    <string name="ob_move_text">एडिट मोड में किसी टाइल को दबाकर रखें और नई जगह पर खींचें। बाकी टाइल्स जगह बना देंगी।</string>
+    <string name="ob_resize_title">आकार बदलें और हटाएँ</string>
+    <string name="ob_resize_text">टाइल पर बने बटन उसे एक या दो सेल चौड़ा करते हैं या हटा देते हैं। हटाई गई टाइल्स नीचे की सूची में रहती हैं: वापस लाने के लिए + पर टैप करें। इंटरनल स्टोरेज की टाइल हमेशा रहती है।</string>
+    <string name="ob_theme_title">थीम चुनें</string>
+    <string name="ob_theme_text">किसी रंग योजना पर टैप करें, वह तुरंत लागू हो जाएगी। डिफ़ॉल्ट ग्रेफ़ाइट है; गुलाबी-आसमानी ब्रांड थीम और एक-रंग वाली थीम भी हैं।</string>
+    <string name="ob_theme_more">AMOLED ब्लैक और वॉलपेपर के रंग सेटिंग्स → “%1$s” में हैं।</string>
+    <string name="ob_icon_title">थीम के साथ बदलने वाला आइकन</string>
+    <string name="ob_icon_text">इसे चालू करें, ऐप आइकन का रंग थीम के साथ बदलेगा। या कोई भी आइकन खुद चुनें: सेटिंग्स → “%1$s”।</string>
+    <string name="ob_more_title">कुछ और तरकीबें</string>
+    <string name="ob_more_text">छोटी बातें जो आसानी से छूट जाती हैं।</string>
+    <string name="ob_more_history">⋮ → %1$s: आपकी खोली हुई सभी फ़ाइलें, दोबारा खोलने के लिए तैयार</string>
+    <string name="ob_more_swipe">प्लेयर और फ़ोटो व्यूअर बंद करने के लिए नीचे की ओर स्वाइप करें</string>
+    <string name="ob_more_queue">म्यूज़िक प्लेयर में कतार देखने के लिए नीचे की पट्टी ऊपर खींचें</string>
+    <string name="ob_more_trash">हटाई गई फ़ाइलें पहले ट्रैश में जाती हैं और वापस लाई जा सकती हैं</string>
+    <string name="ob_more_cleanup">स्टोरेज विश्लेषण डुप्लिकेट, खाली फ़ोल्डर और बड़ी फ़ाइलें ढूँढता है</string>
+    <string name="ob_more_network">FTP/SFTP सर्वर से Wi-Fi पर फ़ाइलें साझा करें, या FTP, SFTP और WebDAV से जुड़ें</string>
+    <string name="ob_finish_title">सब तैयार है!</string>
+    <string name="ob_finish_text">यह दौरा आप कभी भी दोबारा कर सकते हैं: सेटिंग्स → “%1$s”।</string>
+    <string name="set_help">सहायता</string>
+    <string name="set_tutorial">दौरा शुरू करें</string>
+    <string name="set_tutorial_sub">होम स्क्रीन, थीम और अतिरिक्त सुविधाओं से जुड़े सुझाव</string>
+</resources>

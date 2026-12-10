@@ -52,6 +52,7 @@
 ### Storage & Personalization
 * **Storage Analyzer:** Category breakdown, interactive subfolder drill-down with size calculation, and batch deletion directly from the analyzer.
 * **Theming:** Default dark ash and light cream themes, signature **Gryphonis** gradient theme, Material You dynamic colors, and 6 monochrome palettes (*Ocean, Forest, Violet, Rose, Amber, Graphite*).
+* **First-launch tour:** a short interactive guide on a fresh install (home-screen tiles, themes, theme-following icon, hidden extras). It remembers its progress and never appears for users updating from an older version; replay it any time from *Settings → Help*.
 * **Localization:** Translated into **14 languages** (including full RTL layout support for Arabic) with per-app language selection on Android 13+.
 
 ---

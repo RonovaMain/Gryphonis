@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Überspringen</string>
+    <string name="ob_next">Weiter</string>
+    <string name="ob_back">Zurück</string>
+    <string name="ob_done">Fertig</string>
+    <string name="ob_try_home">Startbildschirm jetzt anpassen</string>
+    <string name="ob_welcome_title">Willkommen bei Gryphonis</string>
+    <string name="ob_welcome_text">Eine kurze Tour durch die wichtigsten Kniffe: Startbildschirm anordnen, Design wählen und Zusatzfunktionen einschalten. Dauert keine Minute.</string>
+    <string name="ob_edit_title">Dein Startbildschirm</string>
+    <string name="ob_edit_text">Öffne auf dem Startbildschirm das Menü ⋮ und wähle „%1$s“. Wenn alles passt, tippe oben auf ✓.</string>
+    <string name="ob_move_title">Kacheln verschieben</string>
+    <string name="ob_move_text">Halte im Bearbeitungsmodus eine Kachel gedrückt und ziehe sie an eine neue Stelle – die anderen rücken zur Seite.</string>
+    <string name="ob_resize_title">Größe ändern und entfernen</string>
+    <string name="ob_resize_text">Die Tasten auf einer Kachel schalten zwischen einer und zwei Zellen um oder entfernen sie. Entfernte Kacheln warten in der Liste darunter – tippe auf +, um sie zurückzuholen. Die Kachel für den internen Speicher bleibt immer.</string>
+    <string name="ob_theme_title">Design wählen</string>
+    <string name="ob_theme_text">Tippe auf ein Farbschema – es wird sofort übernommen. Standard ist Graphit, dazu gibt es das rosa-himmelblaue Markendesign und einfarbige Designs.</string>
+    <string name="ob_theme_more">AMOLED-Schwarz und Hintergrundfarben findest du unter Einstellungen → „%1$s“.</string>
+    <string name="ob_icon_title">Symbol passend zum Design</string>
+    <string name="ob_icon_text">Schalte das ein, und das App-Symbol ändert seine Farbe mit dem Design. Oder wähle selbst ein Symbol: Einstellungen → „%1$s“.</string>
+    <string name="ob_more_title">Noch ein paar Kniffe</string>
+    <string name="ob_more_text">Kleinigkeiten, die man leicht übersieht.</string>
+    <string name="ob_more_history">⋮ → %1$s: alle geöffneten Dateien, schnell wieder öffnen</string>
+    <string name="ob_more_swipe">Nach unten wischen schließt den Player und die Fotoansicht</string>
+    <string name="ob_more_queue">Im Musikplayer die untere Leiste hochziehen – dort ist die Warteschlange</string>
+    <string name="ob_more_trash">Gelöschte Dateien landen zuerst im Papierkorb und lassen sich wiederherstellen</string>
+    <string name="ob_more_cleanup">Die Speicheranalyse findet Duplikate, leere Ordner und große Dateien</string>
+    <string name="ob_more_network">Dateien per WLAN über den FTP/SFTP-Server teilen oder sich mit FTP, SFTP und WebDAV verbinden</string>
+    <string name="ob_finish_title">Alles bereit!</string>
+    <string name="ob_finish_text">Die Tour kannst du jederzeit wiederholen: Einstellungen → „%1$s“.</string>
+    <string name="set_help">Hilfe</string>
+    <string name="set_tutorial">Tour starten</string>
+    <string name="set_tutorial_sub">Tipps zu Startbildschirm, Designs und Zusatzfunktionen</string>
+</resources>

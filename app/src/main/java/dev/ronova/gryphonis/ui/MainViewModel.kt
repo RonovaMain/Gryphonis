@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
+import dev.ronova.gryphonis.data.OnboardingStore
 import dev.ronova.gryphonis.data.HomeTile
 import dev.ronova.gryphonis.data.AppSettings
 import dev.ronova.gryphonis.data.SortBy
@@ -427,6 +428,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun stopHomeEdit() {
         homeEditing = false
+    }
+
+    // ---------------------------------------------------------------- обучение
+    /** Обучение открыто вручную из настроек. */
+    var tutorialReplay by mutableStateOf(false)
+        private set
+
+    /** Обучение закрыто в этой сессии (скрываем сразу, не дожидаясь записи статуса на диск). */
+    var tutorialClosed by mutableStateOf(false)
+        private set
+
+    fun startTutorial() {
+        tutorialReplay = true
+    }
+
+    /** completed = true — дошли до конца, false — пропустили. Статус сразу сохраняется на диск. */
+    fun finishTutorial(completed: Boolean) {
+        tutorialReplay = false
+        tutorialClosed = true
+        viewModelScope.launch { OnboardingStore.finish(getApplication(), completed) }
+    }
+
+    /** Кнопка «Попробовать» в конце обучения: закрыть всё и включить настройку главного экрана. */
+    fun tryHomeEdit() {
+        finishTutorial(true)
+        overlays = emptyList()
+        if (currentDir.value != null) goHome()
+        startHomeEdit()
     }
 
     /** null — вернуть стандартную раскладку. */

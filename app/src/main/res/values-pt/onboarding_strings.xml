@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Pular</string>
+    <string name="ob_next">Próximo</string>
+    <string name="ob_back">Voltar</string>
+    <string name="ob_done">Concluir</string>
+    <string name="ob_try_home">Personalizar a tela inicial agora</string>
+    <string name="ob_welcome_title">Boas-vindas ao Gryphonis</string>
+    <string name="ob_welcome_text">Um tour rápido pelos principais truques: como organizar a tela inicial, escolher um tema e ativar recursos extras. Leva menos de um minuto.</string>
+    <string name="ob_edit_title">A tela inicial do seu jeito</string>
+    <string name="ob_edit_text">Abra o menu ⋮ na tela inicial e escolha “%1$s”. Quando tudo estiver no lugar, toque em ✓ no topo.</string>
+    <string name="ob_move_title">Arraste os blocos</string>
+    <string name="ob_move_text">No modo de edição, toque e segure um bloco e arraste-o para outro lugar. Os outros abrem espaço.</string>
+    <string name="ob_resize_title">Tamanho e remoção</string>
+    <string name="ob_resize_text">Os botões de um bloco alternam entre uma e duas células ou o removem. Os blocos removidos ficam na lista abaixo: toque em + para trazer um de volta. O bloco do armazenamento interno sempre fica.</string>
+    <string name="ob_theme_title">Escolha um tema</string>
+    <string name="ob_theme_text">Toque em um esquema de cores e ele é aplicado na hora. Grafite é o padrão; também há o tema da marca rosa e azul-céu e temas de uma cor só.</string>
+    <string name="ob_theme_more">O preto AMOLED e as cores do papel de parede ficam em Configurações → “%1$s”.</string>
+    <string name="ob_icon_title">Ícone que acompanha o tema</string>
+    <string name="ob_icon_text">Ative e o ícone do app vai mudar de cor junto com o tema. Ou escolha qualquer ícone manualmente: Configurações → “%1$s”.</string>
+    <string name="ob_more_title">Mais alguns truques</string>
+    <string name="ob_more_text">Detalhes fáceis de deixar passar.</string>
+    <string name="ob_more_history">⋮ → %1$s: todos os arquivos que você abriu, prontos para abrir de novo</string>
+    <string name="ob_more_swipe">Deslize para baixo para fechar o player e o visualizador de fotos</string>
+    <string name="ob_more_queue">No player de música, puxe a barra inferior para cima para ver a fila</string>
+    <string name="ob_more_trash">Arquivos excluídos vão primeiro para a lixeira e podem ser restaurados</string>
+    <string name="ob_more_cleanup">A análise de armazenamento encontra duplicados, pastas vazias e arquivos grandes</string>
+    <string name="ob_more_network">Compartilhe arquivos por Wi-Fi com o servidor FTP/SFTP ou conecte-se a FTP, SFTP e WebDAV</string>
+    <string name="ob_finish_title">Tudo pronto!</string>
+    <string name="ob_finish_text">Você pode refazer este tour quando quiser: Configurações → “%1$s”.</string>
+    <string name="set_help">Ajuda</string>
+    <string name="set_tutorial">Fazer o tour</string>
+    <string name="set_tutorial_sub">Dicas sobre a tela inicial, os temas e os recursos extras</string>
+</resources>

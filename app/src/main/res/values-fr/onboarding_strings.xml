@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Passer</string>
+    <string name="ob_next">Suivant</string>
+    <string name="ob_back">Retour</string>
+    <string name="ob_done">Terminé</string>
+    <string name="ob_try_home">Personnaliser l’écran d’accueil maintenant</string>
+    <string name="ob_welcome_title">Bienvenue dans Gryphonis</string>
+    <string name="ob_welcome_text">Un petit tour des principales astuces : organiser l’écran d’accueil, choisir un thème et activer les fonctions supplémentaires. Cela prend moins d’une minute.</string>
+    <string name="ob_edit_title">Un écran d’accueil à votre goût</string>
+    <string name="ob_edit_text">Ouvrez le menu ⋮ sur l’écran d’accueil et choisissez « %1$s ». Quand tout est en place, touchez ✓ en haut.</string>
+    <string name="ob_move_title">Déplacez les tuiles</string>
+    <string name="ob_move_text">En mode édition, maintenez une tuile appuyée puis faites-la glisser à un nouvel endroit. Les autres lui font de la place.</string>
+    <string name="ob_resize_title">Taille et suppression</string>
+    <string name="ob_resize_text">Les boutons d’une tuile la font passer d’une à deux cases ou la retirent. Les tuiles retirées attendent dans la liste du dessous : touchez + pour en remettre une. La tuile du stockage interne reste toujours.</string>
+    <string name="ob_theme_title">Choisissez un thème</string>
+    <string name="ob_theme_text">Touchez un jeu de couleurs : il s’applique tout de suite. Graphite est le thème par défaut ; il y a aussi le thème de la marque rose et bleu ciel et des thèmes unis.</string>
+    <string name="ob_theme_more">Le noir AMOLED et les couleurs du fond d’écran se trouvent dans Paramètres → « %1$s ».</string>
+    <string name="ob_icon_title">Une icône assortie au thème</string>
+    <string name="ob_icon_text">Activez cette option et l’icône de l’app changera de couleur avec le thème. Ou choisissez une icône vous-même : Paramètres → « %1$s ».</string>
+    <string name="ob_more_title">Encore quelques astuces</string>
+    <string name="ob_more_text">Des petites choses faciles à manquer.</string>
+    <string name="ob_more_history">⋮ → %1$s : tous les fichiers ouverts, prêts à être rouverts</string>
+    <string name="ob_more_swipe">Balayez vers le bas pour fermer le lecteur et la visionneuse de photos</string>
+    <string name="ob_more_queue">Dans le lecteur de musique, tirez la barre du bas vers le haut pour voir la file d’attente</string>
+    <string name="ob_more_trash">Les fichiers supprimés passent d’abord par la corbeille et peuvent être restaurés</string>
+    <string name="ob_more_cleanup">L’analyse du stockage trouve les doublons, les dossiers vides et les gros fichiers</string>
+    <string name="ob_more_network">Partagez des fichiers en Wi-Fi avec le serveur FTP/SFTP, ou connectez-vous en FTP, SFTP et WebDAV</string>
+    <string name="ob_finish_title">Tout est prêt !</string>
+    <string name="ob_finish_text">Vous pouvez refaire ce tour à tout moment : Paramètres → « %1$s ».</string>
+    <string name="set_help">Aide</string>
+    <string name="set_tutorial">Faire le tour</string>
+    <string name="set_tutorial_sub">Astuces sur l’écran d’accueil, les thèmes et les fonctions supplémentaires</string>
+</resources>

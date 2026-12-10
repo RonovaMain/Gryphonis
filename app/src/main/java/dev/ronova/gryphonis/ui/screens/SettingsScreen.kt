@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.material.icons.rounded.Visibility
@@ -217,6 +218,13 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) StorageUtil.openAllFilesSettings(ctx)
             }
+
+            SettingsHeader(stringResource(R.string.set_help))
+            ClickRow(
+                Icons.Rounded.School,
+                stringResource(R.string.set_tutorial),
+                stringResource(R.string.set_tutorial_sub),
+            ) { vm.startTutorial() }
 
             SettingsHeader(stringResource(R.string.set_about))
             AboutCard(version)

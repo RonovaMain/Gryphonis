@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Lewati</string>
+    <string name="ob_next">Berikutnya</string>
+    <string name="ob_back">Kembali</string>
+    <string name="ob_done">Selesai</string>
+    <string name="ob_try_home">Sesuaikan layar utama sekarang</string>
+    <string name="ob_welcome_title">Selamat datang di Gryphonis</string>
+    <string name="ob_welcome_text">Tur singkat trik-trik utama: cara menata layar utama, memilih tema, dan menyalakan fitur tambahan. Tidak sampai satu menit.</string>
+    <string name="ob_edit_title">Layar utama sesuai selera Anda</string>
+    <string name="ob_edit_text">Buka menu ⋮ di layar utama dan pilih “%1$s”. Setelah semuanya pas, ketuk ✓ di atas.</string>
+    <string name="ob_move_title">Seret ubin</string>
+    <string name="ob_move_text">Dalam mode edit, tekan lama sebuah ubin lalu seret ke tempat baru. Ubin lain akan memberi ruang.</string>
+    <string name="ob_resize_title">Ubah ukuran dan hapus</string>
+    <string name="ob_resize_text">Tombol pada ubin mengubahnya antara satu dan dua sel atau menghapusnya. Ubin yang dihapus menunggu di daftar di bawah: ketuk + untuk mengembalikannya. Ubin penyimpanan internal selalu ada.</string>
+    <string name="ob_theme_title">Pilih tema</string>
+    <string name="ob_theme_text">Ketuk skema warna dan langsung diterapkan. Grafit adalah bawaan; ada juga tema merek merah muda dan biru langit serta tema satu warna.</string>
+    <string name="ob_theme_more">Hitam AMOLED dan warna wallpaper ada di Setelan → “%1$s”.</string>
+    <string name="ob_icon_title">Ikon yang mengikuti tema</string>
+    <string name="ob_icon_text">Aktifkan dan ikon aplikasi akan berganti warna bersama tema. Atau pilih ikon sendiri: Setelan → “%1$s”.</string>
+    <string name="ob_more_title">Beberapa trik lagi</string>
+    <string name="ob_more_text">Hal kecil yang mudah terlewat.</string>
+    <string name="ob_more_history">⋮ → %1$s: semua file yang pernah Anda buka, siap dibuka lagi</string>
+    <string name="ob_more_swipe">Geser ke bawah untuk menutup pemutar dan penampil foto</string>
+    <string name="ob_more_queue">Di pemutar musik, tarik bilah bawah ke atas untuk melihat antrean</string>
+    <string name="ob_more_trash">File yang dihapus masuk ke Sampah dulu dan bisa dipulihkan</string>
+    <string name="ob_more_cleanup">Analisis penyimpanan menemukan duplikat, folder kosong, dan file besar</string>
+    <string name="ob_more_network">Bagikan file lewat Wi-Fi dengan server FTP/SFTP, atau sambungkan ke FTP, SFTP, dan WebDAV</string>
+    <string name="ob_finish_title">Semua siap!</string>
+    <string name="ob_finish_text">Anda bisa mengulang tur ini kapan saja: Setelan → “%1$s”.</string>
+    <string name="set_help">Bantuan</string>
+    <string name="set_tutorial">Ikuti tur</string>
+    <string name="set_tutorial_sub">Tips tentang layar utama, tema, dan fitur tambahan</string>
+</resources>

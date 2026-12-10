@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">跳过</string>
+    <string name="ob_next">下一步</string>
+    <string name="ob_back">上一步</string>
+    <string name="ob_done">完成</string>
+    <string name="ob_try_home">立即自定义主屏幕</string>
+    <string name="ob_welcome_title">欢迎使用 Gryphonis</string>
+    <string name="ob_welcome_text">快速了解主要技巧：如何整理主屏幕、选择主题以及开启附加功能。不到一分钟即可完成。</string>
+    <string name="ob_edit_title">打造您的主屏幕</string>
+    <string name="ob_edit_text">在主屏幕打开 ⋮ 菜单，选择“%1$s”。全部摆放好后，点按顶部的 ✓。</string>
+    <string name="ob_move_title">拖动磁贴</string>
+    <string name="ob_move_text">在编辑模式下，长按磁贴并拖到新位置，其他磁贴会自动让出空间。</string>
+    <string name="ob_resize_title">调整大小与移除</string>
+    <string name="ob_resize_text">磁贴上的按钮可在一格和两格宽之间切换，或将其移除。移除的磁贴会留在下方列表中：点按 + 即可恢复。内部存储磁贴始终保留。</string>
+    <string name="ob_theme_title">选择主题</string>
+    <string name="ob_theme_text">点按配色方案即可立即应用。默认为石墨，另有粉色与天蓝的品牌主题以及多款单色主题。</string>
+    <string name="ob_theme_more">AMOLED 纯黑和壁纸取色位于 设置 →“%1$s”。</string>
+    <string name="ob_icon_title">随主题变化的图标</string>
+    <string name="ob_icon_text">开启后，应用图标的颜色会随主题一起变化。也可以手动选择图标：设置 →“%1$s”。</string>
+    <string name="ob_more_title">更多小技巧</string>
+    <string name="ob_more_text">一些容易被忽略的小功能。</string>
+    <string name="ob_more_history">⋮ →“%1$s”：所有打开过的文件，可随时再次打开</string>
+    <string name="ob_more_swipe">向下滑动即可关闭播放器和照片查看器</string>
+    <string name="ob_more_queue">在音乐播放器中，将底部栏向上拉即可查看播放队列</string>
+    <string name="ob_more_trash">删除的文件会先进入回收站，可以恢复</string>
+    <string name="ob_more_cleanup">存储分析可找出重复文件、空文件夹和大文件</string>
+    <string name="ob_more_network">通过 FTP/SFTP 服务器在 Wi-Fi 上共享文件，或连接到 FTP、SFTP 和 WebDAV</string>
+    <string name="ob_finish_title">一切就绪！</string>
+    <string name="ob_finish_text">您可以随时重新查看本指南：设置 →“%1$s”。</string>
+    <string name="set_help">帮助</string>
+    <string name="set_tutorial">查看指南</string>
+    <string name="set_tutorial_sub">主屏幕、主题和附加功能的使用提示</string>
+</resources>

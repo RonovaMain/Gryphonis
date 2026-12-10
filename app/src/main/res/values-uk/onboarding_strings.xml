@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ob_skip">Пропустити</string>
+    <string name="ob_next">Далі</string>
+    <string name="ob_back">Назад</string>
+    <string name="ob_done">Готово</string>
+    <string name="ob_try_home">Налаштувати головний екран зараз</string>
+    <string name="ob_welcome_title">Ласкаво просимо до Gryphonis</string>
+    <string name="ob_welcome_text">Коротка екскурсія головними фішками: як налаштувати головний екран, вибрати тему й увімкнути додаткові функції. Займе менше хвилини.</string>
+    <string name="ob_edit_title">Головний екран під себе</string>
+    <string name="ob_edit_text">Відкрийте меню ⋮ на головному екрані й виберіть «%1$s». Коли все на своїх місцях, натисніть ✓ угорі.</string>
+    <string name="ob_move_title">Перетягуйте плитки</string>
+    <string name="ob_move_text">У режимі налаштування затисніть плитку й перетягніть її на нове місце — інші посунуться.</string>
+    <string name="ob_resize_title">Розмір і видалення</string>
+    <string name="ob_resize_text">Кнопки на плитці перемикають її ширину (одна чи дві клітинки) і прибирають її. Прибрані плитки чекають у списку нижче — натисніть +, щоб повернути. Плитка внутрішньої пам’яті лишається завжди.</string>
+    <string name="ob_theme_title">Виберіть тему</string>
+    <string name="ob_theme_text">Натисніть на колірну схему — вона застосується одразу. За замовчуванням графітова, є фірмова рожево-небесна й однотонні теми.</string>
+    <string name="ob_theme_more">AMOLED-тема й кольори зі шпалер — у Налаштуваннях → «%1$s».</string>
+    <string name="ob_icon_title">Іконка за темою</string>
+    <string name="ob_icon_text">Увімкніть — і іконка на робочому столі змінюватиме колір разом із темою. Або виберіть будь-яку вручну: Налаштування → «%1$s».</string>
+    <string name="ob_more_title">Ще трохи корисного</string>
+    <string name="ob_more_text">Дрібниці, які легко пропустити.</string>
+    <string name="ob_more_history">⋮ → %1$s: усі відкриті файли, можна відкрити знову</string>
+    <string name="ob_more_swipe">Свайп униз закриває плеєр і перегляд фото</string>
+    <string name="ob_more_queue">У музичному плеєрі потягніть нижню панель угору — там черга</string>
+    <string name="ob_more_trash">Видалені файли спершу потрапляють до кошика, їх можна відновити</string>
+    <string name="ob_more_cleanup">Аналіз пам’яті знаходить дублікати, порожні теки й великі файли</string>
+    <string name="ob_more_network">Діліться файлами через Wi-Fi за допомогою FTP/SFTP-сервера або підключайтеся до FTP, SFTP і WebDAV</string>
+    <string name="ob_finish_title">Усе готово!</string>
+    <string name="ob_finish_text">Пройти навчання знову можна будь-коли: Налаштування → «%1$s».</string>
+    <string name="set_help">Допомога</string>
+    <string name="set_tutorial">Пройти навчання</string>
+    <string name="set_tutorial_sub">Підказки щодо головного екрана, тем і додаткових функцій</string>
+</resources>
