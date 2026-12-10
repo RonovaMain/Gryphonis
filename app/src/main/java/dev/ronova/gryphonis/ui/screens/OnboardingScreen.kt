@@ -198,7 +198,7 @@ private fun OnboardingScreen(vm: MainViewModel, startPage: Int, replay: Boolean)
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
-                    AnimatedVisibility(page > 0, enter = fadeIn(), exit = fadeOut()) {
+                    androidx.compose.animation.AnimatedVisibility(page > 0, enter = fadeIn(), exit = fadeOut()) {
                         TextButton(onClick = { scope.launch { pager.animateScrollToPage(page - 1) } }) {
                             Text(stringResource(R.string.ob_back))
                         }
