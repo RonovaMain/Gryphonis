@@ -99,12 +99,17 @@ private fun effectivePassword(protocol: String, user: String, pass: String): Str
 private fun protocolLabel(protocol: String): String = when (protocol) {
     "sftp" -> "SFTP"
     "webdav" -> "WebDAV"
+    "smb" -> "SMB"
     else -> "FTP"
 }
 
 private fun profileSubtitle(p: FtpProfile): String {
     val who = if (p.user.isEmpty()) "" else p.user + "@"
-    val where = if (p.protocol == "webdav") p.host else p.host + ":" + p.port
+    val where = when {
+        p.protocol == "webdav" -> p.host
+        p.protocol == "smb" && p.port == 445 -> p.host
+        else -> p.host + ":" + p.port
+    }
     val folder = if (p.path == "/") "" else "  " + p.path
     return (if (p.protocol == "ftp") "" else protocolLabel(p.protocol) + " · ") + who + where + folder
 }
@@ -477,6 +482,7 @@ private fun ProfileEditor(
     fun defaultPort(p: String): Int = when (p) {
         "sftp" -> 22
         "webdav" -> 443
+        "smb" -> 445
         else -> 21
     }
 
@@ -511,7 +517,7 @@ private fun ProfileEditor(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (id in listOf("ftp", "sftp", "webdav")) {
+            for (id in listOf("ftp", "sftp", "webdav", "smb")) {
                 FilterChip(selected = protocol == id, onClick = { switchProtocol(id) }, label = { Text(protocolLabel(id)) })
             }
         }
@@ -544,6 +550,7 @@ private fun ProfileEditor(
             value = user,
             onValueChange = { user = it },
             label = { Text(stringResource(R.string.ftp_user)) },
+            supportingText = if (protocol == "smb") ({ Text(stringResource(R.string.smb_user_hint)) }) else null,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -573,6 +580,7 @@ private fun ProfileEditor(
             supportingText = when (protocol) {
                 "sftp" -> ({ Text(stringResource(R.string.sftp_home_hint)) })
                 "webdav" -> ({ Text(stringResource(R.string.webdav_hint)) })
+                "smb" -> ({ Text(stringResource(R.string.smb_hint)) })
                 else -> null
             },
             singleLine = true,

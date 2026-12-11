@@ -106,6 +106,7 @@ object RemoteSession {
         pw: String,
         keyPath: String = "",
         hostKeys: HostKeyStore? = null,
+        startPath: String = "/",
     ) {
         synchronized(lock) {
             disconnectLocked()
@@ -119,12 +120,19 @@ object RemoteSession {
                 label = "$h:$p"
                 _connected.value = true
             } else {
-                val b: RemoteBackend =
-                    if (protocol == RemoteProtocol.SFTP) SftpBackend(h, p, u, pw, keyPath, hostKeys) else WebDavBackend(h, u, pw)
+                val b: RemoteBackend = when (protocol) {
+                    RemoteProtocol.SFTP -> SftpBackend(h, p, u, pw, keyPath, hostKeys)
+                    RemoteProtocol.SMB -> SmbBackend(h, p, u, pw, startPath)
+                    else -> WebDavBackend(h, u, pw)
+                }
                 b.connect()
                 backend = b
                 cwd = "/"
-                label = if (protocol == RemoteProtocol.SFTP) (if (u.isEmpty()) "" else "$u@") + "$h:$p" else h
+                label = when (protocol) {
+                    RemoteProtocol.SFTP -> (if (u.isEmpty()) "" else "$u@") + "$h:$p"
+                    RemoteProtocol.SMB -> "smb://" + h + (if (p == 445) "" else ":$p")
+                    else -> h
+                }
                 _connected.value = true
             }
         }

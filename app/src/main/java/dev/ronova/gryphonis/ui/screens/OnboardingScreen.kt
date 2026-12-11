@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.RestoreFromTrash
+import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SwipeDown
 import androidx.compose.material.icons.rounded.Wifi
@@ -686,6 +687,7 @@ private fun MoreList() {
         Icons.Rounded.RestoreFromTrash to R.string.ob_more_trash,
         Icons.Rounded.CleaningServices to R.string.ob_more_cleanup,
         Icons.Rounded.Wifi to R.string.ob_more_network,
+        Icons.Rounded.SaveAlt to R.string.ob_more_share,
     )
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         for ((icon, text) in items) {

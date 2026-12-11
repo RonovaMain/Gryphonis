@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Simpan ke Gryphonis</string>
+    <string name="share_bar_title">Simpan di mana?</string>
+    <string name="share_bar_count">File: %1$d</string>
+    <string name="share_bar_hint_home">Buka folder, lalu ketuk “Simpan di sini”</string>
+    <string name="share_bar_target">Ke “%1$s”</string>
+    <string name="share_save_here">Simpan di sini</string>
+    <string name="share_saving">Menyimpan…</string>
+    <string name="share_saved">Disimpan ke “%1$s”</string>
+    <string name="share_text_name">Teks %1$s</string>
+    <string name="share_nothing">Tidak ada yang bisa disimpan</string>
+    <string name="set_backup">Cadangan setelan</string>
+    <string name="set_export">Ekspor setelan</string>
+    <string name="set_export_sub">Tema, ubin, folder, dan koneksi ke file (tanpa sandi)</string>
+    <string name="set_import">Impor setelan</string>
+    <string name="set_import_sub">Pulihkan dari file tersimpan</string>
+    <string name="import_confirm_title">Impor setelan?</string>
+    <string name="import_confirm_text">Setelan saat ini akan diganti dengan setelan dari file. Sandi tersimpan tetap ada di perangkat ini.</string>
+    <string name="import_button">Impor</string>
+    <string name="export_done">Setelan disimpan ke file</string>
+    <string name="import_done">Setelan dipulihkan</string>
+    <string name="import_bad_file">Ini bukan file setelan Gryphonis</string>
+    <string name="backup_failed">Tidak dapat membaca atau menulis file</string>
+    <string name="smb_hint">Folder bersama di komputer, mis. /Users atau /Public/Film</string>
+    <string name="smb_need_share">Isi folder bersama di “%1$s”, mis. /Public</string>
+    <string name="smb_user_hint">Akun domain: DOMAIN\\pengguna. Kosongkan untuk akses tamu</string>
+    <string name="zip_password_protect">Lindungi dengan sandi</string>
+    <string name="zip_password">Sandi</string>
+    <string name="zip_password_repeat">Ulangi sandi</string>
+    <string name="zip_password_mismatch">Sandi tidak cocok</string>
+    <string name="zip_password_note">Enkripsi AES-256. Tanpa sandi arsip tidak bisa dibuka, dan sandi tidak bisa dipulihkan.</string>
+    <string name="zip_password_show">Tampilkan sandi</string>
+    <string name="zip_enter_password_title">Arsip dilindungi sandi</string>
+    <string name="zip_enter_password_text">Masukkan sandi untuk “%1$s”</string>
+    <string name="zip_wrong_password">Sandi salah</string>
+    <string name="zip_extract">Ekstrak</string>
+    <string name="ob_more_share">Bagikan → “Simpan ke Gryphonis” dari aplikasi apa pun, lalu pilih folder</string>
+</resources>

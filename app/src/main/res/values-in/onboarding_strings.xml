@@ -25,7 +25,7 @@
     <string name="ob_more_queue">Di pemutar musik, tarik bilah bawah ke atas untuk melihat antrean</string>
     <string name="ob_more_trash">File yang dihapus masuk ke Sampah dulu dan bisa dipulihkan</string>
     <string name="ob_more_cleanup">Analisis penyimpanan menemukan duplikat, folder kosong, dan file besar</string>
-    <string name="ob_more_network">Bagikan file lewat Wi-Fi dengan server FTP/SFTP, atau sambungkan ke FTP, SFTP, dan WebDAV</string>
+    <string name="ob_more_network">Bagikan file lewat Wi-Fi dengan server FTP/SFTP, atau sambungkan ke FTP, SFTP, WebDAV, dan SMB</string>
     <string name="ob_finish_title">Semua siap!</string>
     <string name="ob_finish_text">Anda bisa mengulang tur ini kapan saja: Setelan → “%1$s”.</string>
     <string name="set_help">Bantuan</string>

@@ -59,6 +59,17 @@
                 <data android:mimeType="application/x-bzip2" />
                 <data android:mimeType="application/x-xz" />
             </intent-filter>
+            <!-- «Поделиться → Сохранить в Gryphonis»: пользователь сам выбирает папку -->
+            <intent-filter android:label="@string/share_save_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_save_label">
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
         </activity>
 
         <activity-alias

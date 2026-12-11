@@ -25,7 +25,7 @@
     <string name="ob_more_queue">В музыкальном плеере потяните нижнюю панель вверх — там очередь</string>
     <string name="ob_more_trash">Удалённые файлы сначала попадают в корзину, их можно восстановить</string>
     <string name="ob_more_cleanup">Анализ памяти находит дубликаты, пустые папки и большие файлы</string>
-    <string name="ob_more_network">Раздавайте файлы по Wi-Fi через FTP/SFTP-сервер или подключайтесь к FTP, SFTP и WebDAV</string>
+    <string name="ob_more_network">Раздавайте файлы по Wi-Fi через FTP/SFTP-сервер или подключайтесь к FTP, SFTP, WebDAV и SMB</string>
     <string name="ob_finish_title">Всё готово!</string>
     <string name="ob_finish_text">Пройти обучение снова можно в любой момент: Настройки → «%1$s».</string>
     <string name="set_help">Помощь</string>

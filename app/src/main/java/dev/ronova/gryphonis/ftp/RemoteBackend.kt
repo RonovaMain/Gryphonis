@@ -4,7 +4,7 @@ import java.io.InputStream
 
 /** Протокол удалённого подключения. */
 enum class RemoteProtocol(val id: String) {
-    FTP("ftp"), SFTP("sftp"), WEBDAV("webdav");
+    FTP("ftp"), SFTP("sftp"), WEBDAV("webdav"), SMB("smb");
 
     companion object {
         fun fromId(id: String?): RemoteProtocol = values().firstOrNull { it.id == id } ?: FTP
@@ -12,6 +12,7 @@ enum class RemoteProtocol(val id: String) {
             FTP -> 21
             SFTP -> 22
             WEBDAV -> 443
+            SMB -> 445
         }
     }
 }

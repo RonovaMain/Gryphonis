@@ -21,7 +21,7 @@ data class FtpProfile(
     val user: String,
     val secret: String,
     val path: String,
-    /** "ftp", "sftp" или "webdav". Старые профили без этого поля — FTP. */
+    /** "ftp", "sftp", "webdav" или "smb". Старые профили без этого поля — FTP. */
     val protocol: String = "ftp",
     /** Для SFTP: путь к файлу закрытого ключа (необязательно). */
     val keyPath: String = "",
@@ -63,7 +63,15 @@ object FtpProfiles {
                         id = o.optString("id").ifEmpty { newId() },
                         name = o.optString("name"),
                         host = o.optString("host"),
-                        port = o.optInt("port", if (o.optString("protocol") == "sftp") 22 else if (o.optString("protocol") == "webdav") 443 else 21),
+                        port = o.optInt(
+                            "port",
+                            when (o.optString("protocol")) {
+                                "sftp" -> 22
+                                "webdav" -> 443
+                                "smb" -> 445
+                                else -> 21
+                            },
+                        ),
                         user = o.optString("user"),
                         secret = o.optString("secret"),
                         path = o.optString("path", "/").ifEmpty { "/" },

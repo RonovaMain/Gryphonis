@@ -4,6 +4,8 @@ import dev.ronova.gryphonis.appearance.AppIconSync
 import dev.ronova.gryphonis.appearance.rememberLook
 import android.graphics.Color as AndroidColor
 import android.content.Intent
+import android.net.Uri
+import androidx.core.content.IntentCompat
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -64,6 +66,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         val i = intent ?: return
+        if (i.action == Intent.ACTION_SEND || i.action == Intent.ACTION_SEND_MULTIPLE) {
+            receiveShare(i)
+            return
+        }
         val data = i.data
         if (i.action == Intent.ACTION_VIEW && data != null) {
             i.data = null
@@ -80,6 +86,27 @@ class MainActivity : ComponentActivity() {
             i.removeExtra(EXTRA_OPEN_PLAYER)
             vm.showPlayer()
         }
+    }
+
+    /** «Поделиться → Gryphonis»: файлы (EXTRA_STREAM / ClipData) или просто текст. */
+    private fun receiveShare(i: Intent) {
+        val uris = LinkedHashSet<Uri>()
+        if (i.action == Intent.ACTION_SEND) {
+            IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java)?.let { uris.add(it) }
+        } else {
+            IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java)?.let { uris.addAll(it) }
+        }
+        // некоторые приложения кладут файлы только в ClipData
+        i.clipData?.let { clip ->
+            for (n in 0 until clip.itemCount) clip.getItemAt(n).uri?.let { uris.add(it) }
+        }
+        val text = i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+        val subject = i.getStringExtra(Intent.EXTRA_SUBJECT)
+        // чтобы при повороте экрана или возврате в приложение не принять то же самое ещё раз
+        i.action = null
+        i.removeExtra(Intent.EXTRA_STREAM)
+        i.removeExtra(Intent.EXTRA_TEXT)
+        vm.receiveShare(uris.toList(), text, subject)
     }
 
     override fun onResume() {

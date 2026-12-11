@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">保存到 Gryphonis</string>
+    <string name="share_bar_title">保存到哪里？</string>
+    <string name="share_bar_count">文件：%1$d 个</string>
+    <string name="share_bar_hint_home">打开一个文件夹，然后点按“保存到此处”</string>
+    <string name="share_bar_target">保存到“%1$s”</string>
+    <string name="share_save_here">保存到此处</string>
+    <string name="share_saving">正在保存…</string>
+    <string name="share_saved">已保存到“%1$s”</string>
+    <string name="share_text_name">文本 %1$s</string>
+    <string name="share_nothing">没有可保存的内容</string>
+    <string name="set_backup">设置备份</string>
+    <string name="set_export">导出设置</string>
+    <string name="set_export_sub">将主题、磁贴、文件夹和连接保存到文件（不含密码）</string>
+    <string name="set_import">导入设置</string>
+    <string name="set_import_sub">从已保存的文件恢复</string>
+    <string name="import_confirm_title">导入设置？</string>
+    <string name="import_confirm_text">当前设置将被文件中的设置替换。已保存的密码会保留在此设备上。</string>
+    <string name="import_button">导入</string>
+    <string name="export_done">设置已保存到文件</string>
+    <string name="import_done">设置已恢复</string>
+    <string name="import_bad_file">这不是 Gryphonis 设置文件</string>
+    <string name="backup_failed">无法读取或写入文件</string>
+    <string name="smb_hint">电脑上的共享文件夹，例如 /Users 或 /Public/Movies</string>
+    <string name="smb_need_share">请在“%1$s”中填写共享文件夹，例如 /Public</string>
+    <string name="smb_user_hint">域账户：DOMAIN\\user。留空则以访客身份访问</string>
+    <string name="zip_password_protect">使用密码保护</string>
+    <string name="zip_password">密码</string>
+    <string name="zip_password_repeat">再次输入密码</string>
+    <string name="zip_password_mismatch">两次输入的密码不一致</string>
+    <string name="zip_password_note">采用 AES-256 加密。没有密码将无法打开压缩包，且密码无法找回。</string>
+    <string name="zip_password_show">显示密码</string>
+    <string name="zip_enter_password_title">受密码保护的压缩包</string>
+    <string name="zip_enter_password_text">请输入“%1$s”的密码</string>
+    <string name="zip_wrong_password">密码错误</string>
+    <string name="zip_extract">解压</string>
+    <string name="ob_more_share">在任意应用中点按 分享 →“保存到 Gryphonis”，然后选择文件夹</string>
+</resources>

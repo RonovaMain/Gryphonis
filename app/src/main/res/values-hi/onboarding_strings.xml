@@ -25,7 +25,7 @@
     <string name="ob_more_queue">म्यूज़िक प्लेयर में कतार देखने के लिए नीचे की पट्टी ऊपर खींचें</string>
     <string name="ob_more_trash">हटाई गई फ़ाइलें पहले ट्रैश में जाती हैं और वापस लाई जा सकती हैं</string>
     <string name="ob_more_cleanup">स्टोरेज विश्लेषण डुप्लिकेट, खाली फ़ोल्डर और बड़ी फ़ाइलें ढूँढता है</string>
-    <string name="ob_more_network">FTP/SFTP सर्वर से Wi-Fi पर फ़ाइलें साझा करें, या FTP, SFTP और WebDAV से जुड़ें</string>
+    <string name="ob_more_network">FTP/SFTP सर्वर से Wi-Fi पर फ़ाइलें साझा करें, या FTP, SFTP, WebDAV और SMB से जुड़ें</string>
     <string name="ob_finish_title">सब तैयार है!</string>
     <string name="ob_finish_text">यह दौरा आप कभी भी दोबारा कर सकते हैं: सेटिंग्स → “%1$s”।</string>
     <string name="set_help">सहायता</string>

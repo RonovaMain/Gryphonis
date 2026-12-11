@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Gryphonis में सहेजें</string>
+    <string name="share_bar_title">कहाँ सहेजें?</string>
+    <string name="share_bar_count">फ़ाइलें: %1$d</string>
+    <string name="share_bar_hint_home">कोई फ़ोल्डर खोलें और “यहाँ सहेजें” पर टैप करें</string>
+    <string name="share_bar_target">“%1$s” में</string>
+    <string name="share_save_here">यहाँ सहेजें</string>
+    <string name="share_saving">सहेजा जा रहा है…</string>
+    <string name="share_saved">“%1$s” में सहेजा गया</string>
+    <string name="share_text_name">टेक्स्ट %1$s</string>
+    <string name="share_nothing">सहेजने के लिए कुछ नहीं</string>
+    <string name="set_backup">सेटिंग्स का बैकअप</string>
+    <string name="set_export">सेटिंग्स निर्यात करें</string>
+    <string name="set_export_sub">थीम, टाइल्स, फ़ोल्डर और कनेक्शन एक फ़ाइल में (पासवर्ड के बिना)</string>
+    <string name="set_import">सेटिंग्स आयात करें</string>
+    <string name="set_import_sub">सहेजी गई फ़ाइल से बहाल करें</string>
+    <string name="import_confirm_title">सेटिंग्स आयात करें?</string>
+    <string name="import_confirm_text">मौजूदा सेटिंग्स फ़ाइल वाली सेटिंग्स से बदल जाएँगी। सहेजे गए पासवर्ड इसी डिवाइस पर रहेंगे।</string>
+    <string name="import_button">आयात करें</string>
+    <string name="export_done">सेटिंग्स फ़ाइल में सहेजी गईं</string>
+    <string name="import_done">सेटिंग्स बहाल हो गईं</string>
+    <string name="import_bad_file">यह Gryphonis की सेटिंग्स फ़ाइल नहीं है</string>
+    <string name="backup_failed">फ़ाइल पढ़ी या लिखी नहीं जा सकी</string>
+    <string name="smb_hint">कंप्यूटर का साझा फ़ोल्डर, जैसे /Users या /Public/Movies</string>
+    <string name="smb_need_share">“%1$s” में साझा फ़ोल्डर डालें, जैसे /Public</string>
+    <string name="smb_user_hint">डोमेन खाता: DOMAIN\\user. मेहमान पहुँच के लिए खाली छोड़ें</string>
+    <string name="zip_password_protect">पासवर्ड से सुरक्षित करें</string>
+    <string name="zip_password">पासवर्ड</string>
+    <string name="zip_password_repeat">पासवर्ड दोहराएँ</string>
+    <string name="zip_password_mismatch">पासवर्ड मेल नहीं खाते</string>
+    <string name="zip_password_note">AES-256 एन्क्रिप्शन। पासवर्ड के बिना आर्काइव नहीं खुलेगा, और पासवर्ड वापस नहीं पाया जा सकता।</string>
+    <string name="zip_password_show">पासवर्ड दिखाएँ</string>
+    <string name="zip_enter_password_title">पासवर्ड से सुरक्षित आर्काइव</string>
+    <string name="zip_enter_password_text">“%1$s” का पासवर्ड डालें</string>
+    <string name="zip_wrong_password">गलत पासवर्ड</string>
+    <string name="zip_extract">निकालें</string>
+    <string name="ob_more_share">किसी भी ऐप में शेयर → “Gryphonis में सहेजें”, फिर फ़ोल्डर चुनें</string>
+</resources>

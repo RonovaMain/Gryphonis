@@ -1,6 +1,7 @@
 package dev.ronova.gryphonis.ui
 
 import android.app.Application
+import android.net.Uri
 import android.os.FileObserver
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
@@ -12,6 +13,11 @@ import androidx.lifecycle.viewModelScope
 import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.OnboardingStore
+import dev.ronova.gryphonis.data.SettingsBackup
+import dev.ronova.gryphonis.data.ShareReceiver
+import dev.ronova.gryphonis.data.SharedItem
+import dev.ronova.gryphonis.data.WrongZipPasswordException
+import dev.ronova.gryphonis.data.ZipCrypt
 import dev.ronova.gryphonis.data.HomeTile
 import dev.ronova.gryphonis.data.AppSettings
 import dev.ronova.gryphonis.data.SortBy
@@ -1083,7 +1089,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (ok) reload() else say(R.string.create_failed)
     }
 
-    fun zipSelected(name: String) {
+    /** [password] не пустой — ZIP шифруется AES-256. */
+    fun zipSelected(name: String, password: String? = null) {
         if (!ensureAccess()) return
         val dir = currentDir.value ?: return
         val files = selectedFiles()
@@ -1091,16 +1098,173 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val fileName = if (name.trim().endsWith(".zip", ignoreCase = true)) name.trim() else name.trim() + ".zip"
         val out = FileOps.uniqueTarget(dir, fileName)
         clearSelection()
-        transfer(str(R.string.zipping)) { t -> FileOps.zip(files, out, t) }
+        transfer(str(R.string.zipping)) { t ->
+            if (password.isNullOrEmpty()) FileOps.zip(files, out, t) else ZipCrypt.zip(files, out, password.toCharArray(), t)
+        }
     }
 
-    fun unzip(item: FileItem, here: Boolean) {
+    /** Запрос пароля перед распаковкой зашифрованного ZIP; wrong = прошлый пароль не подошёл. */
+    data class UnzipRequest(val item: FileItem, val here: Boolean, val wrong: Boolean = false)
+
+    var unzipPassword by mutableStateOf<UnzipRequest?>(null)
+
+    fun unzip(item: FileItem, here: Boolean, password: String? = null) {
         if (!ensureAccess()) return
+        val fmt = ArchiveFormat.of(item.name)
+        val isZip = fmt == null || fmt == ArchiveFormat.ZIP
+        if (isZip && password == null) {
+            // зашифрованный архив — сначала спрашиваем пароль
+            viewModelScope.launch {
+                val encrypted = withContext(Dispatchers.IO) { ZipCrypt.isEncrypted(item.file) }
+                if (encrypted) unzipPassword = UnzipRequest(item, here) else startUnzip(item, here, null)
+            }
+            return
+        }
+        startUnzip(item, here, password)
+    }
+
+    private fun startUnzip(item: FileItem, here: Boolean, password: String?) {
         val parent = item.file.parentFile ?: return
         val dest = if (here) parent else FileOps.uniqueTarget(parent, ArchiveOps.baseName(item.name))
         val fmt = ArchiveFormat.of(item.name)
-        transfer(str(R.string.unzipping)) { t ->
-            if (fmt == null || fmt == ArchiveFormat.ZIP) FileOps.unzip(item.file, dest, t) else ArchiveOps.extractAll(item.file, dest, t)
+        var wrong = false
+        val started = TransferManager.run(
+            str(R.string.unzipping),
+            true,
+            onResult = { r ->
+                if (wrong) {
+                    TransferManager.dismissError()
+                    viewModelScope.launch(Dispatchers.Main) { unzipPassword = UnzipRequest(item, here, wrong = true) }
+                } else {
+                    onTransferResult(r)
+                }
+            },
+        ) { t ->
+            when {
+                password != null -> try {
+                    ZipCrypt.unzip(item.file, dest, password.toCharArray(), t)
+                } catch (e: WrongZipPasswordException) {
+                    wrong = true
+                    if (!here) dest.deleteRecursively()
+                    throw java.io.IOException(str(R.string.zip_wrong_password))
+                }
+                fmt == null || fmt == ArchiveFormat.ZIP -> FileOps.unzip(item.file, dest, t)
+                else -> ArchiveOps.extractAll(item.file, dest, t)
+            }
+        }
+        if (!started) say(R.string.busy)
+    }
+
+    // ---------------------------------------------------------------- «Поделиться → Gryphonis»
+    /** Присланные файлы, которые ждут выбора папки; null — ничего не ждёт. */
+    var incomingShare by mutableStateOf<List<SharedItem>?>(null)
+        private set
+
+    fun receiveShare(uris: List<Uri>, text: String?, subject: String?) {
+        viewModelScope.launch {
+            val items = withContext(Dispatchers.IO) { ShareReceiver.describe(getApplication(), uris, text, subject) }
+            if (items.isEmpty()) {
+                say(R.string.share_nothing)
+                return@launch
+            }
+            overlays = emptyList()
+            homeEditing = false
+            clearSelection()
+            closeSearch()
+            incomingShare = items
+            // сразу открываем папку, куда сохраняли в прошлый раз (если она ещё есть)
+            val last = settings.value.shareLastDir?.let { File(it) }
+            if (hasAccess && last != null && last.isDirectory && currentDir.value == null) openDir(last)
+        }
+    }
+
+    fun cancelShare() {
+        incomingShare = null
+    }
+
+    fun saveShareHere() {
+        val items = incomingShare ?: return
+        if (!ensureAccess()) return
+        val dir = currentDir.value ?: return
+        val app = getApplication<Application>()
+        var saved: List<File> = emptyList()
+        val started = TransferManager.run(
+            str(R.string.share_saving),
+            true,
+            onResult = { r ->
+                viewModelScope.launch(Dispatchers.Main) {
+                    reload(silent = true)
+                    refreshRoots()
+                    fsVersion.update { it + 1 }
+                    when (r) {
+                        TransferResult.Success -> {
+                            incomingShare = null
+                            say(R.string.share_saved, dir.name.ifEmpty { dir.absolutePath })
+                            saved.firstOrNull()?.let { f ->
+                                highlightJob?.cancel()
+                                highlightPath.value = f.absolutePath
+                                highlightJob = viewModelScope.launch {
+                                    delay(7000)
+                                    highlightPath.value = null
+                                }
+                            }
+                        }
+                        TransferResult.Cancelled -> say(R.string.cancelled)
+                        is TransferResult.Failed -> {}
+                    }
+                }
+            },
+        ) { t -> saved = ShareReceiver.save(app, items, dir, t) }
+        if (!started) say(R.string.busy) else setPref(Keys.SHARE_LAST_DIR, dir.absolutePath)
+    }
+
+    // ---------------------------------------------------------------- резервная копия настроек
+    fun exportSettings(uri: Uri) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    val json = SettingsBackup.export(app, repo).toByteArray(Charsets.UTF_8)
+                    val out = try {
+                        app.contentResolver.openOutputStream(uri, "wt")
+                    } catch (e: Exception) {
+                        app.contentResolver.openOutputStream(uri, "w")
+                    } ?: return@withContext false
+                    out.use { it.write(json) }
+                    true
+                } catch (e: Exception) {
+                    false
+                }
+            }
+            say(if (ok) R.string.export_done else R.string.backup_failed)
+        }
+    }
+
+    fun importSettings(uri: Uri) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val msg = withContext(Dispatchers.IO) {
+                try {
+                    val bytes = app.contentResolver.openInputStream(uri)?.use { input ->
+                        val buf = java.io.ByteArrayOutputStream()
+                        val chunk = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(chunk)
+                            if (n < 0) break
+                            buf.write(chunk, 0, n)
+                            if (buf.size() > 8 * 1024 * 1024) throw SettingsBackup.NotABackupException()
+                        }
+                        buf.toByteArray()
+                    } ?: return@withContext R.string.backup_failed
+                    SettingsBackup.import(app, repo, String(bytes, Charsets.UTF_8))
+                    R.string.import_done
+                } catch (e: SettingsBackup.NotABackupException) {
+                    R.string.import_bad_file
+                } catch (e: Exception) {
+                    R.string.backup_failed
+                }
+            }
+            say(msg)
         }
     }
 

@@ -25,7 +25,7 @@
     <string name="ob_more_queue">Dans le lecteur de musique, tirez la barre du bas vers le haut pour voir la file d’attente</string>
     <string name="ob_more_trash">Les fichiers supprimés passent d’abord par la corbeille et peuvent être restaurés</string>
     <string name="ob_more_cleanup">L’analyse du stockage trouve les doublons, les dossiers vides et les gros fichiers</string>
-    <string name="ob_more_network">Partagez des fichiers en Wi-Fi avec le serveur FTP/SFTP, ou connectez-vous en FTP, SFTP et WebDAV</string>
+    <string name="ob_more_network">Partagez des fichiers en Wi-Fi avec le serveur FTP/SFTP, ou connectez-vous en FTP, SFTP, WebDAV et SMB</string>
     <string name="ob_finish_title">Tout est prêt !</string>
     <string name="ob_finish_text">Vous pouvez refaire ce tour à tout moment : Paramètres → « %1$s ».</string>
     <string name="set_help">Aide</string>

@@ -25,7 +25,7 @@
     <string name="ob_more_queue">在音乐播放器中，将底部栏向上拉即可查看播放队列</string>
     <string name="ob_more_trash">删除的文件会先进入回收站，可以恢复</string>
     <string name="ob_more_cleanup">存储分析可找出重复文件、空文件夹和大文件</string>
-    <string name="ob_more_network">通过 FTP/SFTP 服务器在 Wi-Fi 上共享文件，或连接到 FTP、SFTP 和 WebDAV</string>
+    <string name="ob_more_network">通过 FTP/SFTP 服务器在 Wi-Fi 上共享文件，或连接到 FTP、SFTP、WebDAV 和 SMB</string>
     <string name="ob_finish_title">一切就绪！</string>
     <string name="ob_finish_text">您可以随时重新查看本指南：设置 →“%1$s”。</string>
     <string name="set_help">帮助</string>

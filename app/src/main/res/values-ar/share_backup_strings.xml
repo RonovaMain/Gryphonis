@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">حفظ في Gryphonis</string>
+    <string name="share_bar_title">أين تريد الحفظ؟</string>
+    <string name="share_bar_count">الملفات: %1$d</string>
+    <string name="share_bar_hint_home">افتح مجلدًا ثم اضغط «احفظ هنا»</string>
+    <string name="share_bar_target">في «%1$s»</string>
+    <string name="share_save_here">احفظ هنا</string>
+    <string name="share_saving">جارٍ الحفظ…</string>
+    <string name="share_saved">تم الحفظ في «%1$s»</string>
+    <string name="share_text_name">نص %1$s</string>
+    <string name="share_nothing">لا يوجد ما يُحفظ</string>
+    <string name="set_backup">نسخة احتياطية للإعدادات</string>
+    <string name="set_export">تصدير الإعدادات</string>
+    <string name="set_export_sub">السمات والمربعات والمجلدات والاتصالات في ملف (بدون كلمات المرور)</string>
+    <string name="set_import">استيراد الإعدادات</string>
+    <string name="set_import_sub">الاستعادة من ملف محفوظ</string>
+    <string name="import_confirm_title">استيراد الإعدادات؟</string>
+    <string name="import_confirm_text">ستُستبدل الإعدادات الحالية بإعدادات الملف. تبقى كلمات المرور المحفوظة على هذا الجهاز.</string>
+    <string name="import_button">استيراد</string>
+    <string name="export_done">تم حفظ الإعدادات في الملف</string>
+    <string name="import_done">تمت استعادة الإعدادات</string>
+    <string name="import_bad_file">هذا ليس ملف إعدادات Gryphonis</string>
+    <string name="backup_failed">تعذّرت قراءة الملف أو كتابته</string>
+    <string name="smb_hint">المجلد المشترك على الكمبيوتر، مثل /Users أو /Public/Movies</string>
+    <string name="smb_need_share">أدخل المجلد المشترك في «%1$s»، مثل /Public</string>
+    <string name="smb_user_hint">حساب نطاق: DOMAIN\\user. اتركه فارغًا للدخول كضيف</string>
+    <string name="zip_password_protect">حماية بكلمة مرور</string>
+    <string name="zip_password">كلمة المرور</string>
+    <string name="zip_password_repeat">أعد كتابة كلمة المرور</string>
+    <string name="zip_password_mismatch">كلمتا المرور غير متطابقتين</string>
+    <string name="zip_password_note">تشفير AES-256. لا يمكن فتح الأرشيف بدون كلمة المرور، ولا يمكن استعادة كلمة المرور.</string>
+    <string name="zip_password_show">إظهار كلمة المرور</string>
+    <string name="zip_enter_password_title">أرشيف محمي بكلمة مرور</string>
+    <string name="zip_enter_password_text">أدخل كلمة المرور لـ «%1$s»</string>
+    <string name="zip_wrong_password">كلمة مرور خاطئة</string>
+    <string name="zip_extract">استخراج</string>
+    <string name="ob_more_share">مشاركة ← «حفظ في Gryphonis» من أي تطبيق، ثم اختر المجلد</string>
+</resources>

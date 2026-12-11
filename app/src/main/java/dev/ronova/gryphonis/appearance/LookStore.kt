@@ -6,6 +6,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -14,6 +15,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.lookStore: DataStore<Preferences> by preferencesDataStore(name = "look")
@@ -34,6 +36,12 @@ object LookStore {
     fun flow(ctx: Context): Flow<Look> = ctx.applicationContext.lookStore.data
         .catch { emit(emptyPreferences()) }
         .map { Look(ready = true, amoled = it[AMOLED] ?: false, iconFollows = it[FOLLOW] ?: false) }
+
+    suspend fun snapshot(ctx: Context): Preferences = ctx.applicationContext.lookStore.data.first()
+
+    suspend fun rewrite(ctx: Context, block: (MutablePreferences) -> Unit) {
+        ctx.applicationContext.lookStore.edit { block(it) }
+    }
 
     suspend fun setAmoled(ctx: Context, v: Boolean) {
         ctx.applicationContext.lookStore.edit { it[AMOLED] = v }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Enregistrer dans Gryphonis</string>
+    <string name="share_bar_title">Où enregistrer ?</string>
+    <string name="share_bar_count">Fichiers : %1$d</string>
+    <string name="share_bar_hint_home">Ouvrez un dossier puis touchez « Enregistrer ici »</string>
+    <string name="share_bar_target">Dans « %1$s »</string>
+    <string name="share_save_here">Enregistrer ici</string>
+    <string name="share_saving">Enregistrement…</string>
+    <string name="share_saved">Enregistré dans « %1$s »</string>
+    <string name="share_text_name">Texte %1$s</string>
+    <string name="share_nothing">Rien à enregistrer</string>
+    <string name="set_backup">Sauvegarde des paramètres</string>
+    <string name="set_export">Exporter les paramètres</string>
+    <string name="set_export_sub">Thèmes, tuiles, dossiers et connexions dans un fichier (sans mots de passe)</string>
+    <string name="set_import">Importer les paramètres</string>
+    <string name="set_import_sub">Restaurer depuis un fichier enregistré</string>
+    <string name="import_confirm_title">Importer les paramètres ?</string>
+    <string name="import_confirm_text">Les paramètres actuels seront remplacés par ceux du fichier. Les mots de passe enregistrés restent sur cet appareil.</string>
+    <string name="import_button">Importer</string>
+    <string name="export_done">Paramètres enregistrés dans le fichier</string>
+    <string name="import_done">Paramètres restaurés</string>
+    <string name="import_bad_file">Ce n’est pas un fichier de paramètres Gryphonis</string>
+    <string name="backup_failed">Impossible de lire ou d’écrire le fichier</string>
+    <string name="smb_hint">Dossier partagé sur l’ordinateur, par ex. /Users ou /Public/Films</string>
+    <string name="smb_need_share">Indiquez le dossier partagé dans « %1$s », par ex. /Public</string>
+    <string name="smb_user_hint">Compte de domaine : DOMAINE\\utilisateur. Laissez vide pour l’accès invité</string>
+    <string name="zip_password_protect">Protéger par mot de passe</string>
+    <string name="zip_password">Mot de passe</string>
+    <string name="zip_password_repeat">Répétez le mot de passe</string>
+    <string name="zip_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="zip_password_note">Chiffrement AES-256. Sans le mot de passe, l’archive ne peut pas être ouverte et le mot de passe ne peut pas être récupéré.</string>
+    <string name="zip_password_show">Afficher le mot de passe</string>
+    <string name="zip_enter_password_title">Archive protégée par mot de passe</string>
+    <string name="zip_enter_password_text">Saisissez le mot de passe de « %1$s »</string>
+    <string name="zip_wrong_password">Mot de passe incorrect</string>
+    <string name="zip_extract">Extraire</string>
+    <string name="ob_more_share">Partager → « Enregistrer dans Gryphonis » depuis n’importe quelle app, puis choisissez un dossier</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Guardar en Gryphonis</string>
+    <string name="share_bar_title">¿Dónde guardar?</string>
+    <string name="share_bar_count">Archivos: %1$d</string>
+    <string name="share_bar_hint_home">Abre una carpeta y toca «Guardar aquí»</string>
+    <string name="share_bar_target">En «%1$s»</string>
+    <string name="share_save_here">Guardar aquí</string>
+    <string name="share_saving">Guardando…</string>
+    <string name="share_saved">Guardado en «%1$s»</string>
+    <string name="share_text_name">Texto %1$s</string>
+    <string name="share_nothing">No hay nada que guardar</string>
+    <string name="set_backup">Copia de seguridad de ajustes</string>
+    <string name="set_export">Exportar ajustes</string>
+    <string name="set_export_sub">Temas, mosaicos, carpetas y conexiones a un archivo (sin contraseñas)</string>
+    <string name="set_import">Importar ajustes</string>
+    <string name="set_import_sub">Restaurar desde un archivo guardado</string>
+    <string name="import_confirm_title">¿Importar ajustes?</string>
+    <string name="import_confirm_text">Los ajustes actuales se sustituirán por los del archivo. Las contraseñas guardadas se quedan en este dispositivo.</string>
+    <string name="import_button">Importar</string>
+    <string name="export_done">Ajustes guardados en el archivo</string>
+    <string name="import_done">Ajustes restaurados</string>
+    <string name="import_bad_file">Este no es un archivo de ajustes de Gryphonis</string>
+    <string name="backup_failed">No se pudo leer ni escribir el archivo</string>
+    <string name="smb_hint">Carpeta compartida del ordenador, p. ej. /Users o /Public/Películas</string>
+    <string name="smb_need_share">Indica la carpeta compartida en «%1$s», p. ej. /Public</string>
+    <string name="smb_user_hint">Cuenta de dominio: DOMINIO\\usuario. Déjalo vacío para acceso de invitado</string>
+    <string name="zip_password_protect">Proteger con contraseña</string>
+    <string name="zip_password">Contraseña</string>
+    <string name="zip_password_repeat">Repite la contraseña</string>
+    <string name="zip_password_mismatch">Las contraseñas no coinciden</string>
+    <string name="zip_password_note">Cifrado AES-256. Sin la contraseña no se puede abrir el archivo, y la contraseña no se puede recuperar.</string>
+    <string name="zip_password_show">Mostrar contraseña</string>
+    <string name="zip_enter_password_title">Archivo protegido con contraseña</string>
+    <string name="zip_enter_password_text">Introduce la contraseña de «%1$s»</string>
+    <string name="zip_wrong_password">Contraseña incorrecta</string>
+    <string name="zip_extract">Extraer</string>
+    <string name="ob_more_share">Compartir → «Guardar en Gryphonis» desde cualquier app y elige la carpeta</string>
+</resources>

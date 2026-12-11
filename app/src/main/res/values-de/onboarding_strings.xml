@@ -25,7 +25,7 @@
     <string name="ob_more_queue">Im Musikplayer die untere Leiste hochziehen – dort ist die Warteschlange</string>
     <string name="ob_more_trash">Gelöschte Dateien landen zuerst im Papierkorb und lassen sich wiederherstellen</string>
     <string name="ob_more_cleanup">Die Speicheranalyse findet Duplikate, leere Ordner und große Dateien</string>
-    <string name="ob_more_network">Dateien per WLAN über den FTP/SFTP-Server teilen oder sich mit FTP, SFTP und WebDAV verbinden</string>
+    <string name="ob_more_network">Dateien per WLAN über den FTP/SFTP-Server teilen oder sich mit FTP, SFTP, WebDAV und SMB verbinden</string>
     <string name="ob_finish_title">Alles bereit!</string>
     <string name="ob_finish_text">Die Tour kannst du jederzeit wiederholen: Einstellungen → „%1$s“.</string>
     <string name="set_help">Hilfe</string>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Сохранить в Gryphonis</string>
+    <string name="share_bar_title">Куда сохранить?</string>
+    <string name="share_bar_count">Файлов: %1$d</string>
+    <string name="share_bar_hint_home">Откройте папку и нажмите «Сохранить сюда»</string>
+    <string name="share_bar_target">В папку «%1$s»</string>
+    <string name="share_save_here">Сохранить сюда</string>
+    <string name="share_saving">Сохранение…</string>
+    <string name="share_saved">Сохранено в «%1$s»</string>
+    <string name="share_text_name">Текст %1$s</string>
+    <string name="share_nothing">Нечего сохранять</string>
+    <string name="set_backup">Резервная копия настроек</string>
+    <string name="set_export">Экспорт настроек</string>
+    <string name="set_export_sub">Темы, плитки, папки и подключения в файл (без паролей)</string>
+    <string name="set_import">Импорт настроек</string>
+    <string name="set_import_sub">Восстановить из сохранённого файла</string>
+    <string name="import_confirm_title">Загрузить настройки?</string>
+    <string name="import_confirm_text">Текущие настройки заменятся настройками из файла. Сохранённые пароли останутся на этом устройстве.</string>
+    <string name="import_button">Загрузить</string>
+    <string name="export_done">Настройки сохранены в файл</string>
+    <string name="import_done">Настройки восстановлены</string>
+    <string name="import_bad_file">Это не файл настроек Gryphonis</string>
+    <string name="backup_failed">Не удалось прочитать или записать файл</string>
+    <string name="smb_hint">Общая папка на компьютере, например /Users или /Public/Фильмы</string>
+    <string name="smb_need_share">Укажите общую папку в поле «%1$s», например /Public</string>
+    <string name="smb_user_hint">Доменная учётная запись: ДОМЕН\\имя. Пусто — гостевой доступ</string>
+    <string name="zip_password_protect">Защитить паролем</string>
+    <string name="zip_password">Пароль</string>
+    <string name="zip_password_repeat">Повторите пароль</string>
+    <string name="zip_password_mismatch">Пароли не совпадают</string>
+    <string name="zip_password_note">Шифрование AES-256. Без пароля архив не открыть, а восстановить пароль нельзя.</string>
+    <string name="zip_password_show">Показать пароль</string>
+    <string name="zip_enter_password_title">Архив защищён паролем</string>
+    <string name="zip_enter_password_text">Введите пароль для «%1$s»</string>
+    <string name="zip_wrong_password">Неверный пароль</string>
+    <string name="zip_extract">Распаковать</string>
+    <string name="ob_more_share">Поделиться → «Сохранить в Gryphonis» из любого приложения, затем выберите папку</string>
+</resources>

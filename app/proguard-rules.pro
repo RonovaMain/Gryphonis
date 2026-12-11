@@ -31,3 +31,15 @@
 -dontwarn com.sun.jna.**
 -dontwarn org.bouncycastle.**
 -dontwarn javax.naming.**
+
+# SMB (smbj): шина событий mbassador находит обработчики через рефлексию
+-keep class com.hierynomus.** { *; }
+-keep class net.engio.mbassy.** { *; }
+-dontwarn com.hierynomus.**
+-dontwarn net.engio.mbassy.**
+-dontwarn com.sun.security.**
+-dontwarn sun.security.**
+
+# ZIP с паролем (zip4j)
+-keep class net.lingala.zip4j.** { *; }
+-dontwarn net.lingala.zip4j.**

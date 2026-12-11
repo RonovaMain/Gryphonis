@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Gryphonis’e kaydet</string>
+    <string name="share_bar_title">Nereye kaydedilsin?</string>
+    <string name="share_bar_count">Dosya: %1$d</string>
+    <string name="share_bar_hint_home">Bir klasör açın ve “Buraya kaydet”e dokunun</string>
+    <string name="share_bar_target">Hedef: “%1$s”</string>
+    <string name="share_save_here">Buraya kaydet</string>
+    <string name="share_saving">Kaydediliyor…</string>
+    <string name="share_saved">“%1$s” klasörüne kaydedildi</string>
+    <string name="share_text_name">Metin %1$s</string>
+    <string name="share_nothing">Kaydedilecek bir şey yok</string>
+    <string name="set_backup">Ayarların yedeği</string>
+    <string name="set_export">Ayarları dışa aktar</string>
+    <string name="set_export_sub">Temalar, kutucuklar, klasörler ve bağlantılar dosyaya (şifreler hariç)</string>
+    <string name="set_import">Ayarları içe aktar</string>
+    <string name="set_import_sub">Kaydedilmiş bir dosyadan geri yükle</string>
+    <string name="import_confirm_title">Ayarlar içe aktarılsın mı?</string>
+    <string name="import_confirm_text">Mevcut ayarlar dosyadakilerle değiştirilecek. Kayıtlı şifreler bu cihazda kalır.</string>
+    <string name="import_button">İçe aktar</string>
+    <string name="export_done">Ayarlar dosyaya kaydedildi</string>
+    <string name="import_done">Ayarlar geri yüklendi</string>
+    <string name="import_bad_file">Bu bir Gryphonis ayar dosyası değil</string>
+    <string name="backup_failed">Dosya okunamadı veya yazılamadı</string>
+    <string name="smb_hint">Bilgisayardaki paylaşılan klasör, ör. /Users veya /Public/Filmler</string>
+    <string name="smb_need_share">Paylaşılan klasörü “%1$s” alanına yazın, ör. /Public</string>
+    <string name="smb_user_hint">Etki alanı hesabı: ALAN\\kullanıcı. Misafir erişimi için boş bırakın</string>
+    <string name="zip_password_protect">Şifreyle koru</string>
+    <string name="zip_password">Şifre</string>
+    <string name="zip_password_repeat">Şifreyi tekrarlayın</string>
+    <string name="zip_password_mismatch">Şifreler eşleşmiyor</string>
+    <string name="zip_password_note">AES-256 şifreleme. Şifre olmadan arşiv açılamaz ve şifre kurtarılamaz.</string>
+    <string name="zip_password_show">Şifreyi göster</string>
+    <string name="zip_enter_password_title">Şifre korumalı arşiv</string>
+    <string name="zip_enter_password_text">“%1$s” için şifreyi girin</string>
+    <string name="zip_wrong_password">Yanlış şifre</string>
+    <string name="zip_extract">Çıkar</string>
+    <string name="ob_more_share">Herhangi bir uygulamada Paylaş → “Gryphonis’e kaydet”, ardından klasörü seçin</string>
+</resources>

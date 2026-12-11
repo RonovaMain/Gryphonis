@@ -25,7 +25,7 @@
     <string name="ob_more_queue">No player de música, puxe a barra inferior para cima para ver a fila</string>
     <string name="ob_more_trash">Arquivos excluídos vão primeiro para a lixeira e podem ser restaurados</string>
     <string name="ob_more_cleanup">A análise de armazenamento encontra duplicados, pastas vazias e arquivos grandes</string>
-    <string name="ob_more_network">Compartilhe arquivos por Wi-Fi com o servidor FTP/SFTP ou conecte-se a FTP, SFTP e WebDAV</string>
+    <string name="ob_more_network">Compartilhe arquivos por Wi-Fi com o servidor FTP/SFTP ou conecte-se a FTP, SFTP, WebDAV e SMB</string>
     <string name="ob_finish_title">Tudo pronto!</string>
     <string name="ob_finish_text">Você pode refazer este tour quando quiser: Configurações → “%1$s”.</string>
     <string name="set_help">Ajuda</string>

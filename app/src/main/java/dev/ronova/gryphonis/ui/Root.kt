@@ -64,7 +64,9 @@ import dev.ronova.gryphonis.ui.components.HashDialog
 import dev.ronova.gryphonis.ui.components.MiniPlayer
 import dev.ronova.gryphonis.ui.components.PermissionDialog
 import dev.ronova.gryphonis.ui.components.TransferDialog
+import dev.ronova.gryphonis.ui.components.ShareSaveBar
 import dev.ronova.gryphonis.ui.components.ZipChoiceDialog
+import dev.ronova.gryphonis.ui.components.ZipPasswordDialog
 import dev.ronova.gryphonis.ui.screens.AnalyzerScreen
 import dev.ronova.gryphonis.ui.screens.ArchiveScreen
 import dev.ronova.gryphonis.ui.screens.AudioPlayerScreen
@@ -152,6 +154,10 @@ fun GryphonisRoot(vm: MainViewModel) {
     // Поверх просмотрщиков (фото, видео, текст, сам плеер) он не показывается.
     val top = vm.overlays.lastOrNull()
     val showMini = vm.hasAccess && MusicPlayer.hasMedia && !top.isViewer()
+    // «Поделиться → Gryphonis»: панель выбора папки видна в проводнике, пока присланное ждёт сохранения
+    val share = vm.incomingShare
+    val showShareBar = share != null && vm.hasAccess && vm.overlays.isEmpty()
+    val shareDir by vm.currentDir.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -159,7 +165,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .then(if (showMini) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
+                    .then(if (showMini || showShareBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             ) {
                 if (!vm.hasAccess) {
                     PermissionScreen(onGrant = requestAccess)
@@ -245,6 +251,20 @@ fun GryphonisRoot(vm: MainViewModel) {
             }
 
             AnimatedVisibility(
+                visible = showShareBar,
+                enter = slideInVertically(tween(250)) { it } + fadeIn(tween(250)),
+                exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200)),
+            ) {
+                ShareSaveBar(
+                    items = share ?: emptyList(),
+                    currentDir = shareDir,
+                    onCancel = { vm.cancelShare() },
+                    onSave = { vm.saveShareHere() },
+                    modifier = if (showMini) Modifier else Modifier.navigationBarsPadding(),
+                )
+            }
+
+            AnimatedVisibility(
                 visible = showMini,
                 enter = slideInVertically(tween(250)) { it } + fadeIn(tween(250)),
                 exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200)),
@@ -285,6 +305,18 @@ fun GryphonisRoot(vm: MainViewModel) {
             onOpenWith = {
                 vm.zipTarget.value = null
                 vm.openExternal(item.file)
+            },
+        )
+    }
+
+    vm.unzipPassword?.let { req ->
+        ZipPasswordDialog(
+            archiveName = req.item.name,
+            wrong = req.wrong,
+            onDismiss = { vm.unzipPassword = null },
+            onConfirm = { pw ->
+                vm.unzipPassword = null
+                vm.unzip(req.item, req.here, pw)
             },
         )
     }

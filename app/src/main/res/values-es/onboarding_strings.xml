@@ -25,7 +25,7 @@
     <string name="ob_more_queue">En el reproductor de música, sube la barra inferior para ver la cola</string>
     <string name="ob_more_trash">Los archivos eliminados van primero a la papelera y se pueden restaurar</string>
     <string name="ob_more_cleanup">El análisis de almacenamiento encuentra duplicados, carpetas vacías y archivos grandes</string>
-    <string name="ob_more_network">Comparte archivos por Wi-Fi con el servidor FTP/SFTP o conéctate a FTP, SFTP y WebDAV</string>
+    <string name="ob_more_network">Comparte archivos por Wi-Fi con el servidor FTP/SFTP o conéctate a FTP, SFTP, WebDAV y SMB</string>
     <string name="ob_finish_title">¡Todo listo!</string>
     <string name="ob_finish_text">Puedes repetir este recorrido cuando quieras: Ajustes → «%1$s».</string>
     <string name="set_help">Ayuda</string>

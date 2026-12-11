@@ -25,7 +25,7 @@
     <string name="ob_more_queue">في مشغّل الموسيقى، اسحب الشريط السفلي لأعلى لرؤية قائمة الانتظار</string>
     <string name="ob_more_trash">تذهب الملفات المحذوفة أولًا إلى سلة المهملات ويمكن استعادتها</string>
     <string name="ob_more_cleanup">يعثر تحليل التخزين على الملفات المكررة والمجلدات الفارغة والملفات الكبيرة</string>
-    <string name="ob_more_network">شارك الملفات عبر Wi-Fi باستخدام خادم FTP/SFTP، أو اتصل بـ FTP وSFTP وWebDAV</string>
+    <string name="ob_more_network">شارك الملفات عبر Wi-Fi باستخدام خادم FTP/SFTP، أو اتصل بـ FTP وSFTP وWebDAV وSMB</string>
     <string name="ob_finish_title">كل شيء جاهز!</string>
     <string name="ob_finish_text">يمكنك إعادة هذه الجولة في أي وقت: الإعدادات ← «%1$s».</string>
     <string name="set_help">مساعدة</string>

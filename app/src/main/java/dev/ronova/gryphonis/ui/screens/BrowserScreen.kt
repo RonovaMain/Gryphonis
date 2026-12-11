@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontWeight
+import dev.ronova.gryphonis.ui.components.ZipCreateDialog
 import dev.ronova.gryphonis.ui.components.NowPlaying
 import dev.ronova.gryphonis.ui.components.nowPlayingOf
 import androidx.compose.foundation.lazy.LazyColumn
@@ -733,14 +734,12 @@ fun BrowserScreen(vm: MainViewModel) {
         )
     }
     if (showZipName) {
-        TextInputDialog(
-            title = stringResource(R.string.zip_name_title),
-            initial = if (single != null) single.file.nameWithoutExtension.ifEmpty { single.name } else "Archive",
-            confirmLabel = stringResource(R.string.create),
+        ZipCreateDialog(
+            initialName = if (single != null) single.file.nameWithoutExtension.ifEmpty { single.name } else "Archive",
             onDismiss = { showZipName = false },
-            onConfirm = {
+            onConfirm = { name, password ->
                 showZipName = false
-                vm.zipSelected(it)
+                vm.zipSelected(name, password)
             },
         )
     }

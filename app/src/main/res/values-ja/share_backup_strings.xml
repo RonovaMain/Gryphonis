@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Gryphonis に保存</string>
+    <string name="share_bar_title">保存先は？</string>
+    <string name="share_bar_count">ファイル：%1$d 件</string>
+    <string name="share_bar_hint_home">フォルダーを開いて「ここに保存」をタップしてください</string>
+    <string name="share_bar_target">保存先：「%1$s」</string>
+    <string name="share_save_here">ここに保存</string>
+    <string name="share_saving">保存中…</string>
+    <string name="share_saved">「%1$s」に保存しました</string>
+    <string name="share_text_name">テキスト %1$s</string>
+    <string name="share_nothing">保存するものがありません</string>
+    <string name="set_backup">設定のバックアップ</string>
+    <string name="set_export">設定をエクスポート</string>
+    <string name="set_export_sub">テーマ、タイル、フォルダー、接続先をファイルに保存（パスワードは含みません）</string>
+    <string name="set_import">設定をインポート</string>
+    <string name="set_import_sub">保存したファイルから復元</string>
+    <string name="import_confirm_title">設定をインポートしますか？</string>
+    <string name="import_confirm_text">現在の設定はファイルの設定に置き換えられます。保存済みのパスワードはこの端末に残ります。</string>
+    <string name="import_button">インポート</string>
+    <string name="export_done">設定をファイルに保存しました</string>
+    <string name="import_done">設定を復元しました</string>
+    <string name="import_bad_file">Gryphonis の設定ファイルではありません</string>
+    <string name="backup_failed">ファイルを読み書きできませんでした</string>
+    <string name="smb_hint">コンピューターの共有フォルダー（例：/Users、/Public/Movies）</string>
+    <string name="smb_need_share">「%1$s」に共有フォルダーを入力してください（例：/Public）</string>
+    <string name="smb_user_hint">ドメインアカウント：DOMAIN\\user。ゲストアクセスの場合は空欄のまま</string>
+    <string name="zip_password_protect">パスワードで保護</string>
+    <string name="zip_password">パスワード</string>
+    <string name="zip_password_repeat">パスワードを再入力</string>
+    <string name="zip_password_mismatch">パスワードが一致しません</string>
+    <string name="zip_password_note">AES-256 で暗号化します。パスワードがないとアーカイブは開けず、パスワードを復元することもできません。</string>
+    <string name="zip_password_show">パスワードを表示</string>
+    <string name="zip_enter_password_title">パスワード付きアーカイブ</string>
+    <string name="zip_enter_password_text">「%1$s」のパスワードを入力してください</string>
+    <string name="zip_wrong_password">パスワードが違います</string>
+    <string name="zip_extract">展開</string>
+    <string name="ob_more_share">どのアプリからでも 共有 →「Gryphonis に保存」で保存先フォルダーを選べます</string>
+</resources>

@@ -2,6 +2,7 @@ package dev.ronova.gryphonis.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -12,6 +13,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 
@@ -55,6 +57,8 @@ data class AppSettings(
     val quickFolders: List<String>? = null,
     /** Расположение плиток главного экрана; null — стандартное. */
     val homeLayout: List<HomeTile>? = null,
+    /** Папка, куда последний раз сохраняли присланное через «Поделиться». */
+    val shareLastDir: String? = null,
 )
 
 object Keys {
@@ -83,6 +87,7 @@ object Keys {
     val QUICK_ENABLED = booleanPreferencesKey("quick_enabled")
     val QUICK_FOLDERS = stringPreferencesKey("quick_folders")
     val HOME_LAYOUT = stringPreferencesKey("home_layout")
+    val SHARE_LAST_DIR = stringPreferencesKey("share_last_dir")
 }
 
 class SettingsRepository(private val context: Context) {
@@ -116,8 +121,17 @@ class SettingsRepository(private val context: Context) {
                 quickAccess = p[Keys.QUICK_ENABLED] ?: true,
                 quickFolders = decodeQuick(p[Keys.QUICK_FOLDERS]),
                 homeLayout = HomeLayout.decode(p[Keys.HOME_LAYOUT]),
+                shareLastDir = p[Keys.SHARE_LAST_DIR],
             )
         }
+
+    /** Все сохранённые настройки как есть (для резервной копии). */
+    suspend fun snapshot(): Preferences = context.dataStore.data.first()
+
+    /** Атомарная замена настроек (для восстановления из резервной копии). */
+    suspend fun rewrite(block: (MutablePreferences) -> Unit) {
+        context.dataStore.edit { block(it) }
+    }
 
     suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         context.dataStore.edit { it[key] = value }

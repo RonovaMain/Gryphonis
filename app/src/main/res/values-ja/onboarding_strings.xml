@@ -25,7 +25,7 @@
     <string name="ob_more_queue">音楽プレーヤーでは、下部のバーを上に引くと再生キューが表示されます</string>
     <string name="ob_more_trash">削除したファイルはまずゴミ箱に移り、復元できます</string>
     <string name="ob_more_cleanup">ストレージ分析で、重複ファイル、空のフォルダー、大きなファイルを見つけられます</string>
-    <string name="ob_more_network">FTP/SFTP サーバーで Wi-Fi 経由でファイルを共有したり、FTP・SFTP・WebDAV に接続したりできます</string>
+    <string name="ob_more_network">FTP/SFTP サーバーで Wi-Fi 経由でファイルを共有したり、FTP・SFTP・WebDAV・SMB に接続したりできます</string>
     <string name="ob_finish_title">準備完了です！</string>
     <string name="ob_finish_text">このガイドはいつでもやり直せます：設定 →「%1$s」。</string>
     <string name="set_help">ヘルプ</string>

@@ -1,7 +1,16 @@
 package dev.ronova.gryphonis.ui.screens
 
 import dev.ronova.gryphonis.appearance.LookSettings
+import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
+import dev.ronova.gryphonis.ui.components.ConfirmDialog
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,6 +106,13 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
     var showPalette by remember { mutableStateOf(false) }
     var showSort by remember { mutableStateOf(false) }
     var showTrashDays by remember { mutableStateOf(false) }
+    var importUri by remember { mutableStateOf<Uri?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) vm.exportSettings(uri)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importUri = uri
+    }
 
     val version = remember {
         try {
@@ -219,6 +235,21 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) StorageUtil.openAllFilesSettings(ctx)
             }
 
+            SettingsHeader(stringResource(R.string.set_backup))
+            ClickRow(
+                Icons.Rounded.FileUpload,
+                stringResource(R.string.set_export),
+                stringResource(R.string.set_export_sub),
+            ) {
+                val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                exportLauncher.launch("gryphonis-settings-$day.json")
+            }
+            ClickRow(
+                Icons.Rounded.FileDownload,
+                stringResource(R.string.set_import),
+                stringResource(R.string.set_import_sub),
+            ) { importLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }
+
             SettingsHeader(stringResource(R.string.set_help))
             ClickRow(
                 Icons.Rounded.School,
@@ -297,6 +328,18 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 if (s.dynamicColor) vm.setPref(Keys.DYNAMIC, false)
             },
             onDismiss = { showPalette = false },
+        )
+    }
+    importUri?.let { uri ->
+        ConfirmDialog(
+            title = stringResource(R.string.import_confirm_title),
+            message = stringResource(R.string.import_confirm_text),
+            confirmLabel = stringResource(R.string.import_button),
+            onDismiss = { importUri = null },
+            onConfirm = {
+                importUri = null
+                vm.importSettings(uri)
+            },
         )
     }
     if (showTrashDays) {

@@ -60,6 +60,12 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
     /** Подключение. Если save = true, настройки (и зашифрованный пароль) сохраняются как профиль. */
     fun connect(profile: FtpProfile, plainPassword: String, save: Boolean) {
         if (connecting) return
+        // у SMB первый сегмент пути — общая папка: без неё подключаться некуда
+        if (profile.protocol == "smb" && profile.path.trim().trim('/').isEmpty()) {
+            val app = getApplication<Application>()
+            error = app.getString(R.string.smb_need_share, app.getString(R.string.ftp_start_folder))
+            return
+        }
         viewModelScope.launch {
             connecting = true
             error = null
@@ -73,6 +79,7 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
                         plainPassword,
                         profile.keyPath.trim(),
                         HostKeys(getApplication()),
+                        profile.path.trim(),
                     )
                 }
                 if (save) repo.saveFtpProfile(profile.copy(secret = FtpProfiles.seal(plainPassword)))

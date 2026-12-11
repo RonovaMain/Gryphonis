@@ -32,7 +32,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 3
-        versionName = "1.22.7"
+        versionName = "1.23.5"
     }
 
     signingConfigs {
@@ -88,6 +88,11 @@ android {
                 "/META-INF/NOTICE*",
                 "/META-INF/versions/**",
                 "/META-INF/INDEX.LIST",
+                // подписи jar-файлов библиотек (BouncyCastle у SMB) в APK не нужны
+                "/META-INF/*.SF",
+                "/META-INF/*.DSA",
+                "/META-INF/*.RSA",
+                "/META-INF/*.EC",
             )
         }
     }
@@ -115,6 +120,10 @@ dependencies {
     // SFTP (SSH) и WebDAV (HTTP)
     implementation("com.github.mwiede:jsch:0.2.20")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // SMB 2/3 (общие папки Windows, Samba, NAS)
+    implementation("com.hierynomus:smbj:0.13.0")
+    // ZIP с паролем (AES-256): создание и распаковка
+    implementation("net.lingala.zip4j:zip4j:2.11.5")
 
     // Чтение 7z и tar (tar.gz / tar.bz2 / tar.xz) без распаковки. ZIP читается штатным java.util.zip.
     implementation("org.apache.commons:commons-compress:1.24.0")

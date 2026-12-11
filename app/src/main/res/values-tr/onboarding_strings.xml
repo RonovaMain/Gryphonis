@@ -25,7 +25,7 @@
     <string name="ob_more_queue">Müzik çalarda sırayı görmek için alt çubuğu yukarı çekin</string>
     <string name="ob_more_trash">Silinen dosyalar önce Çöp Kutusu’na gider ve geri yüklenebilir</string>
     <string name="ob_more_cleanup">Depolama analizi kopyaları, boş klasörleri ve büyük dosyaları bulur</string>
-    <string name="ob_more_network">FTP/SFTP sunucusuyla dosyaları Wi-Fi üzerinden paylaşın ya da FTP, SFTP ve WebDAV’a bağlanın</string>
+    <string name="ob_more_network">FTP/SFTP sunucusuyla dosyaları Wi-Fi üzerinden paylaşın ya da FTP, SFTP, WebDAV ve SMB’ye bağlanın</string>
     <string name="ob_finish_title">Her şey hazır!</string>
     <string name="ob_finish_text">Bu turu istediğiniz zaman tekrarlayabilirsiniz: Ayarlar → “%1$s”.</string>
     <string name="set_help">Yardım</string>

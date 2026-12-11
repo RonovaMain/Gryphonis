@@ -26,7 +26,7 @@
     <string name="ob_more_queue">In the music player, pull up the bottom bar to see the queue</string>
     <string name="ob_more_trash">Deleted files go to the Trash first and can be restored</string>
     <string name="ob_more_cleanup">Storage analysis finds duplicates, empty folders and large files</string>
-    <string name="ob_more_network">Share files over Wi-Fi with the FTP/SFTP server, or connect to FTP, SFTP and WebDAV</string>
+    <string name="ob_more_network">Share files over Wi-Fi with the FTP/SFTP server, or connect to FTP, SFTP, WebDAV and SMB</string>
     <string name="ob_finish_title">All set!</string>
     <string name="ob_finish_text">You can take this tour again any time: Settings → “%1$s”.</string>
     <string name="set_help">Help</string>

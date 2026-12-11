@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_save_label">Save to Gryphonis</string>
+    <string name="share_bar_title">Where to save?</string>
+    <string name="share_bar_count">Files: %1$d</string>
+    <string name="share_bar_hint_home">Open a folder, then tap “Save here”</string>
+    <string name="share_bar_target">Into “%1$s”</string>
+    <string name="share_save_here">Save here</string>
+    <string name="share_saving">Saving…</string>
+    <string name="share_saved">Saved to “%1$s”</string>
+    <string name="share_text_name">Text %1$s</string>
+    <string name="share_nothing">Nothing to save</string>
+    <string name="set_backup">Settings backup</string>
+    <string name="set_export">Export settings</string>
+    <string name="set_export_sub">Themes, tiles, folders and connections to a file (without passwords)</string>
+    <string name="set_import">Import settings</string>
+    <string name="set_import_sub">Restore from a saved file</string>
+    <string name="import_confirm_title">Import settings?</string>
+    <string name="import_confirm_text">Current settings will be replaced with the ones from the file. Saved passwords stay on this device.</string>
+    <string name="import_button">Import</string>
+    <string name="export_done">Settings saved to file</string>
+    <string name="import_done">Settings restored</string>
+    <string name="import_bad_file">This isn’t a Gryphonis settings file</string>
+    <string name="backup_failed">Couldn’t read or write the file</string>
+    <string name="smb_hint">Shared folder on the computer, e.g. /Users or /Public/Movies</string>
+    <string name="smb_need_share">Enter the shared folder in “%1$s”, e.g. /Public</string>
+    <string name="smb_user_hint">Domain account: DOMAIN\\user. Leave empty for guest access</string>
+    <string name="zip_password_protect">Protect with a password</string>
+    <string name="zip_password">Password</string>
+    <string name="zip_password_repeat">Repeat password</string>
+    <string name="zip_password_mismatch">Passwords don’t match</string>
+    <string name="zip_password_note">AES-256 encryption. Without the password the archive can’t be opened, and the password can’t be recovered.</string>
+    <string name="zip_password_show">Show password</string>
+    <string name="zip_enter_password_title">Password-protected archive</string>
+    <string name="zip_enter_password_text">Enter the password for “%1$s”</string>
+    <string name="zip_wrong_password">Wrong password</string>
+    <string name="zip_extract">Extract</string>
+    <string name="ob_more_share">Share → “Save to Gryphonis” from any app, then pick a folder</string>
+</resources>
