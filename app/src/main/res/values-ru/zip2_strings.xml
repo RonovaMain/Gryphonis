@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">Скрыть названия файлов</string>
+    <string name="zip_hide_names_note">Без пароля не виден даже список файлов. Внутри вложенный архив: Gryphonis открывает его как обычный, другие программы покажут один файл, который нужно распаковать ещё раз.</string>
+</resources>

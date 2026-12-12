@@ -39,6 +39,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontWeight
+import dev.ronova.gryphonis.ui.components.VaultAddDialog
+import dev.ronova.gryphonis.vault.Vaults
 import dev.ronova.gryphonis.ui.components.ZipCreateDialog
 import dev.ronova.gryphonis.ui.components.NowPlaying
 import dev.ronova.gryphonis.ui.components.nowPlayingOf
@@ -68,6 +70,7 @@ import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Archive
@@ -198,6 +201,7 @@ fun BrowserScreen(vm: MainViewModel) {
     var showSort by remember { mutableStateOf(false) }
     var deleteTargets by remember { mutableStateOf<List<File>?>(null) }
     var showZipName by remember { mutableStateOf(false) }
+    var vaultAsk by remember { mutableStateOf<List<File>?>(null) }
     var renameTarget by remember { mutableStateOf<FileItem?>(null) }
     var propsTarget by remember { mutableStateOf<FileItem?>(null) }
 
@@ -278,6 +282,14 @@ fun BrowserScreen(vm: MainViewModel) {
                                     onClick = {
                                         moreOpen = false
                                         vm.share(selectedItems.map { it.file })
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_to_vault)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+                                    onClick = {
+                                        moreOpen = false
+                                        vaultAsk = selectedItems.map { it.file }
                                     },
                                 )
                                 DropdownMenuItem(
@@ -518,6 +530,14 @@ fun BrowserScreen(vm: MainViewModel) {
                                         vm.openAnalyzer()
                                     },
                                 )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.vault_title)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+                                    onClick = {
+                                        menuOpen = false
+                                        vm.openVault()
+                                    },
+                                )
                                 if (currentDirectory == null) {
                                     HorizontalDivider()
                                     DropdownMenuItem(
@@ -733,13 +753,31 @@ fun BrowserScreen(vm: MainViewModel) {
             },
         )
     }
+    vaultAsk?.let { files ->
+        val vols by Vaults.volumes.collectAsStateWithLifecycle()
+        val openedVols by Vaults.opened.collectAsStateWithLifecycle()
+        VaultAddDialog(
+            count = files.size,
+            volumes = vols,
+            opened = openedVols,
+            onDismiss = { vaultAsk = null },
+            onOpenVault = {
+                vaultAsk = null
+                vm.openVault()
+            },
+            onConfirm = { id, move ->
+                vaultAsk = null
+                vm.addToVault(id, "/", files, move)
+            },
+        )
+    }
     if (showZipName) {
         ZipCreateDialog(
             initialName = if (single != null) single.file.nameWithoutExtension.ifEmpty { single.name } else "Archive",
             onDismiss = { showZipName = false },
-            onConfirm = { name, password ->
+            onConfirm = { name, password, hideNames ->
                 showZipName = false
-                vm.zipSelected(name, password)
+                vm.zipSelected(name, password, hideNames)
             },
         )
     }

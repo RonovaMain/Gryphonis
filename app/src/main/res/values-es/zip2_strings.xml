@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">Ocultar nombres de archivos</string>
+    <string name="zip_hide_names_note">Sin la contraseña ni siquiera se ve la lista de archivos. Dentro hay un archivo anidado: Gryphonis lo abre como uno normal; otros programas muestran un único archivo que hay que extraer otra vez.</string>
+</resources>

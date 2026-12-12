@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material.icons.Icons
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -64,7 +65,16 @@ import dev.ronova.gryphonis.ui.components.HashDialog
 import dev.ronova.gryphonis.ui.components.MiniPlayer
 import dev.ronova.gryphonis.ui.components.PermissionDialog
 import dev.ronova.gryphonis.ui.components.TransferDialog
+import dev.ronova.gryphonis.ui.components.FolderPickBar
 import dev.ronova.gryphonis.ui.components.ShareSaveBar
+import dev.ronova.gryphonis.ui.screens.VaultAddScreen
+import dev.ronova.gryphonis.ui.screens.VaultBrowseScreen
+import dev.ronova.gryphonis.ui.screens.VaultHomeScreen
+import dev.ronova.gryphonis.ui.screens.VaultSettingsScreen
+import dev.ronova.gryphonis.vault.Vaults
+import android.view.WindowManager
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.rounded.Unarchive
 import dev.ronova.gryphonis.ui.components.ZipChoiceDialog
 import dev.ronova.gryphonis.ui.components.ZipPasswordDialog
 import dev.ronova.gryphonis.ui.screens.AnalyzerScreen
@@ -158,6 +168,19 @@ fun GryphonisRoot(vm: MainViewModel) {
     val share = vm.incomingShare
     val showShareBar = share != null && vm.hasAccess && vm.overlays.isEmpty()
     val shareDir by vm.currentDir.collectAsStateWithLifecycle()
+    // извлечение из сейфа: та же панель выбора папки
+    val vaultExport = vm.vaultExport
+    val showVaultBar = vaultExport != null && vm.hasAccess && vm.overlays.isEmpty()
+    // пока сейф открыт — запрет скриншотов и размытая миниатюра в списке недавних приложений
+    val openedVolumes by Vaults.opened.collectAsStateWithLifecycle()
+    val vaultPrefs by Vaults.prefs.collectAsStateWithLifecycle()
+    val vaultOpen = openedVolumes.isNotEmpty() && vaultPrefs.blockScreenshots
+    val rootCtx = LocalContext.current
+    DisposableEffect(vaultOpen) {
+        val window = rootCtx.findFragmentActivity()?.window
+        if (vaultOpen) window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { if (vaultOpen) window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -165,7 +188,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .then(if (showMini || showShareBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
+                    .then(if (showMini || showShareBar || showVaultBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)
             ) {
                 if (!vm.hasAccess) {
                     PermissionScreen(onGrant = requestAccess)
@@ -202,6 +225,10 @@ fun GryphonisRoot(vm: MainViewModel) {
                           Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
                             when (screen) {
                                 is Screen.Settings -> SettingsScreen(vm, onBack = { vm.pop() })
+                                is Screen.Vault -> VaultHomeScreen(vm)
+                                is Screen.VaultAdd -> VaultAddScreen(vm)
+                                is Screen.VaultSettings -> VaultSettingsScreen(vm)
+                                is Screen.VaultBrowse -> VaultBrowseScreen(vm, screen.volumeId)
                                 is Screen.FtpServer -> FtpServerScreen(vm, onBack = { vm.pop() })
                                 is Screen.Remote -> RemoteScreen(vm, onBack = { vm.pop() })
                                 is Screen.Trash -> TrashScreen(vm, onBack = { vm.pop() })
@@ -247,6 +274,24 @@ fun GryphonisRoot(vm: MainViewModel) {
                         .align(Alignment.BottomCenter)
                         .navigationBarsPadding()
                         .padding(bottom = 80.dp),
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showVaultBar && !showShareBar,
+                enter = slideInVertically(tween(250)) { it } + fadeIn(tween(250)),
+                exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200)),
+            ) {
+                val list = vaultExport?.items ?: emptyList()
+                FolderPickBar(
+                    icon = Icons.Rounded.Unarchive,
+                    title = stringResource(R.string.vault_extract_title),
+                    summary = if (list.size == 1) list.first().name else stringResource(R.string.share_bar_count, list.size) + " — " + list.joinToString(", ") { it.name },
+                    currentDir = shareDir,
+                    saveLabel = stringResource(R.string.vault_extract_here),
+                    onCancel = { vm.cancelVaultExport() },
+                    onSave = { vm.saveVaultExportHere() },
+                    modifier = if (showMini) Modifier else Modifier.navigationBarsPadding(),
                 )
             }
 

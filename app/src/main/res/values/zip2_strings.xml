@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">Hide file names</string>
+    <string name="zip_hide_names_note">Without the password even the list of files stays hidden. Inside is a nested archive: Gryphonis opens it as usual, other programs show a single file that has to be extracted once more.</string>
+</resources>

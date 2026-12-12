@@ -3,7 +3,7 @@
     <string name="share_save_label">In Gryphonis speichern</string>
     <string name="share_bar_title">Wohin speichern?</string>
     <string name="share_bar_count">Dateien: %1$d</string>
-    <string name="share_bar_hint_home">Öffne einen Ordner und tippe auf „Hier speichern“</string>
+    <string name="share_bar_hint_home">Öffne einen Ordner und tippe auf „%1$s“</string>
     <string name="share_bar_target">In „%1$s“</string>
     <string name="share_save_here">Hier speichern</string>
     <string name="share_saving">Wird gespeichert …</string>

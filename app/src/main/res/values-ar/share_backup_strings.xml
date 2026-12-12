@@ -3,7 +3,7 @@
     <string name="share_save_label">حفظ في Gryphonis</string>
     <string name="share_bar_title">أين تريد الحفظ؟</string>
     <string name="share_bar_count">الملفات: %1$d</string>
-    <string name="share_bar_hint_home">افتح مجلدًا ثم اضغط «احفظ هنا»</string>
+    <string name="share_bar_hint_home">افتح مجلدًا ثم اضغط «%1$s»</string>
     <string name="share_bar_target">في «%1$s»</string>
     <string name="share_save_here">احفظ هنا</string>
     <string name="share_saving">جارٍ الحفظ…</string>

@@ -58,6 +58,12 @@ import dev.ronova.gryphonis.data.toFileItem
 import dev.ronova.gryphonis.ui.MainViewModel
 import dev.ronova.gryphonis.ui.components.FileTypeBadge
 import dev.ronova.gryphonis.ui.components.FolderIcon
+import dev.ronova.gryphonis.ui.components.ZipPasswordDialog
+import dev.ronova.gryphonis.data.ArchivePasswordRequiredException
+import dev.ronova.gryphonis.data.ArchivePasswords
+import dev.ronova.gryphonis.data.ZipCrypt
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import dev.ronova.gryphonis.ui.components.LocalPickerDialog
 import dev.ronova.gryphonis.util.StorageUtil
 import dev.ronova.gryphonis.util.formatDate
@@ -99,15 +105,55 @@ fun ArchiveScreen(vm: MainViewModel, zipPath: String, onBack: () -> Unit) {
     var selected by remember(zipPath) { mutableStateOf(setOf<String>()) }
     var menuOpen by remember { mutableStateOf(false) }
     var pickDest by remember { mutableStateOf(false) }
+    // архив с паролем: сначала спрашиваем пароль, оглавление читаем только после проверки
+    var needPassword by remember(zipPath) { mutableStateOf(false) }
+    var wrongTick by remember(zipPath) { mutableStateOf(0) }
+    var checking by remember(zipPath) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
-    LaunchedEffect(zipPath) {
-        if (index != null) return@LaunchedEffect
+    suspend fun loadIndex() {
         try {
             val read = withContext(Dispatchers.IO) { ArchiveOps.readIndex(zip) }
             ArchiveIndexCache.put(zip, read)
             index = read
+        } catch (e: ArchivePasswordRequiredException) {
+            needPassword = true
         } catch (e: Exception) {
             error = e.message ?: e.javaClass.simpleName
+        }
+    }
+
+    LaunchedEffect(zipPath) {
+        if (index != null) return@LaunchedEffect
+        val locked = withContext(Dispatchers.IO) { ZipCrypt.isEncrypted(zip) && ArchivePasswords.get(zip) == null }
+        if (locked) {
+            needPassword = true
+            return@LaunchedEffect
+        }
+        loadIndex()
+    }
+
+    fun submitPassword(pw: String) {
+        if (checking) return
+        scope.launch {
+            checking = true
+            try {
+                val chars = pw.toCharArray()
+                val ok = withContext(Dispatchers.IO) { ZipCrypt.verify(zip, chars) }
+                if (ok) {
+                    ArchivePasswords.put(zip, chars)
+                    needPassword = false
+                    loadIndex()
+                } else {
+                    chars.fill('\u0000')
+                    wrongTick++
+                }
+            } catch (e: Exception) {
+                needPassword = false
+                error = e.message ?: e.javaClass.simpleName
+            } finally {
+                checking = false
+            }
         }
     }
 
@@ -200,6 +246,14 @@ fun ArchiveScreen(vm: MainViewModel, zipPath: String, onBack: () -> Unit) {
             err != null -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(err, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center, modifier = Modifier.padding(32.dp))
             }
+            needPassword -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    stringResource(R.string.zip_enter_password_title),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(32.dp),
+                )
+            }
             index == null -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -248,6 +302,16 @@ fun ArchiveScreen(vm: MainViewModel, zipPath: String, onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (needPassword) {
+        ZipPasswordDialog(
+            archiveName = zip.name,
+            wrong = wrongTick > 0,
+            errorKey = wrongTick,
+            onDismiss = onBack,
+            onConfirm = { submitPassword(it) },
+        )
     }
 
     if (pickDest) {

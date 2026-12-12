@@ -3,7 +3,7 @@
     <string name="share_save_label">Gryphonis’e kaydet</string>
     <string name="share_bar_title">Nereye kaydedilsin?</string>
     <string name="share_bar_count">Dosya: %1$d</string>
-    <string name="share_bar_hint_home">Bir klasör açın ve “Buraya kaydet”e dokunun</string>
+    <string name="share_bar_hint_home">Bir klasör açın ve “%1$s” düğmesine dokunun</string>
     <string name="share_bar_target">Hedef: “%1$s”</string>
     <string name="share_save_here">Buraya kaydet</string>
     <string name="share_saving">Kaydediliyor…</string>

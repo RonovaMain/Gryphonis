@@ -7,7 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.IntentCompat
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,7 +21,7 @@ import dev.ronova.gryphonis.ui.GryphonisRoot
 import dev.ronova.gryphonis.ui.MainViewModel
 import dev.ronova.gryphonis.ui.theme.GryphonisTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private val vm: MainViewModel by viewModels()
 

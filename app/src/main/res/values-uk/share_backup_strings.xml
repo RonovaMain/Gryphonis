@@ -3,7 +3,7 @@
     <string name="share_save_label">Зберегти в Gryphonis</string>
     <string name="share_bar_title">Куди зберегти?</string>
     <string name="share_bar_count">Файлів: %1$d</string>
-    <string name="share_bar_hint_home">Відкрийте теку й натисніть «Зберегти сюди»</string>
+    <string name="share_bar_hint_home">Відкрийте теку й натисніть «%1$s»</string>
     <string name="share_bar_target">У теку «%1$s»</string>
     <string name="share_save_here">Зберегти сюди</string>
     <string name="share_saving">Збереження…</string>

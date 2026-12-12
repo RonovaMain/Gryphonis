@@ -3,7 +3,7 @@
     <string name="share_save_label">Gryphonis में सहेजें</string>
     <string name="share_bar_title">कहाँ सहेजें?</string>
     <string name="share_bar_count">फ़ाइलें: %1$d</string>
-    <string name="share_bar_hint_home">कोई फ़ोल्डर खोलें और “यहाँ सहेजें” पर टैप करें</string>
+    <string name="share_bar_hint_home">कोई फ़ोल्डर खोलें और “%1$s” पर टैप करें</string>
     <string name="share_bar_target">“%1$s” में</string>
     <string name="share_save_here">यहाँ सहेजें</string>
     <string name="share_saving">सहेजा जा रहा है…</string>

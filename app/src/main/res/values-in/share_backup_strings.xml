@@ -3,7 +3,7 @@
     <string name="share_save_label">Simpan ke Gryphonis</string>
     <string name="share_bar_title">Simpan di mana?</string>
     <string name="share_bar_count">File: %1$d</string>
-    <string name="share_bar_hint_home">Buka folder, lalu ketuk “Simpan di sini”</string>
+    <string name="share_bar_hint_home">Buka folder, lalu ketuk “%1$s”</string>
     <string name="share_bar_target">Ke “%1$s”</string>
     <string name="share_save_here">Simpan di sini</string>
     <string name="share_saving">Menyimpan…</string>

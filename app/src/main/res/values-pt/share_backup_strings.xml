@@ -3,7 +3,7 @@
     <string name="share_save_label">Salvar no Gryphonis</string>
     <string name="share_bar_title">Onde salvar?</string>
     <string name="share_bar_count">Arquivos: %1$d</string>
-    <string name="share_bar_hint_home">Abra uma pasta e toque em “Salvar aqui”</string>
+    <string name="share_bar_hint_home">Abra uma pasta e toque em “%1$s”</string>
     <string name="share_bar_target">Em “%1$s”</string>
     <string name="share_save_here">Salvar aqui</string>
     <string name="share_saving">Salvando…</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">إخفاء أسماء الملفات</string>
+    <string name="zip_hide_names_note">بدون كلمة المرور لا تظهر حتى قائمة الملفات. بداخله أرشيف متداخل: يفتحه Gryphonis كالمعتاد، أما البرامج الأخرى فتعرض ملفًا واحدًا يجب استخراجه مرة أخرى.</string>
+</resources>

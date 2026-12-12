@@ -32,7 +32,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 3
-        versionName = "1.23.5"
+        versionName = "1.24.2"
     }
 
     signingConfigs {
@@ -113,6 +113,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    // Сейф: вход по отпечатку (системное окно BiometricPrompt нужно FragmentActivity)
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
@@ -124,6 +127,8 @@ dependencies {
     implementation("com.hierynomus:smbj:0.13.0")
     // ZIP с паролем (AES-256): создание и распаковка
     implementation("net.lingala.zip4j:zip4j:2.11.5")
+    // Сейф: scrypt, HKDF, XChaCha20-Poly1305 и AES-GCM с 128-битным nonce (формат gocryptfs)
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
 
     // Чтение 7z и tar (tar.gz / tar.bz2 / tar.xz) без распаковки. ZIP читается штатным java.util.zip.
     implementation("org.apache.commons:commons-compress:1.24.0")

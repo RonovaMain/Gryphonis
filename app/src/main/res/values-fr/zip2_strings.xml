@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">Masquer les noms de fichiers</string>
+    <string name="zip_hide_names_note">Sans le mot de passe, même la liste des fichiers reste invisible. À l’intérieur se trouve une archive imbriquée : Gryphonis l’ouvre comme une archive normale, les autres programmes affichent un seul fichier à extraire une seconde fois.</string>
+</resources>

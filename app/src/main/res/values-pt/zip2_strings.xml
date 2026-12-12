@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">Ocultar nomes dos arquivos</string>
+    <string name="zip_hide_names_note">Sem a senha, nem a lista de arquivos aparece. Dentro há um arquivo aninhado: o Gryphonis o abre normalmente; outros programas mostram um único arquivo que precisa ser extraído mais uma vez.</string>
+</resources>

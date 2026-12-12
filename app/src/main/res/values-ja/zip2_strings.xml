@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">ファイル名を隠す</string>
+    <string name="zip_hide_names_note">パスワードなしでは、ファイルの一覧すら見えません。中には入れ子のアーカイブが入っています。Gryphonis は通常どおり開けますが、他のアプリでは 1 つのファイルとして表示され、もう一度展開する必要があります。</string>
+</resources>

@@ -3,7 +3,7 @@
     <string name="share_save_label">Save to Gryphonis</string>
     <string name="share_bar_title">Where to save?</string>
     <string name="share_bar_count">Files: %1$d</string>
-    <string name="share_bar_hint_home">Open a folder, then tap “Save here”</string>
+    <string name="share_bar_hint_home">Open a folder, then tap “%1$s”</string>
     <string name="share_bar_target">Into “%1$s”</string>
     <string name="share_save_here">Save here</string>
     <string name="share_saving">Saving…</string>

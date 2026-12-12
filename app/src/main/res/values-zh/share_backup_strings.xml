@@ -3,7 +3,7 @@
     <string name="share_save_label">保存到 Gryphonis</string>
     <string name="share_bar_title">保存到哪里？</string>
     <string name="share_bar_count">文件：%1$d 个</string>
-    <string name="share_bar_hint_home">打开一个文件夹，然后点按“保存到此处”</string>
+    <string name="share_bar_hint_home">打开一个文件夹，然后点按“%1$s”</string>
     <string name="share_bar_target">保存到“%1$s”</string>
     <string name="share_save_here">保存到此处</string>
     <string name="share_saving">正在保存…</string>

@@ -19,10 +19,11 @@ object HomeLayout {
     const val FTP_CLIENT = "ftp_client"
     const val ANALYZER = "analyzer"
     const val SETTINGS = "settings"
+    const val VAULT = "vault"
 
     private const val STORAGE_PREFIX = "storage:"
 
-    private val TOOLS = setOf(FTP_SERVER, FTP_CLIENT, ANALYZER, SETTINGS)
+    private val TOOLS = setOf(FTP_SERVER, FTP_CLIENT, ANALYZER, SETTINGS, VAULT)
 
     fun storageId(path: String) = STORAGE_PREFIX + path
     fun isStorage(id: String) = id.startsWith(STORAGE_PREFIX)

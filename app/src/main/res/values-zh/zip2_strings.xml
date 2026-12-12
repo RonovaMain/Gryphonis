@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">隐藏文件名</string>
+    <string name="zip_hide_names_note">没有密码时，连文件列表都看不到。内部是一个嵌套压缩包：Gryphonis 可像普通压缩包一样打开，其他程序只会显示一个文件，需要再解压一次。</string>
+</resources>

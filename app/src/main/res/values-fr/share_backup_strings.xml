@@ -3,7 +3,7 @@
     <string name="share_save_label">Enregistrer dans Gryphonis</string>
     <string name="share_bar_title">Où enregistrer ?</string>
     <string name="share_bar_count">Fichiers : %1$d</string>
-    <string name="share_bar_hint_home">Ouvrez un dossier puis touchez « Enregistrer ici »</string>
+    <string name="share_bar_hint_home">Ouvrez un dossier puis touchez « %1$s »</string>
     <string name="share_bar_target">Dans « %1$s »</string>
     <string name="share_save_here">Enregistrer ici</string>
     <string name="share_saving">Enregistrement…</string>

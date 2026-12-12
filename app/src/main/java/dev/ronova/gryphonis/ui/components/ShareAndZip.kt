@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -23,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -42,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.SharedItem
+import dev.ronova.gryphonis.vault.VolumeInfo
 import dev.ronova.gryphonis.util.formatSize
 import java.io.File
 
@@ -57,6 +61,42 @@ fun ShareSaveBar(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ctx = LocalContext.current
+    val known = items.sumOf { maxOf(it.size, 0L) }
+    val names = items.joinToString(", ") { it.name }
+    val summary = if (items.size == 1) {
+        names + if (known > 0) " · " + formatSize(ctx, known) else ""
+    } else {
+        stringResource(R.string.share_bar_count, items.size) +
+            (if (known > 0) " · " + formatSize(ctx, known) else "") + " — " + names
+    }
+    FolderPickBar(
+        icon = Icons.Rounded.SaveAlt,
+        title = stringResource(R.string.share_bar_title),
+        summary = summary,
+        currentDir = currentDir,
+        saveLabel = stringResource(R.string.share_save_here),
+        onCancel = onCancel,
+        onSave = onSave,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Панель внизу экрана «куда положить»: пользователь ходит по проводнику как обычно
+ * и подтверждает открытую папку. Используется для «Поделиться» и для извлечения из сейфа.
+ */
+@Composable
+fun FolderPickBar(
+    icon: ImageVector,
+    title: String,
+    summary: String,
+    currentDir: File?,
+    saveLabel: String,
+    onCancel: () -> Unit,
+    onSave: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -66,20 +106,12 @@ fun ShareSaveBar(
     ) {
         Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.SaveAlt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.share_bar_title), style = MaterialTheme.typography.titleMedium)
-                    val ctx = LocalContext.current
-                    val known = items.sumOf { maxOf(it.size, 0L) }
-                    val names = items.joinToString(", ") { it.name }
+                    Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (items.size == 1) {
-                            names + if (known > 0) " · " + formatSize(ctx, known) else ""
-                        } else {
-                            stringResource(R.string.share_bar_count, items.size) +
-                                (if (known > 0) " · " + formatSize(ctx, known) else "") + " — " + names
-                        },
+                        summary,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -90,7 +122,7 @@ fun ShareSaveBar(
             Spacer(Modifier.padding(top = 6.dp))
             Text(
                 if (currentDir == null) {
-                    stringResource(R.string.share_bar_hint_home)
+                    stringResource(R.string.share_bar_hint_home, saveLabel)
                 } else {
                     stringResource(R.string.share_bar_target, currentDir.name.ifEmpty { currentDir.absolutePath })
                 },
@@ -106,7 +138,7 @@ fun ShareSaveBar(
             ) {
                 TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
                 Spacer(Modifier.width(8.dp))
-                Button(onClick = onSave, enabled = currentDir != null) { Text(stringResource(R.string.share_save_here)) }
+                Button(onClick = onSave, enabled = currentDir != null) { Text(saveLabel) }
             }
         }
     }
@@ -152,10 +184,11 @@ private fun PasswordField(
 fun ZipCreateDialog(
     initialName: String,
     onDismiss: () -> Unit,
-    onConfirm: (String, String?) -> Unit,
+    onConfirm: (String, String?, Boolean) -> Unit,
 ) {
     var name by remember { mutableStateOf(initialName) }
     var protect by remember { mutableStateOf(false) }
+    var hideNames by remember { mutableStateOf(false) }
     var pass by remember { mutableStateOf("") }
     var repeat by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
@@ -195,6 +228,22 @@ fun ZipCreateDialog(
                             supporting = if (mismatch) stringResource(R.string.zip_password_mismatch) else null,
                         )
                     }
+                    Row(
+                        Modifier.fillMaxWidth().clickable { hideNames = !hideNames },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.VisibilityOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.zip_hide_names), Modifier.weight(1f))
+                        Switch(checked = hideNames, onCheckedChange = { hideNames = it })
+                    }
+                    if (hideNames) {
+                        Text(
+                            stringResource(R.string.zip_hide_names_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Text(
                         stringResource(R.string.zip_password_note),
                         style = MaterialTheme.typography.bodySmall,
@@ -206,7 +255,7 @@ fun ZipCreateDialog(
         confirmButton = {
             TextButton(
                 // при показанном пароле повтор не нужен: пользователь и так видит, что набрал
-                onClick = { onConfirm(name.trim(), if (protect) pass else null) },
+                onClick = { onConfirm(name.trim(), if (protect) pass else null, protect && hideNames) },
                 enabled = name.isNotBlank() && (!protect || (pass.isNotEmpty() && (visible || pass == repeat))),
             ) { Text(stringResource(R.string.create)) }
         },
@@ -221,9 +270,13 @@ fun ZipPasswordDialog(
     wrong: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
+    /** Меняется при каждой неудачной попытке: ошибка показывается заново, пока пароль не начнут править. */
+    errorKey: Int = 0,
 ) {
     var pass by remember { mutableStateOf("") }
     var visible by remember { mutableStateOf(false) }
+    var edited by remember(errorKey) { mutableStateOf(false) }
+    val showError = wrong && !edited
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
@@ -233,17 +286,75 @@ fun ZipPasswordDialog(
                 Text(stringResource(R.string.zip_enter_password_text, archiveName))
                 PasswordField(
                     pass,
-                    { pass = it },
+                    {
+                        pass = it
+                        edited = true
+                    },
                     stringResource(R.string.zip_password),
                     visible,
                     { visible = !visible },
-                    isError = wrong && pass.isEmpty(),
-                    supporting = if (wrong && pass.isEmpty()) stringResource(R.string.zip_wrong_password) else null,
+                    isError = showError,
+                    supporting = if (showError) stringResource(R.string.zip_wrong_password) else null,
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(pass) }, enabled = pass.isNotEmpty()) { Text(stringResource(R.string.zip_extract)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** «В сейф»: выбор тома, затем копировать или переместить (оригиналы удаляются насовсем, не в корзину). */
+@Composable
+fun VaultAddDialog(
+    count: Int,
+    volumes: List<VolumeInfo>,
+    opened: Set<String>,
+    onDismiss: () -> Unit,
+    onOpenVault: () -> Unit,
+    onConfirm: (volumeId: String, move: Boolean) -> Unit,
+) {
+    var chosen by remember { mutableStateOf(volumes.firstOrNull { it.id in opened }?.id ?: volumes.firstOrNull()?.id) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+        title = { Text(stringResource(R.string.vault_add_title)) },
+        text = {
+            if (volumes.isEmpty()) {
+                Text(stringResource(R.string.vault_no_volumes_for_add))
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.vault_add_text, count))
+                    if (volumes.size > 1) {
+                        Spacer(Modifier.padding(top = 4.dp))
+                        Text(stringResource(R.string.vault_choose_volume), style = MaterialTheme.typography.labelLarge)
+                        for (v in volumes) {
+                            Row(
+                                Modifier.fillMaxWidth().clickable { chosen = v.id }.padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = chosen == v.id, onClick = { chosen = v.id })
+                                Text(v.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                if (v.id in opened) {
+                                    Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (volumes.isEmpty()) {
+                TextButton(onClick = onOpenVault) { Text(stringResource(R.string.vault_open_vault)) }
+            } else {
+                val id = chosen
+                Row {
+                    TextButton(onClick = { if (id != null) onConfirm(id, false) }, enabled = id != null) { Text(stringResource(R.string.vault_copy)) }
+                    TextButton(onClick = { if (id != null) onConfirm(id, true) }, enabled = id != null) { Text(stringResource(R.string.vault_move)) }
+                }
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )

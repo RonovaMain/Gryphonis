@@ -3,7 +3,7 @@
     <string name="share_save_label">Захаваць у Gryphonis</string>
     <string name="share_bar_title">Куды захаваць?</string>
     <string name="share_bar_count">Файлаў: %1$d</string>
-    <string name="share_bar_hint_home">Адкрыйце папку і націсніце «Захаваць сюды»</string>
+    <string name="share_bar_hint_home">Адкрыйце папку і націсніце «%1$s»</string>
     <string name="share_bar_target">У папку «%1$s»</string>
     <string name="share_save_here">Захаваць сюды</string>
     <string name="share_saving">Захаванне…</string>

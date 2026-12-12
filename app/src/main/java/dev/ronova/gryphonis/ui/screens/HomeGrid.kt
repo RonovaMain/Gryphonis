@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.SdCard
@@ -165,6 +166,7 @@ fun HomeContent(
             add(HomeLayout.FTP_SERVER)
             add(HomeLayout.FTP_CLIENT)
             add(HomeLayout.ANALYZER)
+            add(HomeLayout.VAULT)
             add(HomeLayout.SETTINGS)
         }
     }
@@ -596,6 +598,7 @@ private fun TileBody(id: String, span: Int, editing: Boolean, vm: MainViewModel,
         id == HomeLayout.FTP_SERVER -> ToolTile(Icons.Rounded.Dns, stringResource(R.string.tool_ftp_server), span, editing) { vm.push(Screen.FtpServer) }
         id == HomeLayout.FTP_CLIENT -> ToolTile(Icons.Rounded.Cloud, stringResource(R.string.tool_ftp_client), span, editing) { vm.push(Screen.Remote) }
         id == HomeLayout.ANALYZER -> ToolTile(Icons.Rounded.PieChart, stringResource(R.string.tool_analyzer), span, editing) { vm.openAnalyzer() }
+        id == HomeLayout.VAULT -> ToolTile(Icons.Rounded.Lock, stringResource(R.string.vault_title), span, editing) { vm.openVault() }
         id == HomeLayout.SETTINGS -> ToolTile(Icons.Rounded.Settings, stringResource(R.string.tool_settings), span, editing) { vm.push(Screen.Settings) }
     }
 }

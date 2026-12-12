@@ -1,6 +1,7 @@
 package dev.ronova.gryphonis.ui
 
 import android.app.Application
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.FileObserver
 import androidx.annotation.StringRes
@@ -13,9 +14,16 @@ import androidx.lifecycle.viewModelScope
 import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.OnboardingStore
+import dev.ronova.gryphonis.vault.VEntry
+import dev.ronova.gryphonis.vault.VPath
+import dev.ronova.gryphonis.vault.VaultPrefs
+import dev.ronova.gryphonis.vault.Vaults
+import dev.ronova.gryphonis.vault.VolumeCipher
+import dev.ronova.gryphonis.vault.VolumeType
 import dev.ronova.gryphonis.data.SettingsBackup
 import dev.ronova.gryphonis.data.ShareReceiver
 import dev.ronova.gryphonis.data.SharedItem
+import dev.ronova.gryphonis.data.ArchivePasswords
 import dev.ronova.gryphonis.data.WrongZipPasswordException
 import dev.ronova.gryphonis.data.ZipCrypt
 import dev.ronova.gryphonis.data.HomeTile
@@ -98,11 +106,16 @@ sealed interface Screen {
     data class Image(val path: String, val queue: List<String> = emptyList()) : Screen
     data class Audio(val path: String?) : Screen
     data class Video(val path: String, val queue: List<String> = emptyList()) : Screen
+    data object Vault : Screen
+    data object VaultAdd : Screen
+    data object VaultSettings : Screen
+    data class VaultBrowse(val volumeId: String) : Screen
 }
 
 data class Clip(val files: List<File>, val cut: Boolean)
 
 private const val RECENT_WINDOW_MS = 30L * 24 * 60 * 60 * 1000
+private const val VAULT_AUTOLOCK_MS = 20_000L
 
 private data class SearchReq(val query: String, val recursive: Boolean, val dir: File?, val hidden: Boolean)
 
@@ -349,8 +362,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Приложение вышло на передний план / свернулось. */
+    private var archivePwJob: Job? = null
+
     fun onForeground(value: Boolean) {
         foreground = value
+        scheduleVaultLock(value)
+        // пароли архивов живут только в памяти и забываются через минуту после ухода из приложения
+        archivePwJob?.cancel()
+        if (!value) {
+            archivePwJob = viewModelScope.launch {
+                delay(60_000)
+                if (!foreground) withContext(Dispatchers.IO) { ArchivePasswords.clear() }
+            }
+        }
         if (value) {
             refreshAccess()
             if (hasAccess) {
@@ -1090,7 +1114,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** [password] не пустой — ZIP шифруется AES-256. */
-    fun zipSelected(name: String, password: String? = null) {
+    fun zipSelected(name: String, password: String? = null, hideNames: Boolean = false) {
         if (!ensureAccess()) return
         val dir = currentDir.value ?: return
         val files = selectedFiles()
@@ -1099,7 +1123,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val out = FileOps.uniqueTarget(dir, fileName)
         clearSelection()
         transfer(str(R.string.zipping)) { t ->
-            if (password.isNullOrEmpty()) FileOps.zip(files, out, t) else ZipCrypt.zip(files, out, password.toCharArray(), t)
+            when {
+                password.isNullOrEmpty() -> FileOps.zip(files, out, t)
+                hideNames -> ZipCrypt.zipHidden(files, out, password.toCharArray(), t)
+                else -> ZipCrypt.zip(files, out, password.toCharArray(), t)
+            }
         }
     }
 
@@ -1216,6 +1244,442 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             },
         ) { t -> saved = ShareReceiver.save(app, items, dir, t) }
         if (!started) say(R.string.busy) else setPref(Keys.SHARE_LAST_DIR, dir.absolutePath)
+    }
+
+    // ---------------------------------------------------------------- сейф (тома)
+    /** Пока открыто наше же системное окно (выбор файлов, папки, отпечаток) — тома не закрываются сами. */
+    var vaultHold = false
+
+    private var vaultLockJob: Job? = null
+
+    /** Файлы из проводника ждут открытия тома. */
+    data class VaultPending(val volumeId: String, val dir: String, val files: List<File>, val move: Boolean)
+
+    var vaultPendingAdd by mutableStateOf<VaultPending?>(null)
+        private set
+
+    /** Файлы тома ждут выбора папки для извлечения. */
+    data class VaultExportReq(val volumeId: String, val items: List<VEntry>)
+
+    var vaultExport by mutableStateOf<VaultExportReq?>(null)
+        private set
+
+    var vaultBusy by mutableStateOf(false)
+        private set
+
+    var vaultError by mutableStateOf<String?>(null)
+
+    /** Для какого тома сейчас показан запрос пароля (null — ни для какого). */
+    var vaultUnlockFor by mutableStateOf<String?>(null)
+
+    private fun vaultScreensOpen() = overlays.any { it is Screen.Vault || it is Screen.VaultBrowse || it is Screen.VaultAdd || it is Screen.VaultSettings }
+
+    /** Автоблокировка после ухода из приложения (задержка — в настройках сейфа). */
+    private fun scheduleVaultLock(foregroundNow: Boolean) {
+        vaultLockJob?.cancel()
+        if (foregroundNow || Vaults.opened.value.isEmpty()) return
+        val delaySec = Vaults.prefs.value.autoLockSec
+        if (delaySec < 0) return
+        vaultLockJob = viewModelScope.launch {
+            delay(delaySec * 1000L)
+            while (vaultHold || TransferManager.busy) {
+                if (foreground) return@launch
+                delay(1000)
+            }
+            if (!foreground) {
+                vaultExport = null
+                lockAllVolumes()
+            }
+        }
+    }
+
+    fun openVault() {
+        Vaults.load(getApplication())
+        if (overlays.lastOrNull() !is Screen.Vault) push(Screen.Vault)
+    }
+
+    /** Выход из сейфа (с главного экрана томов). */
+    fun leaveVault() {
+        pop()
+        vaultPendingAdd = null
+        vaultUnlockFor = null
+        if (Vaults.prefs.value.closeOnLeave && vaultExport == null && !vaultScreensOpen()) lockAllVolumes()
+    }
+
+    private fun dropTempScreens(id: String?) {
+        val app = getApplication<Application>()
+        MusicPlayer.currentPath?.let { if (Vaults.isTemp(app, it)) MusicPlayer.stopAndClose() }
+        overlays = overlays.filterNot { s ->
+            val p = when (s) {
+                is Screen.Image -> s.path
+                is Screen.Video -> s.path
+                is Screen.Text -> s.path
+                is Screen.Audio -> s.path
+                is Screen.Archive -> s.path
+                else -> null
+            }
+            (p != null && Vaults.isTemp(app, p)) || (s is Screen.VaultBrowse && (id == null || s.volumeId == id))
+        }
+    }
+
+    fun lockVolume(id: String) {
+        dropTempScreens(id)
+        Vaults.lock(getApplication(), id)
+        if (vaultExport?.volumeId == id) vaultExport = null
+    }
+
+    fun lockAllVolumes() {
+        dropTempScreens(null)
+        Vaults.lockAll(getApplication())
+    }
+
+    fun cancelUnlock() {
+        vaultUnlockFor = null
+        vaultPendingAdd = null
+        vaultError = null
+    }
+
+    /** Нажали на том: открытый — внутрь, закрытый — запрос пароля. */
+    fun openVolume(id: String) {
+        if (Vaults.isOpen(id)) {
+            push(Screen.VaultBrowse(id))
+        } else {
+            vaultError = null
+            vaultUnlockFor = id
+        }
+    }
+
+    private fun afterUnlock(id: String) {
+        vaultError = null
+        vaultUnlockFor = null
+        val pending = vaultPendingAdd
+        if (pending != null && pending.volumeId == id) {
+            vaultPendingAdd = null
+            addToVault(pending.volumeId, pending.dir, pending.files, pending.move)
+        }
+        if (overlays.lastOrNull() !is Screen.VaultBrowse) push(Screen.VaultBrowse(id))
+    }
+
+    fun unlockVolume(id: String, password: String) {
+        if (vaultBusy) return
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            vaultBusy = true
+            try {
+                val ok = withContext(Dispatchers.IO) { Vaults.unlock(app, id, password.toCharArray()) }
+                if (ok) afterUnlock(id) else vaultError = str(R.string.vault_wrong_password)
+            } catch (e: Exception) {
+                vaultError = e.message ?: e.javaClass.simpleName
+            } finally {
+                vaultBusy = false
+            }
+        }
+    }
+
+    fun unlockVolumeBio(id: String, cipher: javax.crypto.Cipher) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { Vaults.unlockWithBio(id, cipher) }
+                afterUnlock(id)
+            } catch (e: Exception) {
+                vaultError = str(R.string.vault_bio_failed)
+            }
+        }
+    }
+
+    /** Создание тома. [dir] = null — скрытый том во внутренней памяти. [onCreated] получает id (для включения отпечатка). */
+    fun createVolume(
+        name: String,
+        dir: File?,
+        type: VolumeType,
+        cipher: VolumeCipher,
+        password: String,
+        remember: Boolean,
+        onCreated: (String) -> Unit,
+    ) {
+        if (vaultBusy) return
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            vaultBusy = true
+            try {
+                val v = withContext(Dispatchers.IO) {
+                    Vaults.create(app, name, dir, type, cipher, password.toCharArray(), remember, "Gryphonis ${appVersion()}")
+                }
+                vaultError = null
+                // экран добавления закрываем, открываем новый том
+                overlays = overlays.filterNot { it is Screen.VaultAdd }
+                push(Screen.VaultBrowse(v.id))
+                onCreated(v.id)
+            } catch (e: Exception) {
+                vaultError = e.message ?: e.javaClass.simpleName
+            } finally {
+                vaultBusy = false
+            }
+        }
+    }
+
+    private fun appVersion(): String = try {
+        val app = getApplication<Application>()
+        app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: ""
+    } catch (e: Exception) {
+        ""
+    }
+
+    /** Существующий том из папки: добавляем в список и сразу просим пароль. */
+    fun addExistingVolume(dir: File, remember: Boolean) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            try {
+                val v = withContext(Dispatchers.IO) { Vaults.addExisting(app, dir, remember) }
+                overlays = overlays.filterNot { it is Screen.VaultAdd }
+                vaultError = null
+                vaultUnlockFor = v.id
+            } catch (e: Exception) {
+                vaultError = e.message ?: e.javaClass.simpleName
+            }
+        }
+    }
+
+    fun changeVolumePassword(id: String, old: String, new: String) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            vaultBusy = true
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    Vaults.changePassword(app, id, old.toCharArray(), new.toCharArray())
+                } catch (e: Exception) {
+                    false
+                }
+            }
+            vaultBusy = false
+            say(if (ok) R.string.vault_password_changed else R.string.vault_wrong_password)
+        }
+    }
+
+    fun enableVolumeBio(id: String, cipher: javax.crypto.Cipher) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    Vaults.saveBio(app, id, cipher)
+                    true
+                } catch (e: Exception) {
+                    false
+                }
+            }
+            say(if (ok) R.string.vault_bio_on else R.string.vault_bio_failed)
+        }
+    }
+
+    fun disableVolumeBio(id: String) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { Vaults.disableBio(app, id) }
+            say(R.string.vault_bio_off)
+        }
+    }
+
+    fun renameVolume(id: String, name: String) {
+        val n = name.trim()
+        if (n.isEmpty()) return
+        val app = getApplication<Application>()
+        viewModelScope.launch { withContext(Dispatchers.IO) { Vaults.rename(app, id, n) } }
+    }
+
+    fun forgetVolume(id: String) {
+        dropTempScreens(id)
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { Vaults.forget(app, id) }
+            say(R.string.vault_forgotten)
+        }
+    }
+
+    fun destroyVolume(id: String) {
+        dropTempScreens(id)
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { Vaults.destroy(app, id) }
+            say(R.string.vault_deleted)
+        }
+    }
+
+    fun setVaultPrefs(p: VaultPrefs) {
+        Vaults.setPrefs(getApplication(), p)
+    }
+
+    /** Из проводника «В сейф»: закрытый том сначала попросит пароль или отпечаток. */
+    fun addToVault(volumeId: String, dir: String, files: List<File>, move: Boolean) {
+        if (files.isEmpty()) return
+        clearSelection()
+        if (!Vaults.isOpen(volumeId)) {
+            vaultPendingAdd = VaultPending(volumeId, dir, files, move)
+            openVault()
+            vaultError = null
+            vaultUnlockFor = volumeId
+            return
+        }
+        val app = getApplication<Application>()
+        var done: List<File> = emptyList()
+        val started = TransferManager.run(
+            str(if (move) R.string.vault_moving else R.string.vault_adding),
+            true,
+            onResult = { r ->
+                viewModelScope.launch(Dispatchers.Main) {
+                    reload(silent = true)
+                    refreshRoots()
+                    fsVersion.update { it + 1 }
+                    if (r is TransferResult.Success) say(R.string.vault_added, done.size)
+                    if (r is TransferResult.Cancelled) say(R.string.cancelled)
+                }
+            },
+        ) { t ->
+            done = Vaults.importFiles(volumeId, dir, files, t)
+            if (move) {
+                // оригиналы удаляются насовсем, не в корзину: иначе там осталась бы открытая копия
+                val gone = ArrayList<String>()
+                for (f in done) if (f.delete()) gone.add(f.absolutePath)
+                for (src in files) if (src.isDirectory) {
+                    src.walkBottomUp().filter { it.isDirectory && (it.list()?.isEmpty() == true) }.forEach { it.delete() }
+                }
+                if (gone.isNotEmpty()) MediaScannerConnection.scanFile(app, gone.toTypedArray(), null, null)
+            }
+        }
+        if (!started) say(R.string.busy)
+    }
+
+    fun importUrisToVolume(id: String, dir: String, uris: List<Uri>) {
+        if (uris.isEmpty() || !Vaults.isOpen(id)) return
+        val app = getApplication<Application>()
+        val started = TransferManager.run(
+            str(R.string.vault_adding),
+            true,
+            onResult = { r ->
+                viewModelScope.launch(Dispatchers.Main) {
+                    if (r is TransferResult.Success) say(R.string.vault_added, uris.size)
+                    if (r is TransferResult.Cancelled) say(R.string.cancelled)
+                }
+            },
+        ) { t -> Vaults.importUris(app, id, dir, uris, t) }
+        if (!started) say(R.string.busy)
+    }
+
+    fun openVaultEntry(id: String, e: VEntry) {
+        val app = getApplication<Application>()
+        var file: File? = null
+        val started = TransferManager.run(
+            str(R.string.vault_opening),
+            true,
+            onResult = { r ->
+                val f = file
+                if (r is TransferResult.Success && f != null) {
+                    viewModelScope.launch(Dispatchers.Main) { if (Vaults.isOpen(id)) openVaultTemp(f) }
+                }
+            },
+        ) { t -> file = Vaults.openTemp(app, id, e, t) }
+        if (!started) say(R.string.busy)
+    }
+
+    /** Как openFile, но без истории и «Недавних»: расшифрованная копия не должна нигде оставлять след. */
+    private fun openVaultTemp(file: File) {
+        val item = file.toFileItem()
+        val queue = listOf(item.path)
+        when (item.kind) {
+            FileKind.AUDIO -> {
+                MusicPlayer.play(getApplication(), file, listOf(file))
+                push(Screen.Audio(item.path))
+            }
+            FileKind.VIDEO -> push(Screen.Video(item.path, queue))
+            FileKind.IMAGE -> push(Screen.Image(item.path, queue))
+            FileKind.TEXT -> push(Screen.Text(item.path, queue))
+            else -> when {
+                ArchiveOps.isBrowsable(item.name) -> push(Screen.Archive(item.path))
+                item.kind == FileKind.OTHER && looksLikeText(file) -> push(Screen.Text(item.path, queue))
+                else -> openExternal(file)
+            }
+        }
+    }
+
+    private fun vaultIo(block: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { block() }
+            } catch (e: Exception) {
+                say(R.string.vault_error_detail, e.message ?: e.javaClass.simpleName)
+            }
+        }
+    }
+
+    fun vaultMkdir(id: String, dir: String, name: String) {
+        val n = name.trim()
+        if (!VPath.validName(n)) {
+            say(R.string.name_invalid)
+            return
+        }
+        vaultIo { Vaults.mkdir(id, dir, n) }
+    }
+
+    fun vaultDelete(id: String, paths: List<String>) {
+        val app = getApplication<Application>()
+        vaultIo { Vaults.delete(app, id, paths) }
+    }
+
+    fun vaultRename(id: String, path: String, name: String) {
+        val n = name.trim()
+        if (!VPath.validName(n)) {
+            say(R.string.name_invalid)
+            return
+        }
+        val app = getApplication<Application>()
+        vaultIo { Vaults.renameEntry(app, id, path, n) }
+    }
+
+    /** «Извлечь»: сейф уступает место проводнику, где выбирается папка. */
+    fun startVaultExport(id: String, items: List<VEntry>) {
+        if (items.isEmpty()) return
+        vaultExport = VaultExportReq(id, items)
+        overlays = emptyList()
+    }
+
+    fun cancelVaultExport() {
+        vaultExport = null
+        if (Vaults.prefs.value.closeOnLeave && !vaultScreensOpen()) lockAllVolumes()
+    }
+
+    fun saveVaultExportHere() {
+        val req = vaultExport ?: return
+        if (!ensureAccess()) return
+        val dir = currentDir.value ?: return
+        val app = getApplication<Application>()
+        var out: List<File> = emptyList()
+        val started = TransferManager.run(
+            str(R.string.vault_extracting),
+            true,
+            onResult = { r ->
+                viewModelScope.launch(Dispatchers.Main) {
+                    reload(silent = true)
+                    fsVersion.update { it + 1 }
+                    if (r is TransferResult.Success) {
+                        vaultExport = null
+                        if (Vaults.prefs.value.closeOnLeave && !vaultScreensOpen()) lockAllVolumes()
+                        say(R.string.vault_extracted, dir.name.ifEmpty { dir.absolutePath })
+                        out.firstOrNull()?.let { f ->
+                            highlightJob?.cancel()
+                            highlightPath.value = f.absolutePath
+                            highlightJob = viewModelScope.launch {
+                                delay(7000)
+                                highlightPath.value = null
+                            }
+                        }
+                    }
+                    if (r is TransferResult.Cancelled) say(R.string.cancelled)
+                }
+            },
+        ) { t ->
+            out = Vaults.export(req.volumeId, req.items, dir, t)
+            MediaScannerConnection.scanFile(app, out.map { it.absolutePath }.toTypedArray(), null, null)
+        }
+        if (!started) say(R.string.busy)
     }
 
     // ---------------------------------------------------------------- резервная копия настроек

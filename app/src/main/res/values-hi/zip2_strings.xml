@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">फ़ाइलों के नाम छिपाएँ</string>
+    <string name="zip_hide_names_note">पासवर्ड के बिना फ़ाइलों की सूची तक नहीं दिखती। अंदर एक नेस्टेड आर्काइव होता है: Gryphonis उसे सामान्य की तरह खोलता है, दूसरे प्रोग्राम एक ही फ़ाइल दिखाते हैं जिसे एक बार और एक्सट्रैक्ट करना पड़ता है।</string>
+</resources>

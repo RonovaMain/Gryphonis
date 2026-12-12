@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_type_gocryptfs" translatable="false">Gocryptfs</string>
+    <string name="vault_type_gryphonis" translatable="false">Gryphonis</string>
+    <string name="vault_cipher_aes" translatable="false">AES-256-GCM</string>
+    <string name="vault_cipher_xchacha" translatable="false">XChaCha20-Poly1305</string>
+    <string name="vault_lock_all">Lock all volumes</string>
+    <string name="vault_settings">Vault settings</string>
+    <string name="vault_add_volume">Add volume</string>
+    <string name="vault_volumes_empty_title">No volumes yet</string>
+    <string name="vault_volumes_empty">A volume is an encrypted folder. Create a new one or add an existing one: hidden inside Gryphonis or in any folder on your phone.</string>
+    <string name="vault_hidden_in_app">Hidden inside Gryphonis</string>
+    <string name="vault_state_open">open</string>
+    <string name="vault_state_closed">locked</string>
+    <string name="vault_close_volume">Lock volume</string>
+    <string name="vault_forget">Remove from list</string>
+    <string name="vault_forget_title">Remove from the list?</string>
+    <string name="vault_forget_text">The volume’s files stay in their folder; you can add it again later with the password.</string>
+    <string name="vault_forgotten">Removed from the list</string>
+    <string name="vault_old_password">Current password</string>
+    <string name="vault_hidden_volume">Hidden volume</string>
+    <string name="vault_hidden_volume_sub">The volume is kept in Gryphonis’s private storage</string>
+    <string name="vault_volume_name">Volume name</string>
+    <string name="vault_choose_path">Choose the volume folder:</string>
+    <string name="vault_volume_path">Folder path</string>
+    <string name="vault_pick_folder">Choose folder</string>
+    <string name="vault_already_added">This volume is already in the list</string>
+    <string name="vault_found_gocryptfs">A gocryptfs volume was found in this folder</string>
+    <string name="vault_found_gryphonis">A Gryphonis volume was found in this folder</string>
+    <string name="vault_folder_not_empty">The folder isn’t empty and has no volume in it</string>
+    <string name="vault_not_a_folder">This path is not a folder</string>
+    <string name="vault_folder_empty">The folder is empty: a new volume can be created here</string>
+    <string name="vault_folder_will_be_created">The folder will be created together with the volume</string>
+    <string name="vault_remember">Remember volume</string>
+    <string name="vault_add_existing">Add volume</string>
+    <string name="vault_create_volume">Create volume</string>
+    <string name="vault_type">Volume type:</string>
+    <string name="vault_type_gocryptfs_sub">gocryptfs format: every file is encrypted separately, names are encrypted too, folder structure and approximate sizes stay visible. Faster and gentler on flash memory.</string>
+    <string name="vault_type_gryphonis_sub">Hides names, dates and structure: all files in one list, no folders.</string>
+    <string name="vault_cipher">Cipher:</string>
+    <string name="vault_cipher_note">XChaCha20-Poly1305 is faster on devices without hardware AES; AES-256-GCM suits most phones.</string>
+    <string name="vault_save_bio">Unlock with fingerprint</string>
+    <string name="vault_create_button">Create</string>
+    <string name="vault_autolock">Auto-lock</string>
+    <string name="vault_autolock_sub">When Gryphonis goes to the background, open volumes lock after:</string>
+    <string name="vault_autolock_now">Immediately</string>
+    <string name="vault_autolock_never">Only manually</string>
+    <string name="vault_autolock_sec">%1$d seconds</string>
+    <string name="vault_autolock_min">%1$d min</string>
+    <string name="vault_block_screens">Block screenshots</string>
+    <string name="vault_block_screens_sub">While a volume is open, screenshots and screen recording are blocked and the app preview is hidden</string>
+    <string name="vault_close_on_leave">Lock when leaving the vault</string>
+    <string name="vault_close_on_leave_sub">Volumes close when you leave the Vault section</string>
+    <string name="vault_new_folder">New folder</string>
+    <string name="vault_error_detail">Error: %1$s</string>
+    <string name="vault_no_volumes_for_add">You don’t have any volumes yet. Create one in the vault first.</string>
+    <string name="vault_choose_volume">Into volume:</string>
+    <string name="vault_open_vault">Open vault</string>
+    <string name="vault_destroy">Delete volume</string>
+    <string name="vault_destroy_title">Delete the volume?</string>
+    <string name="vault_destroy_text">All files in the volume will be erased permanently. This can’t be undone.</string>
+    <string name="vault_deleted">Volume deleted</string>
+    <string name="vault_bio_prompt">Unlock the volume</string>
+</resources>

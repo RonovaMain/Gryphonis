@@ -52,10 +52,11 @@
 ### Storage & Personalization
 * **Storage Analyzer:** Category breakdown, interactive subfolder drill-down with size calculation, and batch deletion directly from the analyzer.
 * **Theming:** Default dark ash and light cream themes, signature **Gryphonis** gradient theme, Material You dynamic colors, and 6 monochrome palettes (*Ocean, Forest, Violet, Rose, Amber, Graphite*).
+* **Vault:** an ecosystem of encrypted volumes. A volume is hidden inside the app or lives in any folder of your choice; add existing volumes, create new ones, remove them from the list. Default format follows gocryptfs (per-file encryption, encrypted names, visible structure, gentle on flash) with AES-256-GCM or XChaCha20-Poly1305; the original Gryphonis format (names, dates and structure hidden) is available too. Per-volume password change and fingerprint unlock, own vault settings (auto-lock delay, screenshot block), folders inside volumes, move/copy files in from the browser, extract back, built-in viewers with no traces in history.
 * **Share to Gryphonis:** pick “Save to Gryphonis” in any app’s share sheet, browse to a folder and tap “Save here” (text becomes a .txt file; the last folder is remembered).
 * **Settings backup:** export themes, tiles, folders, sorting and connections to a JSON file and import them on another device (passwords are never exported).
 * **SMB client:** Windows shared folders, Samba and NAS (SMB 2/3) next to FTP, SFTP and WebDAV.
-* **Password-protected ZIP:** create AES-256 archives and extract encrypted ZIPs with a password prompt.
+* **Password-protected ZIP:** create AES-256 archives, optionally with hidden file names (the list of files is invisible without the password), browse encrypted archives in the built-in viewer after entering the password, open files from them and extract with a password prompt.
 * **First-launch tour:** a short interactive guide on a fresh install (home-screen tiles, themes, theme-following icon, hidden extras). It remembers its progress and never appears for users updating from an older version; replay it any time from *Settings → Help*.
 * **Localization:** Translated into **14 languages** (including full RTL layout support for Arabic) with per-app language selection on Android 13+.
 

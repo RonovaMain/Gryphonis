@@ -3,7 +3,7 @@
     <string name="share_save_label">Gryphonis に保存</string>
     <string name="share_bar_title">保存先は？</string>
     <string name="share_bar_count">ファイル：%1$d 件</string>
-    <string name="share_bar_hint_home">フォルダーを開いて「ここに保存」をタップしてください</string>
+    <string name="share_bar_hint_home">フォルダーを開いて「%1$s」をタップしてください</string>
     <string name="share_bar_target">保存先：「%1$s」</string>
     <string name="share_save_here">ここに保存</string>
     <string name="share_saving">保存中…</string>

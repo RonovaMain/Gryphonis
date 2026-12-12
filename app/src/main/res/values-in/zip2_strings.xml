@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">Sembunyikan nama file</string>
+    <string name="zip_hide_names_note">Tanpa sandi, daftar file pun tidak terlihat. Di dalamnya ada arsip bersarang: Gryphonis membukanya seperti biasa, program lain menampilkan satu file yang harus diekstrak sekali lagi.</string>
+</resources>

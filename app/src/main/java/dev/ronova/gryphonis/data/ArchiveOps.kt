@@ -71,12 +71,12 @@ object ArchiveOps {
     private fun formatOf(file: File): ArchiveFormat = ArchiveFormat.of(file.name) ?: ArchiveFormat.ZIP
 
     /** Убирает «./», двойные и крайние слэши; обратные слэши (Windows) превращает в обычные. */
-    private fun clean(name: String): String =
+    internal fun clean(name: String): String =
         name.replace('\\', '/').split('/').filter { it.isNotEmpty() && it != "." }.joinToString("/")
 
-    private fun unsafe(path: String): Boolean = path.isEmpty() || path.split('/').any { it == ".." }
+    internal fun unsafe(path: String): Boolean = path.isEmpty() || path.split('/').any { it == ".." }
 
-    private fun buildIndex(raw: List<ArchiveEntry>): ArchiveIndex {
+    internal fun buildIndex(raw: List<ArchiveEntry>): ArchiveIndex {
         val map = LinkedHashMap<String, ArchiveEntry>()
         for (e in raw) {
             map[e.path] = e
@@ -130,8 +130,22 @@ object ArchiveOps {
 
     // ------------------------------------------------------------------ оглавление
 
+    /**
+     * ZIP с паролем (в том числе со скрытыми именами) читается через zip4j: стандартный ZipFile Android
+     * на таких архивах падает с «invalid CEN header (encrypted entry)». Пароль берётся из [ArchivePasswords],
+     * куда его кладёт экран просмотра архива; нет пароля — [ArchivePasswordRequiredException].
+     */
+    private class ZipTarget(val file: File, val password: CharArray?)
+
+    private fun zipTarget(file: File): ZipTarget {
+        if (!ZipCrypt.isEncrypted(file)) return ZipTarget(file, null)
+        val pw = ArchivePasswords.get(file) ?: throw ArchivePasswordRequiredException()
+        // скрытые имена: работаем с расшифрованным внутренним архивом, он обычный
+        return if (ZipCrypt.isHidden(file)) ZipTarget(ZipCrypt.innerFor(file, pw), null) else ZipTarget(file, pw)
+    }
+
     fun readIndex(file: File): ArchiveIndex = when (val fmt = formatOf(file)) {
-        ArchiveFormat.ZIP -> readZipIndex(file)
+        ArchiveFormat.ZIP -> zipTarget(file).let { if (it.password != null) ZipCrypt.readIndex(it.file, it.password) else readZipIndex(it.file) }
         ArchiveFormat.SEVENZ -> read7zIndex(file)
         else -> {
             val list = ArrayList<ArchiveEntry>()
@@ -252,7 +266,9 @@ object ArchiveOps {
     fun openEntry(file: File, path: String): InputStream {
         val want = clean(path)
         return when (val fmt = formatOf(file)) {
-            ArchiveFormat.ZIP -> openZipEntry(file, want, path)
+            ArchiveFormat.ZIP -> zipTarget(file).let {
+                if (it.password != null) ZipCrypt.openEntry(it.file, path, it.password) else openZipEntry(it.file, want, path)
+            }
             ArchiveFormat.SEVENZ -> open7zEntry(file, want, path)
             ArchiveFormat.TAR, ArchiveFormat.TAR_GZ, ArchiveFormat.TAR_BZ2, ArchiveFormat.TAR_XZ ->
                 openTarEntry(file, fmt, want, path)
@@ -332,7 +348,8 @@ object ArchiveOps {
      */
     fun extractSelected(archive: File, selected: List<String>, destDir: File, t: ProgressTracker) {
         if (formatOf(archive) == ArchiveFormat.ZIP) {
-            extractZip(archive, selected, destDir, t)
+            val z = zipTarget(archive)
+            if (z.password != null) ZipCrypt.extractSelected(z.file, selected, destDir, z.password, t) else extractZip(z.file, selected, destDir, t)
         } else {
             extractSequential(archive, selected, destDir, t)
         }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zip_hide_names">Dosya adlarını gizle</string>
+    <string name="zip_hide_names_note">Şifre olmadan dosya listesi bile görünmez. İçinde iç içe bir arşiv bulunur: Gryphonis onu normal arşiv gibi açar, diğer programlar bir kez daha çıkarılması gereken tek bir dosya gösterir.</string>
+</resources>
