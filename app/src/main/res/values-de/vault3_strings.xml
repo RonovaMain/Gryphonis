@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Hinzufügen</string>
+    <string name="vault_delete_originals_title">Originale löschen?</string>
+    <string name="vault_delete_originals_text">Zum Tresor hinzugefügt: %1$d. Die Originaldateien jetzt löschen? Sie werden endgültig gelöscht, nicht in den Papierkorb verschoben.</string>
+    <string name="vault_keep">Behalten</string>
+    <string name="vault_originals_deleted">Originale gelöscht: %1$d</string>
+    <string name="vault_originals_partial">Gelöscht: %1$d, nicht löschbar: %2$d</string>
+    <string name="vault_add_text">Ausgewählt: %1$d. Danach kannst du die Originale gleich löschen.</string>
+</resources>

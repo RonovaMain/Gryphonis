@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Добавить</string>
+    <string name="vault_delete_originals_title">Удалить исходные файлы?</string>
+    <string name="vault_delete_originals_text">Добавлено в сейф: %1$d. Удалить исходные файлы сейчас? Они будут стёрты насовсем, а не перенесены в корзину.</string>
+    <string name="vault_keep">Оставить</string>
+    <string name="vault_originals_deleted">Удалено оригиналов: %1$d</string>
+    <string name="vault_originals_partial">Удалено: %1$d, не удалось удалить: %2$d</string>
+    <string name="vault_add_text">Выбрано: %1$d. После добавления можно сразу удалить исходные файлы.</string>
+</resources>

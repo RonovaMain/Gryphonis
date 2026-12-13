@@ -43,7 +43,6 @@
     <string name="vault_added">Adicionados ao cofre: %1$d</string>
     <string name="vault_opening">Descriptografando…</string>
     <string name="vault_add_title">Colocar no cofre?</string>
-    <string name="vault_add_text">Selecionados: %1$d. Ao mover, os originais são excluídos para sempre (não vão para a lixeira).</string>
     <string name="vault_copy">Copiar</string>
     <string name="vault_move">Mover</string>
     <string name="menu_to_vault">Para o cofre</string>

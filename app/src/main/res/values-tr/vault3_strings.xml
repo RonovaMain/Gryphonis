@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Ekle</string>
+    <string name="vault_delete_originals_title">Orijinaller silinsin mi?</string>
+    <string name="vault_delete_originals_text">Kasaya eklendi: %1$d. Orijinal dosyalar şimdi silinsin mi? Çöp Kutusu’na gitmeden kalıcı olarak silinecek.</string>
+    <string name="vault_keep">Tut</string>
+    <string name="vault_originals_deleted">Silinen orijinal: %1$d</string>
+    <string name="vault_originals_partial">Silindi: %1$d, silinemedi: %2$d</string>
+    <string name="vault_add_text">Seçili: %1$d. Bittiğinde orijinalleri hemen silebilirsiniz.</string>
+</resources>

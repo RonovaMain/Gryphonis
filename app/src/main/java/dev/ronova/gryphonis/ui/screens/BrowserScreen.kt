@@ -765,9 +765,9 @@ fun BrowserScreen(vm: MainViewModel) {
                 vaultAsk = null
                 vm.openVault()
             },
-            onConfirm = { id, move ->
+            onConfirm = { id ->
                 vaultAsk = null
-                vm.addToVault(id, "/", files, move)
+                vm.addToVault(id, "/", files, false)
             },
         )
     }

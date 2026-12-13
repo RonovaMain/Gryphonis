@@ -43,7 +43,6 @@
     <string name="vault_added">तिजोरी में जोड़ी गईं: %1$d</string>
     <string name="vault_opening">डिक्रिप्ट किया जा रहा है…</string>
     <string name="vault_add_title">तिजोरी में रखें?</string>
-    <string name="vault_add_text">चुने गए: %1$d. ले जाने पर मूल फ़ाइलें हमेशा के लिए हट जाती हैं (ट्रैश में नहीं जातीं)।</string>
     <string name="vault_copy">कॉपी करें</string>
     <string name="vault_move">ले जाएँ</string>
     <string name="menu_to_vault">तिजोरी में</string>

@@ -43,7 +43,6 @@
     <string name="vault_added">已添加到保险箱：%1$d 个</string>
     <string name="vault_opening">正在解密…</string>
     <string name="vault_add_title">放入保险箱？</string>
-    <string name="vault_add_text">已选择：%1$d 项。移动时，原文件会被永久删除（不会进入回收站）。</string>
     <string name="vault_copy">复制</string>
     <string name="vault_move">移动</string>
     <string name="menu_to_vault">移入保险箱</string>

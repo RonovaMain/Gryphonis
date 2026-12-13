@@ -1,8 +1,13 @@
 package dev.ronova.gryphonis.vault
 
+import android.content.ContentUris
 import android.content.Context
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
+import android.provider.DocumentsContract
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
@@ -533,6 +538,84 @@ object Vaults {
         }
         t.fileDone()
         return target
+    }
+
+    // ------------------------------------------------------------------ удаление исходников после добавления
+
+    private fun queryData(ctx: Context, uri: Uri): File? = try {
+        ctx.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) File(c.getString(0)) else null
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    /** Путь к файлу по адресу из системного выбора файлов (если провайдер хранит файл на обычном накопителе). */
+    private fun resolveFile(ctx: Context, uri: Uri): File? {
+        if (uri.scheme == "file") return uri.path?.let { File(it) }
+        if (uri.scheme != "content") return null
+        return try {
+            if (DocumentsContract.isDocumentUri(ctx, uri)) {
+                val docId = DocumentsContract.getDocumentId(uri)
+                when (uri.authority) {
+                    "com.android.externalstorage.documents" -> {
+                        val vol = docId.substringBefore(':')
+                        val rel = docId.substringAfter(':', "")
+                        val base = if (vol.equals("primary", true)) Environment.getExternalStorageDirectory() else File("/storage/$vol")
+                        File(base, rel)
+                    }
+                    "com.android.providers.downloads.documents" ->
+                        if (docId.startsWith("raw:")) File(docId.removePrefix("raw:")) else null
+                    "com.android.providers.media.documents" -> {
+                        val id = docId.substringAfter(':').toLongOrNull()
+                        if (id == null) null else queryData(ctx, ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id))
+                    }
+                    else -> null
+                }
+            } else {
+                queryData(ctx, uri)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun deleteUri(ctx: Context, uri: Uri, gone: MutableList<String>): Boolean {
+        val f = resolveFile(ctx, uri)
+        if (f != null && f.isFile && f.delete()) {
+            gone.add(f.absolutePath)
+            return true
+        }
+        return try {
+            DocumentsContract.deleteDocument(ctx.contentResolver, uri)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Удаляет исходники насовсем (не в корзину). [files] — уже добавленные файлы, [roots] — выбранные папки
+     * (после удаления файлов пустые папки убираются), [uris] — файлы из системного выбора.
+     * Возвращает (удалено, не удалось).
+     */
+    fun deleteOriginals(ctx: Context, files: List<File>, roots: List<File>, uris: List<Uri>): Pair<Int, Int> {
+        var ok = 0
+        var fail = 0
+        val gone = ArrayList<String>()
+        for (f in files) {
+            if (f.delete() || !f.exists()) {
+                ok++
+                gone.add(f.absolutePath)
+            } else {
+                fail++
+            }
+        }
+        for (r in roots) if (r.isDirectory) {
+            r.walkBottomUp().filter { it.isDirectory && it.list()?.isEmpty() == true }.forEach { it.delete() }
+        }
+        for (u in uris) if (deleteUri(ctx, u, gone)) ok++ else fail++
+        if (gone.isNotEmpty()) MediaScannerConnection.scanFile(ctx, gone.toTypedArray(), null, null)
+        return ok to fail
     }
 
     fun mkdir(id: String, dir: String, name: String) {

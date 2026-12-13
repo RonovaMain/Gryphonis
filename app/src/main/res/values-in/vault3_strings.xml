@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Tambah</string>
+    <string name="vault_delete_originals_title">Hapus file asli?</string>
+    <string name="vault_delete_originals_text">Ditambahkan ke brankas: %1$d. Hapus file aslinya sekarang? File akan dihapus permanen, tidak masuk Sampah.</string>
+    <string name="vault_keep">Simpan</string>
+    <string name="vault_originals_deleted">File asli dihapus: %1$d</string>
+    <string name="vault_originals_partial">Dihapus: %1$d, gagal dihapus: %2$d</string>
+    <string name="vault_add_text">Dipilih: %1$d. Setelah selesai, Anda bisa langsung menghapus file aslinya.</string>
+</resources>

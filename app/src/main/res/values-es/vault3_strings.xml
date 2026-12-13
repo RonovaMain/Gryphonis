@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Añadir</string>
+    <string name="vault_delete_originals_title">¿Eliminar los originales?</string>
+    <string name="vault_delete_originals_text">Añadidos a la caja fuerte: %1$d. ¿Eliminar ahora los archivos originales? Se borrarán para siempre, no irán a la papelera.</string>
+    <string name="vault_keep">Conservar</string>
+    <string name="vault_originals_deleted">Originales eliminados: %1$d</string>
+    <string name="vault_originals_partial">Eliminados: %1$d, no se pudieron eliminar: %2$d</string>
+    <string name="vault_add_text">Seleccionados: %1$d. Al terminar podrás eliminar los originales enseguida.</string>
+</resources>

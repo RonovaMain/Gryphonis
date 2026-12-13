@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">追加</string>
+    <string name="vault_delete_originals_title">元のファイルを削除しますか？</string>
+    <string name="vault_delete_originals_text">金庫に追加しました：%1$d 件。元のファイルを今すぐ削除しますか？ゴミ箱には入らず、完全に消去されます。</string>
+    <string name="vault_keep">残す</string>
+    <string name="vault_originals_deleted">元のファイルを削除しました：%1$d 件</string>
+    <string name="vault_originals_partial">削除：%1$d 件、削除できませんでした：%2$d 件</string>
+    <string name="vault_add_text">選択：%1$d 件。追加後、すぐに元のファイルを削除できます。</string>
+</resources>

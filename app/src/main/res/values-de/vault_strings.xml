@@ -43,7 +43,6 @@
     <string name="vault_added">Zum Tresor hinzugefügt: %1$d</string>
     <string name="vault_opening">Wird entschlüsselt …</string>
     <string name="vault_add_title">In den Tresor legen?</string>
-    <string name="vault_add_text">Ausgewählt: %1$d. Beim Verschieben werden die Originale endgültig gelöscht (nicht in den Papierkorb).</string>
     <string name="vault_copy">Kopieren</string>
     <string name="vault_move">Verschieben</string>
     <string name="menu_to_vault">In den Tresor</string>

@@ -1269,6 +1269,29 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     var vaultError by mutableStateOf<String?>(null)
 
+    /** После добавления в том: что можно сразу удалить (исходные файлы, папки, адреса из системного выбора). */
+    data class VaultDeleteOffer(val added: Int, val files: List<File>, val roots: List<File>, val uris: List<Uri>)
+
+    var vaultDeleteOffer by mutableStateOf<VaultDeleteOffer?>(null)
+        private set
+
+    fun dismissDeleteOffer() {
+        vaultDeleteOffer = null
+    }
+
+    fun confirmDeleteOriginals() {
+        val o = vaultDeleteOffer ?: return
+        vaultDeleteOffer = null
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val (ok, fail) = withContext(Dispatchers.IO) { Vaults.deleteOriginals(app, o.files, o.roots, o.uris) }
+            reload(silent = true)
+            refreshRoots()
+            fsVersion.update { it + 1 }
+            if (fail == 0) say(R.string.vault_originals_deleted, ok) else say(R.string.vault_originals_partial, ok, fail)
+        }
+    }
+
     /** Для какого тома сейчас показан запрос пароля (null — ни для какого). */
     var vaultUnlockFor by mutableStateOf<String?>(null)
 
@@ -1529,7 +1552,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     reload(silent = true)
                     refreshRoots()
                     fsVersion.update { it + 1 }
-                    if (r is TransferResult.Success) say(R.string.vault_added, done.size)
+                    if (r is TransferResult.Success) {
+                        // «Переместить» удаляет сразу, «Добавить» спрашивает, что делать с исходными файлами
+                        if (!move && done.isNotEmpty()) vaultDeleteOffer = VaultDeleteOffer(done.size, done, files, emptyList())
+                        else say(R.string.vault_added, done.size)
+                    }
                     if (r is TransferResult.Cancelled) say(R.string.cancelled)
                 }
             },
@@ -1556,7 +1583,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             true,
             onResult = { r ->
                 viewModelScope.launch(Dispatchers.Main) {
-                    if (r is TransferResult.Success) say(R.string.vault_added, uris.size)
+                    if (r is TransferResult.Success) vaultDeleteOffer = VaultDeleteOffer(uris.size, emptyList(), emptyList(), uris)
                     if (r is TransferResult.Cancelled) say(R.string.cancelled)
                 }
             },

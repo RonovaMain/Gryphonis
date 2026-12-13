@@ -43,7 +43,6 @@
     <string name="vault_added">أُضيف إلى الخزنة: %1$d</string>
     <string name="vault_opening">جارٍ فك التشفير…</string>
     <string name="vault_add_title">وضعها في الخزنة؟</string>
-    <string name="vault_add_text">المحدد: %1$d. عند النقل تُحذف النسخ الأصلية نهائيًا (لا تذهب إلى سلة المهملات).</string>
     <string name="vault_copy">نسخ</string>
     <string name="vault_move">نقل</string>
     <string name="menu_to_vault">إلى الخزنة</string>

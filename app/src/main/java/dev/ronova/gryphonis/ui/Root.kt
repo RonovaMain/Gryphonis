@@ -67,6 +67,7 @@ import dev.ronova.gryphonis.ui.components.PermissionDialog
 import dev.ronova.gryphonis.ui.components.TransferDialog
 import dev.ronova.gryphonis.ui.components.FolderPickBar
 import dev.ronova.gryphonis.ui.components.ShareSaveBar
+import dev.ronova.gryphonis.ui.components.VaultDeleteOfferDialog
 import dev.ronova.gryphonis.ui.screens.VaultAddScreen
 import dev.ronova.gryphonis.ui.screens.VaultBrowseScreen
 import dev.ronova.gryphonis.ui.screens.VaultHomeScreen
@@ -351,6 +352,14 @@ fun GryphonisRoot(vm: MainViewModel) {
                 vm.zipTarget.value = null
                 vm.openExternal(item.file)
             },
+        )
+    }
+
+    vm.vaultDeleteOffer?.let { o ->
+        VaultDeleteOfferDialog(
+            added = o.added,
+            onDelete = { vm.confirmDeleteOriginals() },
+            onKeep = { vm.dismissDeleteOffer() },
         )
     }
 

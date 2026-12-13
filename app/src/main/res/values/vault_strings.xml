@@ -43,7 +43,6 @@
     <string name="vault_added">Added to the vault: %1$d</string>
     <string name="vault_opening">Decrypting…</string>
     <string name="vault_add_title">Put in the vault?</string>
-    <string name="vault_add_text">Selected: %1$d. When moving, the originals are deleted permanently (not to the Trash).</string>
     <string name="vault_copy">Copy</string>
     <string name="vault_move">Move</string>
     <string name="menu_to_vault">To vault</string>

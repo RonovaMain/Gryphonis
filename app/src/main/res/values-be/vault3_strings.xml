@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Дадаць</string>
+    <string name="vault_delete_originals_title">Выдаліць зыходныя файлы?</string>
+    <string name="vault_delete_originals_text">Дададзена ў сейф: %1$d. Выдаліць зыходныя файлы цяпер? Яны будуць сцёрты назаўсёды, а не перанесены ў кошык.</string>
+    <string name="vault_keep">Пакінуць</string>
+    <string name="vault_originals_deleted">Выдалена арыгіналаў: %1$d</string>
+    <string name="vault_originals_partial">Выдалена: %1$d, не ўдалося выдаліць: %2$d</string>
+    <string name="vault_add_text">Выбрана: %1$d. Пасля дадання можна адразу выдаліць зыходныя файлы.</string>
+</resources>

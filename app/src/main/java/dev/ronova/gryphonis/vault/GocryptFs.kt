@@ -39,7 +39,13 @@ class GocryptFs private constructor(
         private const val BS = 4096
         private const val HEADER = 18
         private const val INFO_GCM = "AES-GCM file content encryption"
-        private const val INFO_XCHACHA = "XChaCha20Poly1305 file content encryption"
+        // Строка-метка HKDF для XChaCha у gocryptfs пишется с дефисом, как «AES-GCM …» и «AES-SIV …».
+        // Полной уверенности без самого gocryptfs нет, поэтому для существующего тома подходящий вариант
+        // определяется по его файлам (см. ensureKey); для нового тома берётся первый.
+        private const val INFO_XCHACHA = "XChaCha20-Poly1305 file content encryption"
+        private const val INFO_XCHACHA_ALT = "XChaCha20Poly1305 file content encryption"
+        // запасные варианты на случай иной записи метки в другой сборке gocryptfs
+        private val XCHACHA_EXTRA = listOf("XChaCha20 file content encryption", "ChaCha20-Poly1305 file content encryption")
         private const val INFO_EME = "EME filename encryption"
         private const val SCRYPT_N = 65536
         private val KNOWN = setOf("HKDF", "GCMIV128", "DirIV", "EMENames", "LongNames", "Raw64", "XChaCha20Poly1305")
@@ -198,7 +204,17 @@ class GocryptFs private constructor(
     }
 
     private val master = master.copyOf()
-    private val contentKey = VCrypto.hkdf(master, if (conf.xchacha) INFO_XCHACHA else INFO_GCM)
+    /** Варианты ключа содержимого: у AES-GCM один, у XChaCha два (см. INFO_XCHACHA). */
+    private val contentKeys: List<ByteArray> =
+        if (conf.xchacha) (listOf(INFO_XCHACHA, INFO_XCHACHA_ALT) + XCHACHA_EXTRA).map { VCrypto.hkdf(master, it) } else listOf(VCrypto.hkdf(master, INFO_GCM))
+
+    @Volatile
+    private var keyIndex = 0
+
+    /** true — подходящий ключ подтверждён расшифровкой настоящего блока (или вариант всего один). */
+    @Volatile
+    private var keyConfirmed = contentKeys.size == 1
+    private val keyLock = Any()
     private val eme = Eme(VCrypto.hkdf(master, INFO_EME))
     private val nonceLen = if (conf.xchacha) 24 else 16
     private val overhead = nonceLen + 16
@@ -208,7 +224,60 @@ class GocryptFs private constructor(
 
     override fun masterCopy(): ByteArray = master.copyOf()
 
-    private fun aead(): Aead = if (conf.xchacha) XChaChaAead(contentKey) else AesGcmAead(contentKey, 16)
+    private fun aead(): Aead =
+        if (conf.xchacha) XChaChaAead(contentKeys[keyIndex]) else AesGcmAead(contentKeys[0], 16)
+
+    private val cipherName get() = if (conf.xchacha) "XChaCha20-Poly1305" else "AES-256-GCM"
+
+    /**
+     * Для XChaCha-тома находит вариант ключа, которым расшифровывается первый блок любого существующего
+     * файла. Вызывается перед чтением и записью, чтобы не записать файл не тем ключом.
+     * Пустой том: остаётся вариант по умолчанию.
+     */
+    private fun ensureKey() {
+        if (keyConfirmed) return
+        synchronized(keyLock) {
+            if (keyConfirmed) return
+            val sample = findSample(root, IntArray(1)) ?: return
+            try {
+                BufferedInputStream(FileInputStream(sample), 64 * 1024).use { input ->
+                    val head = ByteArray(HEADER)
+                    if (readFully(input, head) != HEADER || head[0].toInt() != 0 || head[1].toInt() != 2) return
+                    val fileId = head.copyOfRange(2, 18)
+                    val buf = ByteArray(BS + overhead)
+                    val n = readFully(input, buf)
+                    if (n <= overhead || buf.allZero(n)) return
+                    val nonce = buf.copyOfRange(0, nonceLen)
+                    for (i in contentKeys.indices) {
+                        val cand = XChaChaAead(contentKeys[i])
+                        try {
+                            cand.open(nonce, aad(0, fileId), buf, nonceLen, n - nonceLen)
+                            keyIndex = i
+                            keyConfirmed = true
+                            return
+                        } catch (_: VaultAuthException) {
+                        } finally {
+                            cand.close()
+                        }
+                    }
+                }
+            } catch (_: IOException) {
+            }
+        }
+    }
+
+    /** Любой непустой файл тома (в пределах первых 300 просмотренных записей). */
+    private fun findSample(dir: File, seen: IntArray): File? {
+        val list = dir.listFiles() ?: return null
+        for (f in list) {
+            if (seen[0]++ > 300) return null
+            val n = f.name
+            if (n == DIRIV || n == CONF || n.startsWith(TMP_PREFIX) || (n.startsWith(LONG_PREFIX) && n.endsWith(LONG_SUFFIX))) continue
+            if (f.isFile && f.length() > HEADER + overhead) return f
+            if (f.isDirectory) findSample(f, seen)?.let { return it }
+        }
+        return null
+    }
 
     // ------------------------------------------------------------------ имена
 
@@ -351,6 +420,7 @@ class GocryptFs private constructor(
         val enc = encName(parent, name)
         val target = File(parent, diskName(enc))
         val tmp = File(parent, TMP_PREFIX + VCrypto.b64UrlRaw(VCrypto.randomBytes(6)))
+        ensureKey()
         val a = aead()
         val fileId = VCrypto.randomBytes(16)
         val plain = ByteArray(BS)
@@ -405,6 +475,7 @@ class GocryptFs private constructor(
         val c = resolve(path)
         if (!c.isFile) throw IOException("Not found")
         if (c.length() == 0L) return
+        ensureKey()
         aead().use { a -> BufferedInputStream(FileInputStream(c), 64 * 1024).use { input ->
             val head = ByteArray(HEADER)
             if (readFully(input, head) != HEADER) throw IOException("Corrupted file")
@@ -423,7 +494,14 @@ class GocryptFs private constructor(
                     out.write(z)
                     t.add(z.size.toLong())
                 } else {
-                    val pt = a.open(buf.copyOfRange(0, nonceLen), aad(block, fileId), buf, nonceLen, n - nonceLen)
+                    val pt = try {
+                        a.open(buf.copyOfRange(0, nonceLen), aad(block, fileId), buf, nonceLen, n - nonceLen)
+                    } catch (e: VaultAuthException) {
+                        throw VaultAuthException(
+                            "Authentication failed ($cipherName, block $block, key ${keyIndex + 1}/${contentKeys.size}, " +
+                                "flags: ${conf.flags.sorted().joinToString(",")})"
+                        )
+                    }
                     out.write(pt)
                     t.add(pt.size.toLong())
                 }
@@ -450,7 +528,7 @@ class GocryptFs private constructor(
 
     override fun close() {
         master.fill(0)
-        contentKey.fill(0)
+        contentKeys.forEach { it.fill(0) }
         eme.close()
         ivCache.clear()
     }

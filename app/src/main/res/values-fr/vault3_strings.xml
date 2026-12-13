@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Ajouter</string>
+    <string name="vault_delete_originals_title">Supprimer les originaux ?</string>
+    <string name="vault_delete_originals_text">Ajoutés au coffre : %1$d. Supprimer maintenant les fichiers d’origine ? Ils seront effacés définitivement, sans passer par la corbeille.</string>
+    <string name="vault_keep">Conserver</string>
+    <string name="vault_originals_deleted">Originaux supprimés : %1$d</string>
+    <string name="vault_originals_partial">Supprimés : %1$d, échecs : %2$d</string>
+    <string name="vault_add_text">Sélection : %1$d. Une fois l’ajout terminé, vous pourrez supprimer les originaux aussitôt.</string>
+</resources>

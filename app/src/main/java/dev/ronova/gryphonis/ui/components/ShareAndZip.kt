@@ -305,7 +305,7 @@ fun ZipPasswordDialog(
     )
 }
 
-/** «В сейф»: выбор тома, затем копировать или переместить (оригиналы удаляются насовсем, не в корзину). */
+/** «В сейф»: выбор тома. Что делать с исходными файлами, спросим после добавления. */
 @Composable
 fun VaultAddDialog(
     count: Int,
@@ -313,7 +313,7 @@ fun VaultAddDialog(
     opened: Set<String>,
     onDismiss: () -> Unit,
     onOpenVault: () -> Unit,
-    onConfirm: (volumeId: String, move: Boolean) -> Unit,
+    onConfirm: (volumeId: String) -> Unit,
 ) {
     var chosen by remember { mutableStateOf(volumes.firstOrNull { it.id in opened }?.id ?: volumes.firstOrNull()?.id) }
     AlertDialog(
@@ -350,12 +350,24 @@ fun VaultAddDialog(
                 TextButton(onClick = onOpenVault) { Text(stringResource(R.string.vault_open_vault)) }
             } else {
                 val id = chosen
-                Row {
-                    TextButton(onClick = { if (id != null) onConfirm(id, false) }, enabled = id != null) { Text(stringResource(R.string.vault_copy)) }
-                    TextButton(onClick = { if (id != null) onConfirm(id, true) }, enabled = id != null) { Text(stringResource(R.string.vault_move)) }
-                }
+                TextButton(onClick = { if (id != null) onConfirm(id) }, enabled = id != null) { Text(stringResource(R.string.vault_add_confirm)) }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** После добавления в том: удалить исходные файлы или оставить. */
+@Composable
+fun VaultDeleteOfferDialog(added: Int, onDelete: () -> Unit, onKeep: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onKeep,
+        icon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+        title = { Text(stringResource(R.string.vault_delete_originals_title)) },
+        text = { Text(stringResource(R.string.vault_delete_originals_text, added)) },
+        confirmButton = {
+            TextButton(onClick = onDelete) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onKeep) { Text(stringResource(R.string.vault_keep)) } },
     )
 }

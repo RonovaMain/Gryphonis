@@ -43,7 +43,6 @@
     <string name="vault_added">Дададзена ў сейф: %1$d</string>
     <string name="vault_opening">Расшыфроўка…</string>
     <string name="vault_add_title">Пакласці ў сейф?</string>
-    <string name="vault_add_text">Выбрана: %1$d. Пры перамяшчэнні арыгіналы выдаляюцца назаўсёды, не ў кошык.</string>
     <string name="vault_copy">Капіяваць</string>
     <string name="vault_move">Перамясціць</string>
     <string name="menu_to_vault">У сейф</string>

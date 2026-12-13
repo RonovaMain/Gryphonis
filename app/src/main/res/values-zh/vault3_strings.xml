@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">添加</string>
+    <string name="vault_delete_originals_title">删除原文件？</string>
+    <string name="vault_delete_originals_text">已添加到保险箱：%1$d 个。现在删除原文件吗？它们会被永久清除，不会进入回收站。</string>
+    <string name="vault_keep">保留</string>
+    <string name="vault_originals_deleted">已删除原文件：%1$d 个</string>
+    <string name="vault_originals_partial">已删除：%1$d 个，无法删除：%2$d 个</string>
+    <string name="vault_add_text">已选择：%1$d 项。添加完成后可立即删除原文件。</string>
+</resources>

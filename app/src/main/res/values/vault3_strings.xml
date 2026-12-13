@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">Add</string>
+    <string name="vault_delete_originals_title">Delete the originals?</string>
+    <string name="vault_delete_originals_text">Added to the vault: %1$d. Delete the original files now? They’ll be erased permanently, not moved to the Trash.</string>
+    <string name="vault_keep">Keep</string>
+    <string name="vault_originals_deleted">Originals deleted: %1$d</string>
+    <string name="vault_originals_partial">Deleted: %1$d, couldn’t delete: %2$d</string>
+    <string name="vault_add_text">Selected: %1$d. When it’s done you can delete the originals right away.</string>
+</resources>

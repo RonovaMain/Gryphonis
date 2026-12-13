@@ -43,7 +43,6 @@
     <string name="vault_added">Додано в сейф: %1$d</string>
     <string name="vault_opening">Розшифрування…</string>
     <string name="vault_add_title">Покласти в сейф?</string>
-    <string name="vault_add_text">Вибрано: %1$d. Під час переміщення оригінали видаляються назавжди, не в кошик.</string>
     <string name="vault_copy">Копіювати</string>
     <string name="vault_move">Перемістити</string>
     <string name="menu_to_vault">У сейф</string>

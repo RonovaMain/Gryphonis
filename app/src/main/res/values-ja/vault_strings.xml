@@ -43,7 +43,6 @@
     <string name="vault_added">金庫に追加しました：%1$d 件</string>
     <string name="vault_opening">復号中…</string>
     <string name="vault_add_title">金庫に入れますか？</string>
-    <string name="vault_add_text">選択：%1$d 件。移動すると元のファイルは完全に削除されます（ゴミ箱には入りません）。</string>
     <string name="vault_copy">コピー</string>
     <string name="vault_move">移動</string>
     <string name="menu_to_vault">金庫へ</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vault_add_confirm">जोड़ें</string>
+    <string name="vault_delete_originals_title">मूल फ़ाइलें हटाएँ?</string>
+    <string name="vault_delete_originals_text">तिजोरी में जोड़ी गईं: %1$d. क्या मूल फ़ाइलें अभी हटानी हैं? वे ट्रैश में नहीं जाएँगी, हमेशा के लिए मिट जाएँगी।</string>
+    <string name="vault_keep">रखें</string>
+    <string name="vault_originals_deleted">हटाई गई मूल फ़ाइलें: %1$d</string>
+    <string name="vault_originals_partial">हटाई गईं: %1$d, हटाई नहीं जा सकीं: %2$d</string>
+    <string name="vault_add_text">चुने गए: %1$d. जोड़ने के बाद आप मूल फ़ाइलें तुरंत हटा सकते हैं।</string>
+</resources>

@@ -43,7 +43,6 @@
     <string name="vault_added">Añadidos a la caja fuerte: %1$d</string>
     <string name="vault_opening">Descifrando…</string>
     <string name="vault_add_title">¿Guardar en la caja fuerte?</string>
-    <string name="vault_add_text">Seleccionados: %1$d. Al mover, los originales se eliminan para siempre (no van a la papelera).</string>
     <string name="vault_copy">Copiar</string>
     <string name="vault_move">Mover</string>
     <string name="menu_to_vault">A la caja fuerte</string>

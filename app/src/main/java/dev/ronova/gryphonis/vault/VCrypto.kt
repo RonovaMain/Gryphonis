@@ -23,7 +23,7 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 /** Неверный пароль или повреждённые/подменённые данные. */
-class VaultAuthException : IOException("Authentication failed")
+class VaultAuthException(message: String = "Authentication failed") : IOException(message)
 
 /** Шифр с проверкой целостности. Экземпляр не потокобезопасен: один на операцию. */
 interface Aead : AutoCloseable {

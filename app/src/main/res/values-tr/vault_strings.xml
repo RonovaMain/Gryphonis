@@ -43,7 +43,6 @@
     <string name="vault_added">Kasaya eklendi: %1$d</string>
     <string name="vault_opening">Şifre çözülüyor…</string>
     <string name="vault_add_title">Kasaya konulsun mu?</string>
-    <string name="vault_add_text">Seçili: %1$d. Taşırken orijinaller kalıcı olarak silinir (Çöp Kutusu’na gitmez).</string>
     <string name="vault_copy">Kopyala</string>
     <string name="vault_move">Taşı</string>
     <string name="menu_to_vault">Kasaya</string>
