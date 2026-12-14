@@ -144,7 +144,8 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
             key = { images[it].id },
         ) { page ->
             ZoomableImagePage(
-                file = images[page],
+                model = images[page].model,
+                name = images[page].name,
                 isCurrent = pagerState.currentPage == page,
                 onZoomedChange = { if (pagerState.currentPage == page) zoomed = it },
                 onTap = { uiVisible = !uiVisible },
@@ -185,8 +186,9 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
 }
 
 @Composable
-private fun ZoomableImagePage(
-    file: MediaRef,
+internal fun ZoomableImagePage(
+    model: Any,
+    name: String,
     isCurrent: Boolean,
     onZoomedChange: (Boolean) -> Unit,
     onTap: () -> Unit,
@@ -287,11 +289,11 @@ private fun ZoomableImagePage(
     ) {
         AsyncImage(
             model = ImageRequest.Builder(ctx)
-                .data(file.model)
+                .data(model)
                 .size(2048, 2048)
                 .crossfade(true)
                 .build(),
-            contentDescription = file.name,
+            contentDescription = name,
             imageLoader = StreamImages.loader(ctx),
             contentScale = ContentScale.Fit,
             onState = { st ->

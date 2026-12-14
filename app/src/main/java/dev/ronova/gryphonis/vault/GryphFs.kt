@@ -344,6 +344,15 @@ class GryphFs private constructor(private val root: File, key: ByteArray) : Volu
         } }
     }
 
+    override fun openReader(path: String): VReader {
+        val e = find(path) ?: throw IOException("Not found")
+        val a = AesGcmAead(key, IV)
+        val last = maxOf(1L, (e.size + CHUNK - 1) / CHUNK) - 1
+        return BlockReader(blob(e.id), e.size, CHUNK, IV + CHUNK + TAG, HEADER, { i, b ->
+            a.open(b.copyOfRange(0, IV), chunkAad(e.id, i, i == last), b, IV, b.size - IV)
+        }, { a.close() })
+    }
+
     override fun close() {
         key.fill(0)
     }

@@ -101,7 +101,7 @@ private data class OverlayState(val screen: Screen?, val depth: Int)
 
 /** Полноэкранные просмотрщики контента: мини-плеер поверх них не нужен. */
 private fun Screen?.isViewer(): Boolean =
-    this is Screen.Image || this is Screen.Video || this is Screen.Text || this is Screen.Audio
+    this is Screen.Image || this is Screen.VaultMedia || this is Screen.Video || this is Screen.Text || this is Screen.Audio
 
 /** Возвращает функцию, которая запрашивает доступ к файлам (экран настроек на Android 11+). */
 @Composable
@@ -230,6 +230,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                                 is Screen.VaultAdd -> VaultAddScreen(vm)
                                 is Screen.VaultSettings -> VaultSettingsScreen(vm)
                                 is Screen.VaultBrowse -> VaultBrowseScreen(vm, screen.volumeId)
+                                is Screen.VaultMedia -> dev.ronova.gryphonis.ui.screens.VaultMediaScreen(screen.volumeId, screen.items, screen.start, onBack = { vm.pop() })
                                 is Screen.FtpServer -> FtpServerScreen(vm, onBack = { vm.pop() })
                                 is Screen.Remote -> RemoteScreen(vm, onBack = { vm.pop() })
                                 is Screen.Trash -> TrashScreen(vm, onBack = { vm.pop() })

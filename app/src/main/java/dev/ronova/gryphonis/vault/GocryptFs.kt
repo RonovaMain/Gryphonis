@@ -511,6 +511,23 @@ class GocryptFs private constructor(
         } }
     }
 
+    override fun openReader(path: String): VReader {
+        val c = resolve(path)
+        if (!c.isFile) throw IOException("Not found")
+        if (c.length() == 0L) return BlockReader(c, 0L, BS, BS + overhead, HEADER, { _, _ -> ByteArray(0) }, {})
+        ensureKey()
+        val head = ByteArray(HEADER)
+        FileInputStream(c).use { if (readFully(it, head) != HEADER) throw IOException("Corrupted file") }
+        if (head[0].toInt() != 0 || head[1].toInt() != 2) throw IOException("Unsupported file version")
+        val fileId = head.copyOfRange(2, 18)
+        val a = aead()
+        return BlockReader(c, plainSize(c.length()), BS, BS + overhead, HEADER, { i, b ->
+            if (b.size <= overhead) throw IOException("Corrupted file")
+            if (b.allZero(b.size)) ByteArray(b.size - overhead)
+            else a.open(b.copyOfRange(0, nonceLen), aad(i, fileId), b, nonceLen, b.size - nonceLen)
+        }, { a.close() })
+    }
+
     private fun ByteArray.allZero(n: Int): Boolean {
         for (i in 0 until n) if (this[i].toInt() != 0) return false
         return true

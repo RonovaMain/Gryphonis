@@ -380,6 +380,8 @@ object Vaults {
 
     private fun requireFs(id: String) = open[id] ?: throw IOException("Volume is locked")
 
+    fun openReader(id: String, path: String): VReader = requireFs(id).openReader(path)
+
     private fun uniqueIn(fs: VolumeFs, dir: String, name: String): String {
         if (!fs.exists(VPath.join(dir, name))) return name
         val dot = name.lastIndexOf('.')

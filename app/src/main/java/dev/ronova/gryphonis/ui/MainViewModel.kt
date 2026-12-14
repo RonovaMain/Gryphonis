@@ -110,6 +110,7 @@ sealed interface Screen {
     data object VaultAdd : Screen
     data object VaultSettings : Screen
     data class VaultBrowse(val volumeId: String) : Screen
+    data class VaultMedia(val volumeId: String, val items: List<VEntry>, val start: Int) : Screen
 }
 
 data class Clip(val files: List<File>, val cut: Boolean)
@@ -1295,7 +1296,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Для какого тома сейчас показан запрос пароля (null — ни для какого). */
     var vaultUnlockFor by mutableStateOf<String?>(null)
 
-    private fun vaultScreensOpen() = overlays.any { it is Screen.Vault || it is Screen.VaultBrowse || it is Screen.VaultAdd || it is Screen.VaultSettings }
+    private fun vaultScreensOpen() = overlays.any { it is Screen.Vault || it is Screen.VaultBrowse || it is Screen.VaultAdd || it is Screen.VaultSettings || it is Screen.VaultMedia }
 
     /** Автоблокировка после ухода из приложения (задержка — в настройках сейфа). */
     private fun scheduleVaultLock(foregroundNow: Boolean) {
@@ -1341,7 +1342,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 is Screen.Archive -> s.path
                 else -> null
             }
-            (p != null && Vaults.isTemp(app, p)) || (s is Screen.VaultBrowse && (id == null || s.volumeId == id))
+            (p != null && Vaults.isTemp(app, p)) || (s is Screen.VaultBrowse && (id == null || s.volumeId == id)) ||
+                (s is Screen.VaultMedia && (id == null || s.volumeId == id))
         }
     }
 
@@ -1591,7 +1593,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!started) say(R.string.busy)
     }
 
-    fun openVaultEntry(id: String, e: VEntry) {
+    fun openVaultEntry(id: String, e: VEntry, siblings: List<VEntry>) {
+        // фото, видео и музыка открываются сразу, потоком; остальным типам нужна временная копия
+        fun kind(v: VEntry) = dev.ronova.gryphonis.data.kindOf(false, v.name.substringAfterLast('.', "").lowercase())
+        val visual = setOf(FileKind.IMAGE, FileKind.VIDEO)
+        val k = kind(e)
+        if (k in visual || k == FileKind.AUDIO) {
+            val queue = siblings.filter { !it.isDir && (if (k == FileKind.AUDIO) kind(it) == k else kind(it) in visual) }
+            push(Screen.VaultMedia(id, queue, queue.indexOfFirst { it.path == e.path }.coerceAtLeast(0)))
+            return
+        }
         val app = getApplication<Application>()
         var file: File? = null
         val started = TransferManager.run(

@@ -34,6 +34,9 @@ interface VolumeFs {
     fun write(path: String, input: InputStream, modified: Long, t: ProgressTracker)
     fun read(path: String, out: OutputStream, t: ProgressTracker)
 
+    /** Потоковое чтение с любого места (просмотр без расшифровки на диск). */
+    fun openReader(path: String): VReader
+
     fun close()
 }
 

@@ -1063,7 +1063,7 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                                 when {
                                     selected.isNotEmpty() -> toggle()
                                     e.isDir -> path = e.path
-                                    else -> vm.openVaultEntry(id, e)
+                                    else -> vm.openVaultEntry(id, e, items)
                                 }
                             },
                             onLongClick = toggle,
