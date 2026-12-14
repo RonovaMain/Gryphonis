@@ -1,5 +1,22 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import dev.ronova.gryphonis.data.FileKind
+import dev.ronova.gryphonis.vault.VaultCache
 import android.net.Uri
 import android.os.Environment
 import android.provider.DocumentsContract
@@ -929,7 +946,12 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
     val changes by Vaults.changes.collectAsStateWithLifecycle()
     val volumes by Vaults.volumes.collectAsStateWithLifecycle()
     val volume = volumes.firstOrNull { it.id == id }
-    var path by rememberSaveable { mutableStateOf("/") }
+    var path by remember { mutableStateOf(VaultCache.paths[id] ?: "/") }
+    LaunchedEffect(path) { VaultCache.paths[id] = path }
+    val ui = remember { ctx.getSharedPreferences("vault_ui", android.content.Context.MODE_PRIVATE) }
+    var sort by remember { mutableIntStateOf(ui.getInt("sort", 0)) }
+    var grid by remember { mutableStateOf(ui.getBoolean("grid", false)) }
+    var sortDialog by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(setOf<String>()) }
     var newFolder by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<VEntry?>(null) }
@@ -938,21 +960,31 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
 
     val isOpen = id in opened
 
-    val listing by produceState<List<VEntry>?>(null, id, path, changes, isOpen) {
+    val loaded by produceState<Pair<String, List<VEntry>>?>(null, id, path, changes, isOpen) {
         val fs = Vaults.fs(id)
         value = if (fs == null) {
             null
         } else {
-            try {
+            path to try {
                 loadError = null
-                withContext(Dispatchers.IO) { fs.list(path) }.sortedWith(compareByDescending<VEntry> { it.isDir }.thenBy { it.name.lowercase() })
+                withContext(Dispatchers.IO) { fs.list(path) }.also { VaultCache.listings["$id|$path"] = it }
             } catch (e: Exception) {
                 loadError = e.message ?: e.javaClass.simpleName
                 emptyList()
             }
         }
     }
-    val items = listing ?: emptyList()
+    // пока папка перечитывается, показываем сохранённый список, чтобы позиция не сбрасывалась
+    val listing = if (!isOpen) null else loaded?.takeIf { it.first == path }?.second ?: VaultCache.listings["$id|$path"]
+    val items = remember(listing, sort) {
+        val cmp: Comparator<VEntry> = when (sort % 3) {
+            1 -> compareBy { it.size }
+            2 -> compareBy { it.modified }
+            else -> compareBy { it.name.lowercase() }
+        }
+        val ordered = if (sort >= 3) cmp.reversed() else cmp
+        listing.orEmpty().sortedWith(compareByDescending<VEntry> { it.isDir }.then(ordered))
+    }
     LaunchedEffect(items) { selected = selected.filter { p -> items.any { it.path == p } }.toSet() }
     val chosen = items.filter { it.path in selected }
     val supportsFolders = Vaults.fs(id)?.supportsFolders == true
@@ -1004,6 +1036,11 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                         }
                     },
                     actions = {
+                        IconButton(onClick = { sortDialog = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.menu_sort)) }
+                        IconButton(onClick = {
+                            grid = !grid
+                            ui.edit().putBoolean("grid", grid).apply()
+                        }) { Icon(if (grid) Icons.Rounded.ViewList else Icons.Rounded.GridView, contentDescription = null) }
                         if (supportsFolders) {
                             IconButton(onClick = { newFolder = true }) {
                                 Icon(Icons.Rounded.CreateNewFolder, contentDescription = stringResource(R.string.vault_new_folder))
@@ -1023,12 +1060,16 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
             }
         },
     ) { padding ->
-        LazyColumn(Modifier.padding(padding).fillMaxSize()) {
+        if (listing != null || loadError != null) LazyVerticalGrid(
+            columns = if (grid) GridCells.Adaptive(140.dp) else GridCells.Fixed(1),
+            state = VaultCache.scroll.getOrPut("$id|$path") { LazyGridState() },
+            modifier = Modifier.padding(padding).fillMaxSize(),
+        ) {
             loadError?.let {
-                item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+                item(span = { GridItemSpan(maxLineSpan) }) { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
             }
             if (listing != null && items.isEmpty() && loadError == null) {
-                item {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(12.dp))
@@ -1040,7 +1081,7 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                     }
                 }
             } else if (items.isNotEmpty()) {
-                item {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     val files = items.count { !it.isDir }
                     Text(
                         stringResource(R.string.vault_summary, files, formatSize(ctx, items.sumOf { it.size })),
@@ -1053,31 +1094,35 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
             items(items, key = { it.path }) { e ->
                 val isSel = e.path in selected
                 val toggle = { selected = if (isSel) selected - e.path else selected + e.path }
-                Row(
+                val open = {
+                    when {
+                        selected.isNotEmpty() -> toggle()
+                        e.isDir -> path = e.path
+                        else -> vm.openVaultEntry(id, e, items)
+                    }
+                    Unit
+                }
+                if (grid) Column(
+                    Modifier
+                        .background(if (isSel) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                        .combinedClickable(onClick = open, onLongClick = toggle)
+                        .padding(6.dp),
+                ) {
+                    VaultThumb(id, e, Modifier.fillMaxWidth().aspectRatio(1f))
+                    Text(e.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+                } else Row(
                     Modifier
                         .animateItem()
                         .fillMaxWidth()
                         .background(if (isSel) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
                         .combinedClickable(
-                            onClick = {
-                                when {
-                                    selected.isNotEmpty() -> toggle()
-                                    e.isDir -> path = e.path
-                                    else -> vm.openVaultEntry(id, e, items)
-                                }
-                            },
+                            onClick = open,
                             onLongClick = toggle,
                         )
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (e.isDir) {
-                        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
-                        }
-                    } else {
-                        FileTypeBadge(kindOf(false, e.name.substringAfterLast('.', "").lowercase()), Modifier.size(44.dp))
-                    }
+                    VaultThumb(id, e, Modifier.size(52.dp))
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(e.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
@@ -1091,8 +1136,34 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                     if (selected.isNotEmpty()) Checkbox(checked = isSel, onCheckedChange = null)
                 }
             }
-            item { Spacer(Modifier.height(88.dp)) }
+            item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(88.dp)) }
         }
+    }
+
+    if (sortDialog) {
+        val names = listOf(R.string.sort_name, R.string.sort_size, R.string.sort_date)
+        AlertDialog(
+            onDismissRequest = { sortDialog = false },
+            title = { Text(stringResource(R.string.sort_title)) },
+            text = {
+                Column {
+                    repeat(6) { i ->
+                        val pick = {
+                            sort = i
+                            ui.edit().putInt("sort", i).apply()
+                            VaultCache.scroll.keys.removeAll { it.startsWith("$id|") }
+                            sortDialog = false
+                        }
+                        val name = stringResource(names[i % 3])
+                        Row(Modifier.fillMaxWidth().clickable { pick() }, verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = sort == i, onClick = { pick() })
+                            Text(if (i < 3) name else stringResource(R.string.vault_descending, name))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { sortDialog = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     if (newFolder) {
@@ -1132,5 +1203,28 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                 selected = emptySet()
             },
         )
+    }
+}
+
+@Composable
+private fun VaultThumb(volumeId: String, e: VEntry, modifier: Modifier) {
+    val kind = kindOf(false, e.name.substringAfterLast('.', "").lowercase())
+    val key = VaultCache.key(volumeId, e)
+    var bitmap by remember(key) { mutableStateOf(VaultCache.thumbs.get(key)) }
+    LaunchedEffect(key) {
+        if (bitmap == null && !e.isDir && (kind == FileKind.IMAGE || kind == FileKind.VIDEO)) {
+            bitmap = VaultCache.thumb(volumeId, e, kind == FileKind.VIDEO)
+        }
+    }
+    val ready = bitmap
+    Box(modifier, contentAlignment = Alignment.Center) {
+        when {
+            e.isDir -> Icon(Icons.Rounded.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxSize(0.8f))
+            ready != null -> {
+                Image(ready.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)))
+                if (kind == FileKind.VIDEO) Icon(Icons.Rounded.PlayCircle, contentDescription = null, tint = Color.White)
+            }
+            else -> FileTypeBadge(kind, Modifier.size(44.dp))
+        }
     }
 }

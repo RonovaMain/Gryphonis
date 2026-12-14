@@ -263,6 +263,7 @@ object Vaults {
 
     fun lock(ctx: Context, id: String) {
         open.remove(id)?.close()
+        VaultCache.clear(id)
         _opened.update { it - id }
         clearTemp(ctx, id)
         // том «без запоминания» после закрытия исчезает из списка

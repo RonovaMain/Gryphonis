@@ -9,7 +9,7 @@ import java.io.IOException
 
 /** Источник для ExoPlayer: отдаёт расшифрованные байты прямо из тома, с перемоткой. */
 @androidx.annotation.OptIn(UnstableApi::class)
-class VaultDataSource(private val volumeId: String, private val path: String) : BaseDataSource(false) {
+class VaultDataSource(private val volumeId: String) : BaseDataSource(false) {
     private var reader: VReader? = null
     private var uri: Uri? = null
     private var pos = 0L
@@ -18,7 +18,7 @@ class VaultDataSource(private val volumeId: String, private val path: String) : 
     override fun open(dataSpec: DataSpec): Long {
         transferInitializing(dataSpec)
         val r = try {
-            Vaults.openReader(volumeId, path)
+            Vaults.openReader(volumeId, dataSpec.uri.getQueryParameter("p").orEmpty())
         } catch (e: Exception) {
             throw IOException(e)
         }

@@ -301,7 +301,5 @@
     <string name="history_unavailable">O arquivo selecionado não está disponível</string>
     <string name="history_clear">Limpar histórico</string>
     <string name="history_clear_confirm">Remover todo o histórico? Os arquivos não serão excluídos.</string>
-    <string name="vault_repeat_folder">Repetir pasta</string>
-    <string name="vault_repeat_one">Repetir um</string>
-    <string name="vault_play_once">Uma vez</string>
+    <string name="vault_descending">%s (decrescente)</string>
 </resources>

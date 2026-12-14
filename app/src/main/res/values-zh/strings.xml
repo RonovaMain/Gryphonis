@@ -301,7 +301,5 @@
     <string name="history_unavailable">所选文件不可用</string>
     <string name="history_clear">清除历史记录</string>
     <string name="history_clear_confirm">清除全部历史记录？文件不会被删除。</string>
-    <string name="vault_repeat_folder">文件夹循环</string>
-    <string name="vault_repeat_one">单个循环</string>
-    <string name="vault_play_once">播放一次</string>
+    <string name="vault_descending">%s（降序）</string>
 </resources>

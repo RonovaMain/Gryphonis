@@ -301,7 +301,5 @@
     <string name="history_unavailable">Выбраны файл недаступны</string>
     <string name="history_clear">Ачысціць гісторыю</string>
     <string name="history_clear_confirm">Выдаліць усе запісы гісторыі? Самі файлы застануцца.</string>
-    <string name="vault_repeat_folder">Паўтор папкі</string>
-    <string name="vault_repeat_one">Паўтор файла</string>
-    <string name="vault_play_once">Адзін раз</string>
+    <string name="vault_descending">%s (па змяншэнні)</string>
 </resources>

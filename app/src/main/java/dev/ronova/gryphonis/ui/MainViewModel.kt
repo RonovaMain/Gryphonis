@@ -1596,10 +1596,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openVaultEntry(id: String, e: VEntry, siblings: List<VEntry>) {
         // фото, видео и музыка открываются сразу, потоком; остальным типам нужна временная копия
         fun kind(v: VEntry) = dev.ronova.gryphonis.data.kindOf(false, v.name.substringAfterLast('.', "").lowercase())
-        val visual = setOf(FileKind.IMAGE, FileKind.VIDEO)
         val k = kind(e)
-        if (k in visual || k == FileKind.AUDIO) {
-            val queue = siblings.filter { !it.isDir && (if (k == FileKind.AUDIO) kind(it) == k else kind(it) in visual) }
+        if (k == FileKind.IMAGE || k == FileKind.VIDEO || k == FileKind.AUDIO) {
+            val queue = siblings.filter { !it.isDir && kind(it) == k }
             push(Screen.VaultMedia(id, queue, queue.indexOfFirst { it.path == e.path }.coerceAtLeast(0)))
             return
         }

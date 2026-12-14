@@ -301,7 +301,5 @@
     <string name="history_unavailable">चुनी गई फ़ाइल उपलब्ध नहीं है</string>
     <string name="history_clear">इतिहास साफ़ करें</string>
     <string name="history_clear_confirm">पूरा इतिहास हटाएँ? फ़ाइलें नहीं हटेंगी।</string>
-    <string name="vault_repeat_folder">फ़ोल्डर दोहराएँ</string>
-    <string name="vault_repeat_one">एक दोहराएँ</string>
-    <string name="vault_play_once">एक बार</string>
+    <string name="vault_descending">%s (घटते क्रम में)</string>
 </resources>
