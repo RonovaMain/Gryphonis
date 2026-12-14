@@ -301,4 +301,7 @@
     <string name="history_unavailable">The selected file is unavailable</string>
     <string name="history_clear">Clear history</string>
     <string name="history_clear_confirm">Remove all history entries? Files will not be deleted.</string>
+    <string name="vault_repeat_folder">Repeat folder</string>
+    <string name="vault_repeat_one">Repeat one</string>
+    <string name="vault_play_once">Play once</string>
 </resources>

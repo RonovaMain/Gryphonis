@@ -301,4 +301,7 @@
     <string name="history_unavailable">Seçilen dosya kullanılamıyor</string>
     <string name="history_clear">Geçmişi temizle</string>
     <string name="history_clear_confirm">Tüm geçmiş silinsin mi? Dosyalar silinmez.</string>
+    <string name="vault_repeat_folder">Klasörü tekrarla</string>
+    <string name="vault_repeat_one">Birini tekrarla</string>
+    <string name="vault_play_once">Bir kez</string>
 </resources>

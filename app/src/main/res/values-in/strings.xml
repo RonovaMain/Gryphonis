@@ -301,4 +301,7 @@
     <string name="history_unavailable">File yang dipilih tidak tersedia</string>
     <string name="history_clear">Hapus riwayat</string>
     <string name="history_clear_confirm">Hapus semua riwayat? File tidak akan dihapus.</string>
+    <string name="vault_repeat_folder">Ulangi folder</string>
+    <string name="vault_repeat_one">Ulangi satu</string>
+    <string name="vault_play_once">Sekali</string>
 </resources>
