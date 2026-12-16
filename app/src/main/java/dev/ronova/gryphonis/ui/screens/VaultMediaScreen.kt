@@ -42,6 +42,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.ui.PlayerView
 import dev.ronova.gryphonis.R
 import dev.ronova.gryphonis.data.FileKind
@@ -52,6 +53,7 @@ import dev.ronova.gryphonis.vault.VaultDataSource
 import dev.ronova.gryphonis.vault.Vaults
 import dev.ronova.gryphonis.vault.readWhole
 import java.nio.ByteBuffer
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -162,6 +164,7 @@ private fun VaultPlayer(volumeId: String, items: List<VEntry>, start: Int) {
                 repeatMode = prefs.getInt("repeat", Player.REPEAT_MODE_ALL)
                 shuffleModeEnabled = prefs.getBoolean("shuffle", false)
                 pauseAtEndOfMediaItems = repeatMode == Player.REPEAT_MODE_OFF
+                if (shuffleModeEnabled) reshuffle()
                 prepare()
                 play()
             }
@@ -181,6 +184,7 @@ private fun VaultPlayer(volumeId: String, items: List<VEntry>, start: Int) {
 
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
                 prefs.edit().putBoolean("shuffle", shuffleModeEnabled).apply()
+                if (shuffleModeEnabled) player.reshuffle() // каждое включение — новый порядок
             }
 
             override fun onPlayerError(e: PlaybackException) {
@@ -221,6 +225,22 @@ private fun VaultPlayer(volumeId: String, items: List<VEntry>, start: Int) {
             }) { Icon(Icons.Rounded.ScreenRotation, contentDescription = stringResource(R.string.rotate), tint = Color.White) }
         }
     }
+}
+
+/**
+ * Новый случайный порядок: текущий ролик остаётся первым, все остальные перемешиваются за ним.
+ * Без этого ExoPlayer при повторном включении shuffle возвращает прежний порядок.
+ */
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun ExoPlayer.reshuffle() {
+    val count = mediaItemCount
+    if (count < 2) return
+    val current = currentMediaItemIndex
+    val oldNext = currentTimeline.getNextWindowIndex(current, Player.REPEAT_MODE_OFF, true)
+    val rest = (0 until count).filter { it != current }.shuffled().toMutableList()
+    // следующий ролик не должен совпасть с прежним, иначе кажется, что порядок не изменился
+    if (rest.size > 1 && rest[0] == oldNext) rest[0] = rest[1].also { rest[1] = rest[0] }
+    setShuffleOrder(DefaultShuffleOrder((listOf(current) + rest).toIntArray(), Random.nextLong()))
 }
 
 /** Статус-бар и панель навигации прячутся вместе с элементами управления. */
