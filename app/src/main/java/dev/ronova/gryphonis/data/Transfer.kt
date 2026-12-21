@@ -1,5 +1,7 @@
 package dev.ronova.gryphonis.data
 
+import android.content.Context
+import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +33,9 @@ sealed interface TransferResult {
     data object Cancelled : TransferResult
     data class Failed(val message: String) : TransferResult
 }
+
+/** Итог последней операции: по нему служба решает, показывать ли уведомление о завершении. */
+class TransferOutcome(val title: String, val result: TransferResult, val elapsedMs: Long)
 
 /** Передаётся в долгие операции: считает прогресс, скорость и оставшееся время. */
 class ProgressTracker(
@@ -120,10 +125,34 @@ object TransferManager {
     private val _state = MutableStateFlow<TransferState?>(null)
     val state: StateFlow<TransferState?> = _state.asStateFlow()
     private var job: Job? = null
+    private var appContext: Context? = null
+
+    /** Окно прогресса свёрнуто: операция идёт в фоне, прогресс виден в уведомлении и на плашке. */
+    private val _hidden = MutableStateFlow(false)
+    val hidden: StateFlow<Boolean> = _hidden.asStateFlow()
+
+    @Volatile
+    var lastOutcome: TransferOutcome? = null
+        private set
 
     val busy: Boolean get() = job?.isActive == true
 
-    /** Запускает операцию. Возвращает false, если уже идёт другая. */
+    fun init(app: Context) {
+        appContext = app.applicationContext
+    }
+
+    fun hide() {
+        if (busy && _state.value?.error == null) _hidden.value = true
+    }
+
+    fun show() {
+        _hidden.value = false
+    }
+
+    /**
+     * Запускает операцию. Возвращает false, если уже идёт другая. Пока операция идёт, работает служба
+     * [TransferService] с уведомлением: система не убивает копирование, когда приложение свёрнуто.
+     */
     fun run(
         title: String,
         bytesMode: Boolean = true,
@@ -131,20 +160,26 @@ object TransferManager {
         block: (ProgressTracker) -> Unit,
     ): Boolean {
         if (busy) return false
+        _hidden.value = false
         _state.value = TransferState(title = title, bytesMode = bytesMode)
+        appContext?.let { TransferService.start(it) }
+        val startedAt = SystemClock.elapsedRealtime()
         job = scope.launch {
             val tracker = ProgressTracker(this.coroutineContext[Job]!!, title, bytesMode) { _state.value = it }
+            fun finish(result: TransferResult, next: TransferState?) {
+                lastOutcome = TransferOutcome(title, result, SystemClock.elapsedRealtime() - startedAt)
+                _hidden.value = false
+                _state.value = next
+                onResult(result)
+            }
             try {
                 block(tracker)
-                _state.value = null
-                onResult(TransferResult.Success)
+                finish(TransferResult.Success, null)
             } catch (e: CancellationException) {
-                _state.value = null
-                onResult(TransferResult.Cancelled)
+                finish(TransferResult.Cancelled, null)
             } catch (e: Throwable) {
                 val msg = e.message ?: e.javaClass.simpleName
-                _state.value = TransferState(title = title, bytesMode = bytesMode, error = msg)
-                onResult(TransferResult.Failed(msg))
+                finish(TransferResult.Failed(msg), TransferState(title = title, bytesMode = bytesMode, error = msg))
             }
         }
         return true

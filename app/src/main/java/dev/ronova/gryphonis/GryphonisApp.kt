@@ -1,6 +1,10 @@
 package dev.ronova.gryphonis
 
+import android.app.Activity
 import android.app.Application
+import android.os.Bundle
+import dev.ronova.gryphonis.data.TransferManager
+import dev.ronova.gryphonis.media.Leveling
 import dev.ronova.gryphonis.data.OnboardingStore
 import dev.ronova.gryphonis.data.SettingsRepository
 import dev.ronova.gryphonis.data.ZipCrypt
@@ -16,9 +20,36 @@ class GryphonisApp : Application() {
     val settingsRepo: SettingsRepository by lazy { SettingsRepository(this) }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var startedActivities = 0
+
+    companion object {
+        /** Открыт ли сейчас хотя бы один экран приложения (нужно, чтобы не слать лишние уведомления). */
+        @Volatile
+        var inForeground = false
+            private set
+    }
 
     override fun onCreate() {
         super.onCreate()
+        TransferManager.init(this)
+        Leveling.init(this)
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) {
+                startedActivities++
+                inForeground = true
+            }
+
+            override fun onActivityStopped(activity: Activity) {
+                startedActivities = maxOf(0, startedActivities - 1)
+                inForeground = startedActivities > 0
+            }
+
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
         // Обучение: смотрим, новая ли это установка, раньше, чем приложение что-либо запишет.
         // Решение сохраняется один раз; у тех, у кого приложение уже было, обучение само не появится.
         val fresh = OnboardingStore.looksLikeFreshInstall(this)

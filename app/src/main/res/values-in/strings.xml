@@ -302,4 +302,18 @@
     <string name="history_clear">Hapus riwayat</string>
     <string name="history_clear_confirm">Hapus semua riwayat? File tidak akan dihapus.</string>
     <string name="vault_descending">%s (menurun)</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">Timer tidur</string>
+    <string name="sleep_timer_left">Timer tidur: %1$s</string>
+    <string name="sleep_timer_off">Matikan timer</string>
+    <string name="sleep_timer_minutes">%1$d men</string>
+    <string name="sleep_timer_end_of_track">Setelah lagu ini</string>
+    <string name="volume_leveling">Penyeimbang volume</string>
+    <string name="leveling_off">Mati</string>
+    <string name="leveling_track">Per lagu</string>
+    <string name="leveling_playlist">Seluruh playlist</string>
+    <string name="leveling_hint">Menyeimbangkan volume antar lagu. “Per lagu” membawa semua lagu ke satu level standar, “Seluruh playlist” ke level rata-rata antrean. Hanya file di perangkat yang dianalisis; lagu yang diputar streaming dari arsip atau FTP tidak diubah.</string>
+    <string name="transfer_hide">Di latar belakang</string>
+    <string name="transfer_channel">Operasi file</string>
 </resources>

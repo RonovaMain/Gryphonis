@@ -78,7 +78,7 @@ import java.io.File
 // ---------------------------------------------------------------------- progress
 
 @Composable
-fun TransferDialog(state: TransferState) {
+fun TransferDialog(state: TransferState, onHide: () -> Unit = {}) {
     val ctx = LocalContext.current
     AlertDialog(
         onDismissRequest = {},
@@ -134,6 +134,8 @@ fun TransferDialog(state: TransferState) {
         confirmButton = {
             if (state.error != null) {
                 TextButton(onClick = { TransferManager.dismissError() }) { Text(stringResource(R.string.ok)) }
+            } else {
+                TextButton(onClick = onHide) { Text(stringResource(R.string.transfer_hide)) }
             }
         },
         dismissButton = {

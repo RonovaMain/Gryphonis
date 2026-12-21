@@ -65,6 +65,7 @@ import dev.ronova.gryphonis.ui.components.HashDialog
 import dev.ronova.gryphonis.ui.components.MiniPlayer
 import dev.ronova.gryphonis.ui.components.PermissionDialog
 import dev.ronova.gryphonis.ui.components.TransferDialog
+import dev.ronova.gryphonis.ui.components.TransferPill
 import dev.ronova.gryphonis.ui.components.FolderPickBar
 import dev.ronova.gryphonis.ui.components.ShareSaveBar
 import dev.ronova.gryphonis.ui.components.VaultDeleteOfferDialog
@@ -129,6 +130,7 @@ fun GryphonisRoot(vm: MainViewModel) {
     val ctx = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val transfer by TransferManager.state.collectAsStateWithLifecycle()
+    val transferHidden by TransferManager.hidden.collectAsStateWithLifecycle()
     val zipTarget by vm.zipTarget.collectAsStateWithLifecycle()
     val hash by vm.hashResult.collectAsStateWithLifecycle()
     val requestAccess = rememberStorageRequester { vm.refreshAccess() }
@@ -143,6 +145,16 @@ fun GryphonisRoot(vm: MainViewModel) {
                 PackageManager.PERMISSION_GRANTED
             if (!granted) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    // Операцию можно убрать в фон: прогресс тогда виден в уведомлении, поэтому просим разрешение на них.
+    val hideTransfer = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        TransferManager.hide()
     }
 
     LaunchedEffect(Unit) { vm.events.collect { snackbar.showSnackbar(it) } }
@@ -323,11 +335,25 @@ fun GryphonisRoot(vm: MainViewModel) {
             }
         }
 
+        // Операция в фоне: маленькая плашка с прогрессом, по нажатию возвращает окно
+        transfer?.let { t ->
+            if (transferHidden && t.error == null) {
+                TransferPill(
+                    state = t,
+                    onClick = { TransferManager.show() },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = if (showMini) 156.dp else 100.dp),
+                )
+            }
+        }
+
         // Обучение поверх всего интерфейса (само — только при первой установке, вручную — из настроек)
         OnboardingHost(vm)
     }
 
-    transfer?.let { TransferDialog(it) }
+    transfer?.let { t -> if (!transferHidden || t.error != null) TransferDialog(t, onHide = hideTransfer) }
 
     if (vm.showPermissionDialog) {
         PermissionDialog(onDismiss = { vm.showPermissionDialog = false }, onGrant = requestAccess)

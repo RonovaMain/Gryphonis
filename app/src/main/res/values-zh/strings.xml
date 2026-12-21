@@ -302,4 +302,18 @@
     <string name="history_clear">清除历史记录</string>
     <string name="history_clear_confirm">清除全部历史记录？文件不会被删除。</string>
     <string name="vault_descending">%s（降序）</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">睡眠定时器</string>
+    <string name="sleep_timer_left">睡眠定时器：%1$s</string>
+    <string name="sleep_timer_off">关闭定时器</string>
+    <string name="sleep_timer_minutes">%1$d 分钟</string>
+    <string name="sleep_timer_end_of_track">当前曲目结束后</string>
+    <string name="volume_leveling">音量均衡</string>
+    <string name="leveling_off">关闭</string>
+    <string name="leveling_track">按每首曲目</string>
+    <string name="leveling_playlist">按整个播放列表</string>
+    <string name="leveling_hint">使曲目之间的音量保持一致。“按每首曲目”会把所有曲目调到统一的标准音量，“按整个播放列表”则调到当前队列的平均音量。仅分析设备上的文件；从压缩包或 FTP 流式播放的曲目保持不变。</string>
+    <string name="transfer_hide">后台运行</string>
+    <string name="transfer_channel">文件操作</string>
 </resources>

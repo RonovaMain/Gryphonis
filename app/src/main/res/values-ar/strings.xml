@@ -302,4 +302,18 @@
     <string name="history_clear">مسح السجل</string>
     <string name="history_clear_confirm">هل تريد مسح السجل كله؟ لن تُحذف الملفات.</string>
     <string name="vault_descending">%s (تنازلي)</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">مؤقّت النوم</string>
+    <string name="sleep_timer_left">مؤقّت النوم: %1$s</string>
+    <string name="sleep_timer_off">إيقاف المؤقّت</string>
+    <string name="sleep_timer_minutes">%1$d د</string>
+    <string name="sleep_timer_end_of_track">بعد هذا المقطع</string>
+    <string name="volume_leveling">معادلة مستوى الصوت</string>
+    <string name="leveling_off">متوقف</string>
+    <string name="leveling_track">لكل مقطع على حدة</string>
+    <string name="leveling_playlist">قائمة التشغيل كاملة</string>
+    <string name="leveling_hint">يعادل مستوى الصوت بين المقاطع. «لكل مقطع على حدة» يوصل كل المقاطع إلى مستوى قياسي واحد، و«قائمة التشغيل كاملة» إلى المستوى المتوسط للقائمة. تُحلَّل فقط الملفات الموجودة على الجهاز؛ أما المقاطع المبثوثة من الأرشيف أو FTP فتبقى كما هي.</string>
+    <string name="transfer_hide">في الخلفية</string>
+    <string name="transfer_channel">عمليات الملفات</string>
 </resources>

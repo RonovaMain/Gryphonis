@@ -302,4 +302,18 @@
     <string name="history_clear">Geçmişi temizle</string>
     <string name="history_clear_confirm">Tüm geçmiş silinsin mi? Dosyalar silinmez.</string>
     <string name="vault_descending">%s (azalan)</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="sleep_timer_left">Zamanlayıcı: %1$s</string>
+    <string name="sleep_timer_off">Zamanlayıcıyı kapat</string>
+    <string name="sleep_timer_minutes">%1$d dk</string>
+    <string name="sleep_timer_end_of_track">Bu parçadan sonra</string>
+    <string name="volume_leveling">Ses seviyesi eşitleme</string>
+    <string name="leveling_off">Kapalı</string>
+    <string name="leveling_track">Her parça ayrı</string>
+    <string name="leveling_playlist">Tüm çalma listesi</string>
+    <string name="leveling_hint">Parçalar arasındaki ses seviyesini eşitler. “Her parça ayrı” tüm parçaları tek bir standart seviyeye, “Tüm çalma listesi” kuyruğun ortalama seviyesine getirir. Yalnızca cihazdaki dosyalar analiz edilir; arşivlerden veya FTP’den akışla çalan parçalar olduğu gibi kalır.</string>
+    <string name="transfer_hide">Arka planda</string>
+    <string name="transfer_channel">Dosya işlemleri</string>
 </resources>

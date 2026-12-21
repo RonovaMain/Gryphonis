@@ -302,4 +302,18 @@
     <string name="history_clear">इतिहास साफ़ करें</string>
     <string name="history_clear_confirm">पूरा इतिहास हटाएँ? फ़ाइलें नहीं हटेंगी।</string>
     <string name="vault_descending">%s (घटते क्रम में)</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">स्लीप टाइमर</string>
+    <string name="sleep_timer_left">स्लीप टाइमर: %1$s</string>
+    <string name="sleep_timer_off">टाइमर बंद करें</string>
+    <string name="sleep_timer_minutes">%1$d मिनट</string>
+    <string name="sleep_timer_end_of_track">इस ट्रैक के बाद</string>
+    <string name="volume_leveling">वॉल्यूम बराबर करें</string>
+    <string name="leveling_off">बंद</string>
+    <string name="leveling_track">हर ट्रैक अलग</string>
+    <string name="leveling_playlist">पूरी प्लेलिस्ट</string>
+    <string name="leveling_hint">ट्रैकों के बीच आवाज़ का स्तर बराबर करता है। “हर ट्रैक अलग” सभी ट्रैकों को एक मानक स्तर पर लाता है, “पूरी प्लेलिस्ट” कतार के औसत स्तर पर। केवल डिवाइस की फ़ाइलों का विश्लेषण होता है; आर्काइव या FTP से स्ट्रीम होने वाले ट्रैक जैसे हैं वैसे रहते हैं।</string>
+    <string name="transfer_hide">बैकग्राउंड में</string>
+    <string name="transfer_channel">फ़ाइल कार्य</string>
 </resources>

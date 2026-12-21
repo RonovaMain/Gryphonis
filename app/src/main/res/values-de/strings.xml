@@ -302,4 +302,18 @@
     <string name="history_clear">Verlauf löschen</string>
     <string name="history_clear_confirm">Alle Einträge entfernen? Die Dateien bleiben erhalten.</string>
     <string name="vault_descending">%s (absteigend)</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">Einschlaftimer</string>
+    <string name="sleep_timer_left">Einschlaftimer: %1$s</string>
+    <string name="sleep_timer_off">Timer ausschalten</string>
+    <string name="sleep_timer_minutes">%1$d Min.</string>
+    <string name="sleep_timer_end_of_track">Nach diesem Titel</string>
+    <string name="volume_leveling">Lautstärke angleichen</string>
+    <string name="leveling_off">Aus</string>
+    <string name="leveling_track">Pro Titel</string>
+    <string name="leveling_playlist">Ganze Wiedergabeliste</string>
+    <string name="leveling_hint">Gleicht die Lautstärke zwischen den Titeln an. „Pro Titel“ bringt alle Titel auf einen einheitlichen Pegel, „Ganze Wiedergabeliste“ auf den mittleren Pegel der Warteschlange. Analysiert werden nur Dateien auf dem Gerät; Titel, die aus Archiven oder per FTP gestreamt werden, bleiben unverändert.</string>
+    <string name="transfer_hide">Im Hintergrund</string>
+    <string name="transfer_channel">Dateivorgänge</string>
 </resources>

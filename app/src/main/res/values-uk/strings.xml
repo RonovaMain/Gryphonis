@@ -302,4 +302,18 @@
     <string name="history_clear">Очистити історію</string>
     <string name="history_clear_confirm">Видалити всі записи історії? Самі файли залишаться.</string>
     <string name="vault_descending">%s (за спаданням)</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">Таймер сну</string>
+    <string name="sleep_timer_left">Таймер сну: %1$s</string>
+    <string name="sleep_timer_off">Вимкнути таймер</string>
+    <string name="sleep_timer_minutes">%1$d хв</string>
+    <string name="sleep_timer_end_of_track">Після цього треку</string>
+    <string name="volume_leveling">Вирівнювання гучності</string>
+    <string name="leveling_off">Вимкнено</string>
+    <string name="leveling_track">За кожним треком</string>
+    <string name="leveling_playlist">За всім плейлистом</string>
+    <string name="leveling_hint">Вирівнює гучність між треками. «За кожним треком» підтягує всі треки до одного стандартного рівня, «За всім плейлистом» — до середнього рівня черги. Аналізуються лише файли на пристрої; треки, що грають потоком з архіву чи FTP, лишаються як є.</string>
+    <string name="transfer_hide">У фоні</string>
+    <string name="transfer_channel">Файлові операції</string>
 </resources>

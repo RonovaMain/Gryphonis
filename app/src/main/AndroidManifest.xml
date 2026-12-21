@@ -193,6 +193,16 @@
                 android:value="local_ftp_file_server" />
         </service>
 
+        <!-- Копирование, перемещение и сетевые операции в фоне (с уведомлением и кнопкой «Отмена») -->
+        <service
+            android:name=".data.TransferService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="background_file_transfer" />
+        </service>
+
         <service
             android:name=".media.PlaybackService"
             android:exported="true"

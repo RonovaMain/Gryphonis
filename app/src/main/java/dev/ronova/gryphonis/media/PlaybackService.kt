@@ -20,6 +20,7 @@ import dev.ronova.gryphonis.stream.AppDataSourceFactory
 class PlaybackService : MediaSessionService() {
 
     private var session: MediaSession? = null
+    private var leveler: AudioLeveler? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -46,6 +47,9 @@ class PlaybackService : MediaSessionService() {
         )
         session = MediaSession.Builder(this, player).setSessionActivity(open).build()
 
+        // выравнивание громкости между треками и таймер сна (оба — пункты меню «⋮» в плеере)
+        leveler = AudioLeveler(this, player).also { l -> SleepTimer.attach(player) { l.setFade(it) } }
+
         val provider = DefaultMediaNotificationProvider(this)
         provider.setSmallIcon(R.drawable.ic_notification)
         setMediaNotificationProvider(provider)
@@ -60,6 +64,9 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        SleepTimer.detach()
+        leveler?.release()
+        leveler = null
         session?.let {
             it.player.release()
             it.release()

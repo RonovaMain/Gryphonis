@@ -302,4 +302,18 @@
     <string name="history_clear">Clear history</string>
     <string name="history_clear_confirm">Remove all history entries? Files will not be deleted.</string>
     <string name="vault_descending">%s (descending)</string>
+
+    <!-- v1.27.0: таймер сна, выравнивание громкости, фоновые операции -->
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_left">Sleep timer: %1$s</string>
+    <string name="sleep_timer_off">Turn off timer</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_end_of_track">After this track</string>
+    <string name="volume_leveling">Volume leveling</string>
+    <string name="leveling_off">Off</string>
+    <string name="leveling_track">Each track on its own</string>
+    <string name="leveling_playlist">Whole playlist</string>
+    <string name="leveling_hint">Evens out loudness between tracks. “Each track” brings all tracks to one standard level, “Whole playlist” to the average level of the queue. Only files on the device are analyzed; tracks streamed from archives or FTP stay as they are.</string>
+    <string name="transfer_hide">In background</string>
+    <string name="transfer_channel">File operations</string>
 </resources>

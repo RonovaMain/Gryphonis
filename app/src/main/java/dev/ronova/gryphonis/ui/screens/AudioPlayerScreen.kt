@@ -32,7 +32,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.FolderOpen
@@ -104,7 +106,9 @@ import dev.ronova.gryphonis.media.AudioMeta
 import dev.ronova.gryphonis.media.AudioMetaLoader
 import dev.ronova.gryphonis.data.FileKind
 import dev.ronova.gryphonis.data.toFileItem
+import dev.ronova.gryphonis.media.Leveling
 import dev.ronova.gryphonis.media.MusicPlayer
+import dev.ronova.gryphonis.media.SleepTimer
 import dev.ronova.gryphonis.media.QueueItem
 import dev.ronova.gryphonis.ui.components.DeleteDialog
 import dev.ronova.gryphonis.ui.components.FileThumb
@@ -376,6 +380,10 @@ private fun TopBar(
     showTitle: Boolean = true,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    var sleepDialog by remember { mutableStateOf(false) }
+    var levelingDialog by remember { mutableStateOf(false) }
+    if (sleepDialog) SleepTimerDialog(onDismiss = { sleepDialog = false })
+    if (levelingDialog) LevelingDialog(onDismiss = { levelingDialog = false })
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(
@@ -421,6 +429,30 @@ private fun TopBar(
                         },
                     )
                 }
+                DropdownMenuItem(
+                    text = {
+                        val left = when {
+                            SleepTimer.untilTrackEnd -> stringResource(R.string.sleep_timer_end_of_track)
+                            SleepTimer.active -> formatClock(SleepTimer.remainingMs.toInt())
+                            else -> null
+                        }
+                        Text(if (left != null) stringResource(R.string.sleep_timer_left, left) else stringResource(R.string.sleep_timer))
+                    },
+                    leadingIcon = { Icon(Icons.Rounded.Bedtime, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        sleepDialog = true
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.volume_leveling)) },
+                    leadingIcon = { Icon(Icons.Rounded.GraphicEq, contentDescription = null) },
+                    trailingIcon = { Text(levelModeLabel(Leveling.mode), style = MaterialTheme.typography.labelSmall) },
+                    onClick = {
+                        menuOpen = false
+                        levelingDialog = true
+                    },
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.stop_and_close)) },
                     leadingIcon = { Icon(Icons.Rounded.Stop, contentDescription = null) },
