@@ -55,7 +55,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import dev.ronova.gryphonis.ui.tv.TouchRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -280,7 +280,7 @@ fun RecentScreen(vm: MainViewModel, onBack: () -> Unit) {
                 )
             }
 
-            PullToRefreshBox(
+            TouchRefreshBox(
                 isRefreshing = scanning,
                 onRefresh = { vm.scanRecent() },
                 modifier = Modifier.weight(1f).fillMaxWidth(),

@@ -109,7 +109,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import dev.ronova.gryphonis.ui.tv.TouchRefreshBox
 import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -690,7 +690,7 @@ fun BrowserScreen(vm: MainViewModel) {
             } else {
                 Spacer(Modifier.height(4.dp))
             }
-            PullToRefreshBox(
+            TouchRefreshBox(
                 isRefreshing = refreshing,
                 onRefresh = { vm.pullRefresh() },
                 modifier = Modifier.weight(1f).fillMaxWidth().focusRequester(contentFocus).focusGroup(),

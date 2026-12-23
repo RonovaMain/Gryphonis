@@ -59,7 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import dev.ronova.gryphonis.ui.tv.TouchRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -320,7 +320,7 @@ fun RemoteScreen(vm: MainViewModel, onBack: () -> Unit) {
                 else -> {
                     Column(Modifier.fillMaxSize()) {
                         if (rvm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        PullToRefreshBox(
+                        TouchRefreshBox(
                             isRefreshing = rvm.refreshing,
                             onRefresh = { rvm.pullRefresh() },
                             modifier = Modifier.fillMaxSize(),
