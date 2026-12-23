@@ -1,5 +1,11 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.onKeyEvent
+import dev.ronova.gryphonis.ui.tv.PhotoStage
+import dev.ronova.gryphonis.ui.tv.rememberRemoteFocus
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -76,6 +82,8 @@ private fun VaultPhotos(volumeId: String, items: List<VEntry>, start: Int, onBac
     var uiVisible by remember { mutableStateOf(true) }
     var zoomed by remember { mutableStateOf(false) }
     LaunchedEffect(pager.currentPage) { zoomed = false }
+    val stageFocus = rememberRemoteFocus(Unit, delayMs = 250)
+    val barFocus = remember { FocusRequester() }
     SystemBars(uiVisible)
     DragDismissBox(onDismiss = onBack, enabled = !zoomed, scrim = Color.Black, minScale = 0.78f, maxCorner = 24.dp) {
         HorizontalPager(
@@ -93,6 +101,7 @@ private fun VaultPhotos(volumeId: String, items: List<VEntry>, start: Int, onBac
                 onTap = { uiVisible = !uiVisible },
             )
         }
+        PhotoStage(pager, uiVisible, { uiVisible = it }, stageFocus, barFocus)
         if (uiVisible) {
             TopAppBar(
                 title = { Text(items[pager.currentPage].name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -104,7 +113,11 @@ private fun VaultPhotos(volumeId: String, items: List<VEntry>, start: Int, onBac
                     navigationIconContentColor = Color.White,
                     actionIconContentColor = Color.White,
                 ),
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier.align(Alignment.TopCenter).focusRequester(barFocus).focusGroup().onKeyEvent {
+                    val down = it.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                    if (down) runCatching { stageFocus.requestFocus() }
+                    down
+                },
             )
         }
     }
@@ -209,6 +222,8 @@ private fun VaultPlayer(volumeId: String, items: List<VEntry>, start: Int) {
                         override fun seekToPrevious() = seekToPreviousMediaItem()
                     }
                     showController()
+                    isFocusable = true
+                    postDelayed({ requestFocus() }, 300)
                 }
             },
             modifier = Modifier.fillMaxSize(),

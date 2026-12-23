@@ -316,4 +316,12 @@
     <string name="leveling_hint">Iguala el volumen entre pistas. «Cada pista por separado» lleva todas las pistas a un nivel estándar; «Toda la lista», al nivel medio de la cola. Solo se analizan los archivos del dispositivo; las pistas en streaming desde archivos comprimidos o FTP no se modifican.</string>
     <string name="transfer_hide">En segundo plano</string>
     <string name="transfer_channel">Operaciones de archivos</string>
+    <string name="ftp_storage">Almacenamiento compartido</string>
+    <string name="ftp_err_storage">Este almacenamiento ya no está disponible</string>
+    <string name="tv_perm_hint">Si el televisor no tiene este interruptor, ejecuta desde un ordenador: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d elemento</item>
+        <item quantity="many">%d elementos</item>
+        <item quantity="other">%d elementos</item>
+    </plurals>
 </resources>

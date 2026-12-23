@@ -1,5 +1,11 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.onKeyEvent
+import dev.ronova.gryphonis.ui.tv.PhotoStage
+import dev.ronova.gryphonis.ui.tv.rememberRemoteFocus
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -101,6 +107,8 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
 
     var uiVisible by remember { mutableStateOf(true) }
     var showInfo by remember { mutableStateOf(false) }
+    val stageFocus = rememberRemoteFocus(Unit, delayMs = 250)
+    val barFocus = remember { FocusRequester() }
     // true, пока текущее фото приближено: тогда листание пальцем отключено, чтобы двигать фото
     var zoomed by remember { mutableStateOf(false) }
 
@@ -152,6 +160,8 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
             )
         }
 
+        PhotoStage(pagerState, uiVisible, { uiVisible = it }, stageFocus, barFocus)
+
         AnimatedVisibility(
             visible = uiVisible,
             enter = fadeIn() + slideInVertically { -it / 2 },
@@ -159,6 +169,11 @@ fun ImageViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             TopAppBar(
+                modifier = Modifier.focusRequester(barFocus).focusGroup().onKeyEvent {
+                    val down = it.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                    if (down) runCatching { stageFocus.requestFocus() }
+                    down
+                },
                 title = { Text(file.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null) }

@@ -1,5 +1,15 @@
 package dev.ronova.gryphonis.ui.screens
 
+import android.view.KeyEvent as AKey
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import dev.ronova.gryphonis.ui.tv.usingRemote
+import dev.ronova.gryphonis.ui.tv.isOkKey
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -319,10 +329,57 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
         }
     }
 
+    // ---- пульт и геймпад
+    val remote = usingRemote()
+    val stageFocus = remember { FocusRequester() }
+    val playFocus = remember { FocusRequester() }
+    val swallowed = remember { HashSet<Int>() } // кнопки, чьё «отпускание» уже не должно никуда уйти
+    LaunchedEffect(controlsVisible, remote, failed) {
+        if (remote && !failed) {
+            delay(120)
+            runCatching { (if (controlsVisible) playFocus else stageFocus).requestFocus() }
+        }
+    }
+    BackHandler(enabled = remote && controlsVisible && isPlaying) { controlsVisible = false }
+
+    fun jump(delta: Long) {
+        seekBy(delta)
+        hint = if (delta < 0) "−10s" else "+10s"
+        hintId++
+    }
+
+    fun onRemoteKey(code: Int): Boolean {
+        interaction++
+        when (code) {
+            AKey.KEYCODE_MEDIA_PLAY_PAUSE -> togglePlay()
+            AKey.KEYCODE_MEDIA_PLAY -> exo.play()
+            AKey.KEYCODE_MEDIA_PAUSE -> exo.pause()
+            AKey.KEYCODE_MEDIA_FAST_FORWARD, AKey.KEYCODE_BUTTON_R1 -> jump(10_000L)
+            AKey.KEYCODE_MEDIA_REWIND, AKey.KEYCODE_BUTTON_L1 -> jump(-10_000L)
+            AKey.KEYCODE_MEDIA_NEXT -> if (index < playlist.lastIndex) index += 1
+            AKey.KEYCODE_MEDIA_PREVIOUS -> if (index > 0) index -= 1
+            else -> {
+                if (controlsVisible || failed) return false
+                when {
+                    code == AKey.KEYCODE_DPAD_LEFT -> jump(-10_000L)
+                    code == AKey.KEYCODE_DPAD_RIGHT -> jump(10_000L)
+                    isOkKey(code) -> {
+                        togglePlay()
+                        controlsVisible = true
+                    }
+                    code == AKey.KEYCODE_DPAD_UP || code == AKey.KEYCODE_DPAD_DOWN || code == AKey.KEYCODE_MENU ->
+                        controlsVisible = true
+                    else -> return false
+                }
+            }
+        }
+        return true
+    }
+
     // автоскрытие панели управления
     LaunchedEffect(controlsVisible, isPlaying, interaction, menuOpen) {
         if (controlsVisible && isPlaying && !menuOpen) {
-            delay(3500)
+            delay(if (remote) 6000L else 3500L)
             controlsVisible = false
         }
     }
@@ -338,7 +395,21 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
     val scrimBottom = Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))
     val sliderMax = if (duration > 0) duration.toFloat() else 1f
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .focusRequester(stageFocus)
+            .onPreviewKeyEvent { e ->
+                val code = e.nativeKeyEvent.keyCode
+                when (e.type) {
+                    KeyEventType.KeyDown -> onRemoteKey(code).also { if (it) swallowed.add(code) }
+                    KeyEventType.KeyUp -> swallowed.remove(code)
+                    else -> false
+                }
+            }
+            .focusable()
+    ) {
         AndroidView(
             factory = { c ->
                 PlayerView(c).apply {
@@ -520,7 +591,7 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
                         if (buffering) {
                             CircularProgressIndicator(Modifier.size(56.dp), color = Color.White)
                         }
-                        IconButton(onClick = { togglePlay() }, modifier = Modifier.size(72.dp)) {
+                        IconButton(onClick = { togglePlay() }, modifier = Modifier.size(72.dp).focusRequester(playFocus)) {
                             Icon(
                                 if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = null,
@@ -549,6 +620,15 @@ fun VideoPlayerScreen(startPath: String, queue: List<String>, onBack: () -> Unit
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     Slider(
+                        modifier = Modifier.onPreviewKeyEvent { e ->
+                            val step = when (e.nativeKeyEvent.keyCode) {
+                                AKey.KEYCODE_DPAD_LEFT -> -10_000L
+                                AKey.KEYCODE_DPAD_RIGHT -> 10_000L
+                                else -> 0L
+                            }
+                            if (step != 0L && e.type == KeyEventType.KeyDown) seekBy(step)
+                            step != 0L
+                        },
                         value = if (dragging) dragValue else position.toFloat().coerceIn(0f, sliderMax),
                         onValueChange = {
                             dragging = true

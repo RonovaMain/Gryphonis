@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.screens
 
+import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -1105,7 +1106,7 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                 if (grid) Column(
                     Modifier
                         .background(if (isSel) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                        .combinedClickable(onClick = open, onLongClick = toggle)
+                        .remoteCombinedClickable(onClick = open, onLongClick = toggle)
                         .padding(6.dp),
                 ) {
                     VaultThumb(id, e, Modifier.fillMaxWidth().aspectRatio(1f))
@@ -1115,7 +1116,7 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                         .animateItem()
                         .fillMaxWidth()
                         .background(if (isSel) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
-                        .combinedClickable(
+                        .remoteCombinedClickable(
                             onClick = open,
                             onLongClick = toggle,
                         )

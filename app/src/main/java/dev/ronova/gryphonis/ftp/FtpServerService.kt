@@ -77,10 +77,11 @@ class FtpServerService : Service() {
         private const val EXTRA_PASS = "pass"
         private const val EXTRA_RO = "ro"
         private const val EXTRA_SFTP = "sftp"
+        private const val EXTRA_ROOT = "root"
         private const val CHANNEL_ID = "ftp_server"
         private const val NOTIF_ID = 2121
 
-        fun start(context: Context, port: Int, user: String, pass: String, readOnly: Boolean, sftp: Boolean = false) {
+        fun start(context: Context, port: Int, user: String, pass: String, readOnly: Boolean, sftp: Boolean = false, root: String? = null) {
             val i = Intent(context, FtpServerService::class.java)
                 .setAction(ACTION_START)
                 .putExtra(EXTRA_PORT, port)
@@ -88,6 +89,7 @@ class FtpServerService : Service() {
                 .putExtra(EXTRA_PASS, pass)
                 .putExtra(EXTRA_RO, readOnly)
                 .putExtra(EXTRA_SFTP, sftp)
+                .putExtra(EXTRA_ROOT, root)
             ContextCompat.startForegroundService(context, i)
         }
 
@@ -116,6 +118,8 @@ class FtpServerService : Service() {
         val readOnly = intent?.getBooleanExtra(EXTRA_RO, false) ?: false
         val sftp = intent?.getBooleanExtra(EXTRA_SFTP, false) ?: false
 
+        // какой накопитель открыт клиентам; если его уже вынули — сервер не стартует с чужой папкой
+        val root = intent?.getStringExtra(EXTRA_ROOT)?.let { File(it) } ?: StorageUtil.internalRoot()
         val ips = NetUtil.localIps()
         ensureChannel()
         val notification = buildNotification(port, ips, sftp)
@@ -124,18 +128,25 @@ class FtpServerService : Service() {
         } else {
             startForeground(NOTIF_ID, notification)
         }
-        if (sftp) startSftp(port, user, pass, readOnly, ips) else startServer(port, user, pass, readOnly, ips)
+        if (!root.isDirectory) {
+            FtpServerManager.update { s -> s.copy(error = getString(R.string.ftp_err_storage)) }
+            stopEverything()
+        } else if (sftp) {
+            startSftp(root, port, user, pass, readOnly, ips)
+        } else {
+            startServer(root, port, user, pass, readOnly, ips)
+        }
         return START_NOT_STICKY
     }
 
-    private fun startSftp(port: Int, user: String, pass: String, readOnly: Boolean, ips: List<String>) {
+    private fun startSftp(root: File, port: Int, user: String, pass: String, readOnly: Boolean, ips: List<String>) {
         server?.stop()
         server = null
         sftpServer?.stop()
         sftpServer = null
         val stamp = SimpleDateFormat("HH:mm:ss", Locale.US)
         val srv = SftpServer(
-            StorageUtil.internalRoot(),
+            root,
             port,
             user,
             pass,
@@ -171,14 +182,14 @@ class FtpServerService : Service() {
         }
     }
 
-    private fun startServer(port: Int, user: String, pass: String, readOnly: Boolean, ips: List<String>) {
+    private fun startServer(root: File, port: Int, user: String, pass: String, readOnly: Boolean, ips: List<String>) {
         server?.stop()
         server = null
         sftpServer?.stop()
         sftpServer = null
         val stamp = SimpleDateFormat("HH:mm:ss", Locale.US)
         val srv = FtpServer(
-            root = StorageUtil.internalRoot(),
+            root = root,
             port = port,
             username = user,
             password = pass,

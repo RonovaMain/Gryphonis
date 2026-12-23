@@ -1,5 +1,10 @@
 package dev.ronova.gryphonis.ui
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusRequester
+import dev.ronova.gryphonis.ui.tv.focusBlocked
+import dev.ronova.gryphonis.ui.tv.rememberRemoteFocus
+import dev.ronova.gryphonis.ui.tv.isTelevision
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -196,7 +201,7 @@ fun GryphonisRoot(vm: MainViewModel) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().focusBlocked(vm.tutorialVisible)) {
             Box(
                 Modifier
                     .weight(1f)
@@ -206,7 +211,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                 if (!vm.hasAccess) {
                     PermissionScreen(onGrant = requestAccess)
                 } else {
-                    BrowserScreen(vm)
+                    Box(Modifier.fillMaxSize().focusBlocked(vm.overlays.isNotEmpty())) { BrowserScreen(vm) }
                     BackHandler(enabled = vm.overlays.isNotEmpty()) { vm.pop() }
                     // Экраны поверх проводника выезжают справа и уходят обратно плавно
                     AnimatedContent(
@@ -235,7 +240,8 @@ fun GryphonisRoot(vm: MainViewModel) {
                     ) { state ->
                         val screen = state.screen
                         if (screen != null) stateHolder.SaveableStateProvider("${state.depth - 1}:${screen.hashCode()}") {
-                          Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
+                          val screenFocus = rememberRemoteFocus(screen, delayMs = 100, enabled = !vm.tutorialVisible)
+                          Box(Modifier.fillMaxSize().pointerInput(Unit) {}.focusRequester(screenFocus).focusGroup()) {
                             when (screen) {
                                 is Screen.Settings -> SettingsScreen(vm, onBack = { vm.pop() })
                                 is Screen.Vault -> VaultHomeScreen(vm)
@@ -409,6 +415,8 @@ fun GryphonisRoot(vm: MainViewModel) {
 
 @Composable
 fun PermissionScreen(onGrant: () -> Unit) {
+    val grantFocus = rememberRemoteFocus(Unit)
+    val tv = LocalContext.current.isTelevision()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier.statusBarsPadding().navigationBarsPadding().padding(32.dp),
@@ -429,7 +437,16 @@ fun PermissionScreen(onGrant: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(28.dp))
-            Button(onClick = onGrant) { Text(stringResource(R.string.perm_grant)) }
+            Button(onClick = onGrant, modifier = Modifier.focusRequester(grantFocus)) { Text(stringResource(R.string.perm_grant)) }
+            if (tv) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.tv_perm_hint),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

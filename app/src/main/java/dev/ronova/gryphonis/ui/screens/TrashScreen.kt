@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.screens
 
+import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -151,7 +152,7 @@ fun TrashScreen(vm: MainViewModel, onBack: () -> Unit) {
                             .animateItem()
                             .fillMaxWidth()
                             .background(if (isSel) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
-                            .combinedClickable(onClick = toggle, onLongClick = toggle)
+                            .remoteCombinedClickable(onClick = toggle, onLongClick = toggle)
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

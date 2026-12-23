@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.screens
 
+import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -342,7 +343,7 @@ fun RemoteScreen(vm: MainViewModel, onBack: () -> Unit) {
                                             .background(
                                                 if (isSel) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent
                                             )
-                                            .combinedClickable(
+                                            .remoteCombinedClickable(
                                                 onClick = {
                                                     when {
                                                         anySel -> rvm.toggle(item)

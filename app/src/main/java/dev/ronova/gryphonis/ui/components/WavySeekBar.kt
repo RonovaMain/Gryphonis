@@ -1,5 +1,12 @@
 package dev.ronova.gryphonis.ui.components
 
+import androidx.compose.foundation.focusable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.type
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -70,11 +77,28 @@ fun WavySeekBar(
     val onChangeState = rememberUpdatedState(onChange)
     val onFinishedState = rememberUpdatedState(onFinished)
     val path = remember { Path() }
+    val valueState = rememberUpdatedState(value)
+    var focused by remember { mutableStateOf(false) }
 
     Canvas(
         modifier
             .fillMaxWidth()
             .height(40.dp)
+            // пульт: ←/→ перематывают на 3% дорожки
+            .onFocusChanged { focused = it.isFocused }
+            .onKeyEvent { e ->
+                val dir = when (e.nativeKeyEvent.keyCode) {
+                    android.view.KeyEvent.KEYCODE_DPAD_LEFT -> -1f
+                    android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> 1f
+                    else -> 0f
+                }
+                if (dir != 0f && enabled && e.type == KeyEventType.KeyDown) {
+                    onChangeState.value((valueState.value + dir * maxState.value * 0.03f).coerceIn(0f, maxState.value))
+                    onFinishedState.value()
+                }
+                dir != 0f && enabled
+            }
+            .focusable(enabled)
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 val pad = 6.dp.toPx()
@@ -152,6 +176,8 @@ fun WavySeekBar(
         if (inactiveStart < right) {
             drawLine(inactiveColor, Offset(inactiveStart, cy), Offset(right, cy), stroke, StrokeCap.Round)
         }
+
+        if (focused) drawCircle(activeColor.copy(alpha = 0.35f), 16.dp.toPx(), Offset(x, cy))
 
         // ползунок-«таблетка»
         drawRoundRect(

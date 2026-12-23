@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.screens
 
+import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -267,7 +268,7 @@ fun ArchiveScreen(vm: MainViewModel, zipPath: String, onBack: () -> Unit) {
                         Modifier
                             .fillMaxWidth()
                             .background(if (isSel) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
-                            .combinedClickable(
+                            .remoteCombinedClickable(
                                 onClick = {
                                     when {
                                         selected.isNotEmpty() -> toggle(e.path)

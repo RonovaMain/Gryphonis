@@ -316,4 +316,10 @@
     <string name="leveling_hint">使曲目之间的音量保持一致。“按每首曲目”会把所有曲目调到统一的标准音量，“按整个播放列表”则调到当前队列的平均音量。仅分析设备上的文件；从压缩包或 FTP 流式播放的曲目保持不变。</string>
     <string name="transfer_hide">后台运行</string>
     <string name="transfer_channel">文件操作</string>
+    <string name="ftp_storage">共享的存储设备</string>
+    <string name="ftp_err_storage">该存储设备已不可用</string>
+    <string name="tv_perm_hint">如果电视上没有此开关，请在电脑上运行：adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="other">%d 项</item>
+    </plurals>
 </resources>

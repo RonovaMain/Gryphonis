@@ -316,4 +316,12 @@
     <string name="leveling_hint">Equilibra o volume entre as faixas. «Cada faixa separadamente» leva todas a um nível padrão; «Toda a playlist», ao nível médio da fila. Só são analisados arquivos do dispositivo; faixas transmitidas de arquivos compactados ou FTP ficam como estão.</string>
     <string name="transfer_hide">Em segundo plano</string>
     <string name="transfer_channel">Operações de arquivos</string>
+    <string name="ftp_storage">Armazenamento compartilhado</string>
+    <string name="ftp_err_storage">Este armazenamento não está mais disponível</string>
+    <string name="tv_perm_hint">Se a TV não tiver essa opção, execute em um computador: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d item</item>
+        <item quantity="many">%d itens</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
 </resources>

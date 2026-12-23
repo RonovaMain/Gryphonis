@@ -316,4 +316,11 @@
     <string name="leveling_hint">Parçalar arasındaki ses seviyesini eşitler. “Her parça ayrı” tüm parçaları tek bir standart seviyeye, “Tüm çalma listesi” kuyruğun ortalama seviyesine getirir. Yalnızca cihazdaki dosyalar analiz edilir; arşivlerden veya FTP’den akışla çalan parçalar olduğu gibi kalır.</string>
     <string name="transfer_hide">Arka planda</string>
     <string name="transfer_channel">Dosya işlemleri</string>
+    <string name="ftp_storage">Paylaşılan depolama</string>
+    <string name="ftp_err_storage">Bu depolama artık kullanılamıyor</string>
+    <string name="tv_perm_hint">Televizyonda bu seçenek yoksa bilgisayardan çalıştırın: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d öğe</item>
+        <item quantity="other">%d öğe</item>
+    </plurals>
 </resources>

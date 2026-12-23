@@ -1,5 +1,9 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.runtime.saveable.rememberSaveable
+import dev.ronova.gryphonis.ui.tv.usingRemote
+import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -193,6 +197,32 @@ fun BrowserScreen(vm: MainViewModel) {
             val target = (index - 2).coerceAtLeast(0)
             if (view.gridView) gridState.animateScrollToItem(target) else listState.animateScrollToItem(target)
         }
+    }
+
+    // Пульт: после перехода в папку и возврата назад фокус встаёт туда, где пользователь был
+    val remote = usingRemote()
+    val contentFocus = remember { FocusRequester() }
+    val itemFocus = remember { FocusRequester() }
+    var focusTarget by remember { mutableStateOf<String?>(null) }
+    var lastClicked by rememberSaveable { mutableStateOf<String?>(null) }
+    var previousDir by remember { mutableStateOf<String?>(null) }
+    val covered = vm.overlays.isNotEmpty() || vm.tutorialVisible
+    LaunchedEffect(remote, dir, loading, covered, view.gridView) {
+        if (!remote || loading || covered) return@LaunchedEffect
+        delay(250)
+        val here = dir?.path
+        val wanted = previousDir?.takeIf { File(it).parent == here }
+            ?: lastClicked?.takeIf { File(it).parent == here }
+        previousDir = here
+        val index = vm.displayed.value.indexOfFirst { it.path == wanted }
+        if (here != null && index >= 0) {
+            if (view.gridView) gridState.scrollToItem(index) else listState.scrollToItem((index - 2).coerceAtLeast(0))
+            focusTarget = wanted
+            delay(80)
+            if (runCatching { itemFocus.requestFocus() }.isSuccess) return@LaunchedEffect
+        }
+        focusTarget = null
+        runCatching { contentFocus.requestFocus() }
     }
 
     var menuOpen by remember { mutableStateOf(false) }
@@ -663,7 +693,7 @@ fun BrowserScreen(vm: MainViewModel) {
             PullToRefreshBox(
                 isRefreshing = refreshing,
                 onRefresh = { vm.pullRefresh() },
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier.weight(1f).fillMaxWidth().focusRequester(contentFocus).focusGroup(),
             ) {
                 AnimatedContent(
                     targetState = currentDirectory == null,
@@ -691,12 +721,16 @@ fun BrowserScreen(vm: MainViewModel) {
                     ) {
                         gridItems(items, key = { it.path }) { item ->
                             FileCell(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem()
+                                    .then(if (item.path == focusTarget) Modifier.focusRequester(itemFocus) else Modifier),
                                 item = item,
                                 selected = item.path in selected,
                                 highlighted = item.path == highlight,
                                 showThumb = settings.showThumbnails,
-                                onClick = { if (selectionMode) vm.toggleSelect(item) else vm.open(item) },
+                                onClick = {
+                                    lastClicked = item.path
+                                    if (selectionMode) vm.toggleSelect(item) else vm.open(item)
+                                },
                                 onLong = { vm.toggleSelect(item) },
                             )
                         }
@@ -705,7 +739,8 @@ fun BrowserScreen(vm: MainViewModel) {
                     LazyColumn(Modifier.fillMaxSize(), state = listState) {
                         items(items, key = { it.path }) { item ->
                             FileRow(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem()
+                                    .then(if (item.path == focusTarget) Modifier.focusRequester(itemFocus) else Modifier),
                                 item = item,
                                 selected = item.path in selected,
                                 highlighted = item.path == highlight,
@@ -713,7 +748,10 @@ fun BrowserScreen(vm: MainViewModel) {
                                 showThumb = settings.showThumbnails,
                                 showPath = searchOpen && recursive && query.isNotBlank(),
                                 baseDir = currentDirectory,
-                                onClick = { if (selectionMode) vm.toggleSelect(item) else vm.open(item) },
+                                onClick = {
+                                    lastClicked = item.path
+                                    if (selectionMode) vm.toggleSelect(item) else vm.open(item)
+                                },
                                 onLong = { vm.toggleSelect(item) },
                             )
                         }
@@ -929,7 +967,7 @@ private fun FileRow(
             .fillMaxWidth()
             .background(bg)
             .revealPulse(highlighted)
-            .combinedClickable(onClick = onClick, onLongClick = onLong)
+            .remoteCombinedClickable(onClick = onClick, onLongClick = onLong)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -991,7 +1029,7 @@ private fun FileCell(
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
             .revealPulse(highlighted)
-            .combinedClickable(onClick = onClick, onLongClick = onLong)
+            .remoteCombinedClickable(onClick = onClick, onLongClick = onLong)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

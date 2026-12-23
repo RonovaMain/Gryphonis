@@ -316,4 +316,13 @@
     <string name="leveling_hint">Вирівнює гучність між треками. «За кожним треком» підтягує всі треки до одного стандартного рівня, «За всім плейлистом» — до середнього рівня черги. Аналізуються лише файли на пристрої; треки, що грають потоком з архіву чи FTP, лишаються як є.</string>
     <string name="transfer_hide">У фоні</string>
     <string name="transfer_channel">Файлові операції</string>
+    <string name="ftp_storage">Який накопичувач відкрити</string>
+    <string name="ftp_err_storage">Цей накопичувач більше недоступний</string>
+    <string name="tv_perm_hint">Якщо на телевізорі немає такого перемикача, виконайте з комп’ютера: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d елемент</item>
+        <item quantity="few">%d елементи</item>
+        <item quantity="many">%d елементів</item>
+        <item quantity="other">%d елемента</item>
+    </plurals>
 </resources>

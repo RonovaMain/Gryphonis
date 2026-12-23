@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.screens
 
+import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -294,7 +295,7 @@ fun AnalyzerScreen(vm: MainViewModel, path: String, onBack: () -> Unit) {
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (isSel) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
-                                .combinedClickable(
+                                .remoteCombinedClickable(
                                     onClick = { if (anySelected) toggle(folder.absolutePath) else goInto(folder) },
                                     onLongClick = { toggle(folder.absolutePath) },
                                 )
@@ -342,7 +343,7 @@ fun AnalyzerScreen(vm: MainViewModel, path: String, onBack: () -> Unit) {
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (isSel) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
-                                .combinedClickable(
+                                .remoteCombinedClickable(
                                     onClick = { if (anySelected) toggle(item.path) else vm.openFile(item.file) },
                                     onLongClick = { toggle(item.path) },
                                 )

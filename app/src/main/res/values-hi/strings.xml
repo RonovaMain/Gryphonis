@@ -316,4 +316,11 @@
     <string name="leveling_hint">ट्रैकों के बीच आवाज़ का स्तर बराबर करता है। “हर ट्रैक अलग” सभी ट्रैकों को एक मानक स्तर पर लाता है, “पूरी प्लेलिस्ट” कतार के औसत स्तर पर। केवल डिवाइस की फ़ाइलों का विश्लेषण होता है; आर्काइव या FTP से स्ट्रीम होने वाले ट्रैक जैसे हैं वैसे रहते हैं।</string>
     <string name="transfer_hide">बैकग्राउंड में</string>
     <string name="transfer_channel">फ़ाइल कार्य</string>
+    <string name="ftp_storage">साझा किया जाने वाला स्टोरेज</string>
+    <string name="ftp_err_storage">यह स्टोरेज अब उपलब्ध नहीं है</string>
+    <string name="tv_perm_hint">अगर टीवी में यह स्विच नहीं है, तो कंप्यूटर से चलाएँ: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d आइटम</item>
+        <item quantity="other">%d आइटम</item>
+    </plurals>
 </resources>

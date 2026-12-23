@@ -316,4 +316,15 @@
     <string name="leveling_hint">يعادل مستوى الصوت بين المقاطع. «لكل مقطع على حدة» يوصل كل المقاطع إلى مستوى قياسي واحد، و«قائمة التشغيل كاملة» إلى المستوى المتوسط للقائمة. تُحلَّل فقط الملفات الموجودة على الجهاز؛ أما المقاطع المبثوثة من الأرشيف أو FTP فتبقى كما هي.</string>
     <string name="transfer_hide">في الخلفية</string>
     <string name="transfer_channel">عمليات الملفات</string>
+    <string name="ftp_storage">وحدة التخزين المشتركة</string>
+    <string name="ftp_err_storage">وحدة التخزين هذه لم تعد متاحة</string>
+    <string name="tv_perm_hint">إذا لم يوجد هذا الخيار في التلفاز، نفّذ من الحاسوب: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="zero">%d عنصر</item>
+        <item quantity="one">عنصر واحد (%d)</item>
+        <item quantity="two">عنصران (%d)</item>
+        <item quantity="few">%d عناصر</item>
+        <item quantity="many">%d عنصرًا</item>
+        <item quantity="other">%d عنصر</item>
+    </plurals>
 </resources>

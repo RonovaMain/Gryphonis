@@ -316,4 +316,11 @@
     <string name="leveling_hint">Gleicht die Lautstärke zwischen den Titeln an. „Pro Titel“ bringt alle Titel auf einen einheitlichen Pegel, „Ganze Wiedergabeliste“ auf den mittleren Pegel der Warteschlange. Analysiert werden nur Dateien auf dem Gerät; Titel, die aus Archiven oder per FTP gestreamt werden, bleiben unverändert.</string>
     <string name="transfer_hide">Im Hintergrund</string>
     <string name="transfer_channel">Dateivorgänge</string>
+    <string name="ftp_storage">Freigegebener Speicher</string>
+    <string name="ftp_err_storage">Dieser Speicher ist nicht mehr verfügbar</string>
+    <string name="tv_perm_hint">Fehlt dieser Schalter auf dem Fernseher, am Computer ausführen: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d Element</item>
+        <item quantity="other">%d Elemente</item>
+    </plurals>
 </resources>

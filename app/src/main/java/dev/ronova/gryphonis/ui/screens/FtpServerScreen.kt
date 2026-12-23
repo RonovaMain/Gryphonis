@@ -1,5 +1,7 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.FlowRow
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -84,6 +86,10 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
     var pass by remember { mutableStateOf(settings.ftpPassword) }
     var showPass by remember { mutableStateOf(false) }
     var localError by remember { mutableStateOf<String?>(null) }
+    val roots by vm.roots.collectAsStateWithLifecycle()
+    // выбранный накопитель; если его вынули — снова внутренняя память
+    val root = roots.firstOrNull { it.dir.path == settings.serverRoot } ?: roots.firstOrNull()
+    LaunchedEffect(Unit) { vm.refreshRoots() }
 
     val errPort = stringResource(R.string.ftp_err_port)
     val errUser = stringResource(R.string.ftp_err_user)
@@ -96,7 +102,7 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
         vm.setPref(Keys.FTP_USER, user.trim())
         vm.setPref(Keys.FTP_PASS, pass)
         FtpServerManager.clearError()
-        FtpServerService.start(ctx, port, user.trim(), pass, settings.ftpReadOnly, sftp)
+        FtpServerService.start(ctx, port, user.trim(), pass, settings.ftpReadOnly, sftp, root?.dir?.path)
     }
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { startNow() }
 
@@ -221,6 +227,18 @@ fun FtpServerScreen(vm: MainViewModel, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = if (useSftp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
             )
+            // ---- какой накопитель увидят клиенты
+            Text(stringResource(R.string.ftp_storage), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (r in roots) {
+                    FilterChip(
+                        selected = r.dir == root?.dir,
+                        onClick = { vm.setPref(Keys.SERVER_ROOT, r.dir.path) },
+                        enabled = !state.running,
+                        label = { Text(r.name) },
+                    )
+                }
+            }
             OutlinedTextField(
                 value = portText,
                 onValueChange = { portText = it.filter { c -> c.isDigit() }.take(5) },

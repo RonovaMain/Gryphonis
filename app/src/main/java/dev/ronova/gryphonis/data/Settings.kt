@@ -44,6 +44,8 @@ data class AppSettings(
     val ftpReadOnly: Boolean = false,
     /** Раздавать файлы по SFTP (шифрование) вместо FTP. */
     val serverSftp: Boolean = false,
+    /** Накопитель, открытый серверу FTP/SFTP; пусто — внутренняя память. */
+    val serverRoot: String = "",
     val sftpPort: Int = 2222,
     val remoteHost: String = "",
     val remotePort: Int = 21,
@@ -76,6 +78,7 @@ object Keys {
     val FTP_USER = stringPreferencesKey("ftp_user")
     val FTP_PASS = stringPreferencesKey("ftp_pass")
     val FTP_RO = booleanPreferencesKey("ftp_readonly")
+    val SERVER_ROOT = stringPreferencesKey("server_root")
     val SERVER_SFTP = booleanPreferencesKey("server_sftp")
     val SFTP_PORT = intPreferencesKey("sftp_port")
     val REMOTE_HOST = stringPreferencesKey("remote_host")
@@ -111,6 +114,7 @@ class SettingsRepository(private val context: Context) {
                 ftpPassword = p[Keys.FTP_PASS] ?: "",
                 ftpReadOnly = p[Keys.FTP_RO] ?: false,
                 serverSftp = p[Keys.SERVER_SFTP] ?: false,
+                serverRoot = p[Keys.SERVER_ROOT] ?: "",
                 sftpPort = p[Keys.SFTP_PORT] ?: 2222,
                 remoteHost = p[Keys.REMOTE_HOST] ?: "",
                 remotePort = p[Keys.REMOTE_PORT] ?: 21,

@@ -72,6 +72,8 @@ object StorageUtil {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             } catch (_: Exception) {
+                // на многих телевизорах такого экрана нет вовсе — подсказываем, что делать
+                android.widget.Toast.makeText(context, R.string.tv_perm_hint, android.widget.Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -91,30 +93,41 @@ object StorageUtil {
         val internal = internalRoot()
         val (t, f) = space(internal)
         result.add(StorageRoot(context.getString(R.string.internal_storage), internal, false, t, f))
-        val extra = ArrayList<File>()
+        val extra = LinkedHashMap<String, Pair<File, String?>>() // путь -> (папка, название от системы)
+        fun add(d: File?, name: String?) {
+            if (d == null || d == internal || d.absolutePath.startsWith("/storage/emulated")) return
+            if (!extra.containsKey(d.absolutePath)) extra[d.absolutePath] = d to name
+        }
+        // SD-карты, флешки и внешние диски, о которых знает система
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val sm = context.getSystemService(Context.STORAGE_SERVICE) as StorageManager
-                for (v in sm.storageVolumes) {
-                    val d = v.directory ?: continue
-                    if (!v.isPrimary && v.state == Environment.MEDIA_MOUNTED) extra.add(d)
+            val sm = context.getSystemService(Context.STORAGE_SERVICE) as StorageManager
+            for (v in sm.storageVolumes) {
+                if (v.isPrimary) continue
+                if (v.state != Environment.MEDIA_MOUNTED && v.state != Environment.MEDIA_MOUNTED_READ_ONLY) continue
+                val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    v.directory
+                } else {
+                    v.uuid?.let { File("/storage/$it") }?.takeIf { it.canRead() }
                 }
-            } else {
-                for (d in ContextCompat.getExternalFilesDirs(context, null)) {
-                    if (d == null) continue
-                    val p = d.absolutePath
-                    val idx = p.indexOf("/Android/data")
-                    if (idx > 0) {
-                        val root = File(p.substring(0, idx))
-                        if (root != internal) extra.add(root)
-                    }
-                }
+                add(dir, v.getDescription(context))
             }
         } catch (_: Exception) {
         }
-        for (d in extra) {
+        // запасные пути: некоторые прошивки (особенно ТВ-приставки) отдают не все тома
+        try {
+            for (d in ContextCompat.getExternalFilesDirs(context, null)) {
+                val p = d?.absolutePath ?: continue
+                val idx = p.indexOf("/Android/data")
+                if (idx > 0) add(File(p.substring(0, idx)).takeIf { it.canRead() }, null)
+            }
+            File("/storage").listFiles()?.forEach {
+                if (it.name != "emulated" && it.name != "self" && it.isDirectory && it.canRead()) add(it, null)
+            }
+        } catch (_: Exception) {
+        }
+        for ((d, name) in extra.values) {
             val (tt, ff) = space(d)
-            result.add(StorageRoot(context.getString(R.string.sd_card), d, true, tt, ff))
+            result.add(StorageRoot(name ?: context.getString(R.string.sd_card), d, true, tt, ff))
         }
         return result
     }

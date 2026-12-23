@@ -1,5 +1,8 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.ui.focus.focusRequester
+import dev.ronova.gryphonis.ui.tv.rememberRemoteFocus
+import dev.ronova.gryphonis.ui.tv.remoteClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -541,6 +544,7 @@ private fun SeekSection(seek: SeekState) {
 @Composable
 private fun Controls(playSize: Dp, sideIcon: Dp, toggleIcon: Dp) {
     val scheme = MaterialTheme.colorScheme
+    val playFocus = rememberRemoteFocus(Unit, delayMs = 300)
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -565,6 +569,7 @@ private fun Controls(playSize: Dp, sideIcon: Dp, toggleIcon: Dp) {
         Box(
             Modifier
                 .size(playSize)
+                .focusRequester(playFocus)
                 .clip(CircleShape)
                 .background(scheme.primary)
                 .clickable { MusicPlayer.togglePlay() },
@@ -624,6 +629,7 @@ private fun QueuePeek(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .remoteClickable { openState.value() }
             .pointerInput(Unit) {
                 val slop = viewConfiguration.touchSlop
                 val maxLift = 56.dp.toPx()

@@ -391,6 +391,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        getApplication<android.app.Application>().unregisterReceiver(mediaReceiver)
         observer?.stopWatching()
         observer = null
         super.onCleared()
@@ -424,6 +425,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
         }
     }
+
+    /** Вставили или вынули SD-карту / флешку / диск — список накопителей обновляется сразу. */
+    private val mediaReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+            refreshRoots()
+        }
+    }.also { receiver ->
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.content.Intent.ACTION_MEDIA_MOUNTED)
+            addAction(android.content.Intent.ACTION_MEDIA_UNMOUNTED)
+            addAction(android.content.Intent.ACTION_MEDIA_REMOVED)
+            addAction(android.content.Intent.ACTION_MEDIA_BAD_REMOVAL)
+            addDataScheme("file")
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            app, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    /** Показано ли сейчас обучение: тогда фокус пульта не должен уходить на экран под ним. */
+    var tutorialVisible by mutableStateOf(false)
 
     fun refreshRoots() {
         viewModelScope.launch {

@@ -316,4 +316,10 @@
     <string name="leveling_hint">曲ごとの音量差をならします。「曲ごと」はすべての曲を標準レベルに、「プレイリスト全体」はキューの平均レベルに合わせます。解析するのは端末内のファイルのみで、アーカイブや FTP からストリーム再生する曲はそのままです。</string>
     <string name="transfer_hide">バックグラウンドで</string>
     <string name="transfer_channel">ファイル操作</string>
+    <string name="ftp_storage">公開するストレージ</string>
+    <string name="ftp_err_storage">このストレージは使用できなくなりました</string>
+    <string name="tv_perm_hint">テレビにこのスイッチがない場合は、パソコンで実行してください: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="other">%d 件</item>
+    </plurals>
 </resources>

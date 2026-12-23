@@ -316,4 +316,10 @@
     <string name="leveling_hint">Menyeimbangkan volume antar lagu. “Per lagu” membawa semua lagu ke satu level standar, “Seluruh playlist” ke level rata-rata antrean. Hanya file di perangkat yang dianalisis; lagu yang diputar streaming dari arsip atau FTP tidak diubah.</string>
     <string name="transfer_hide">Di latar belakang</string>
     <string name="transfer_channel">Operasi file</string>
+    <string name="ftp_storage">Penyimpanan yang dibagikan</string>
+    <string name="ftp_err_storage">Penyimpanan ini tidak tersedia lagi</string>
+    <string name="tv_perm_hint">Jika TV tidak punya tombol ini, jalankan dari komputer: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="other">%d item</item>
+    </plurals>
 </resources>

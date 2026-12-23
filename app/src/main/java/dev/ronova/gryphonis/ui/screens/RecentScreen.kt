@@ -1,9 +1,23 @@
 package dev.ronova.gryphonis.ui.screens
 
+import android.text.format.DateUtils
+import android.text.format.DateFormat as DateFormatPattern
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.pluralStringResource
+import java.text.SimpleDateFormat
+import java.util.Locale
+import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +31,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -76,6 +91,7 @@ import java.util.Date
 import java.util.TimeZone
 
 private const val DAY_MS = 86_400_000L
+private const val HOUR_MS = 3_600_000L
 
 private val PERIOD_DAYS = intArrayOf(1, 3, 7, 30)
 
@@ -116,6 +132,8 @@ fun RecentScreen(vm: MainViewModel, onBack: () -> Unit) {
     var moreOpen by remember { mutableStateOf(false) }
     var deleteTargets by remember { mutableStateOf<List<File>?>(null) }
     var propsTarget by remember { mutableStateOf<FileItem?>(null) }
+    // раскрытые карточки: остаются раскрытыми после просмотра файла
+    var expanded by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
 
     LaunchedEffect(Unit) { vm.scanRecent() }
     // после удаления/переноса файлы пропадают из списка сразу, без нового долгого поиска
@@ -300,33 +318,68 @@ fun RecentScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                 } else {
                     val pool = remember(shown) { shown.map { it.item } }
-                    val groups = remember(shown) { shown.groupBy { dayIndex(it.appeared) }.toList() }
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        groups.forEach { (day, files) ->
-                            stickyHeader(key = "day:$day") {
-                                DayHeader(files.first().appeared, now)
-                            }
-                            items(files, key = { it.item.path }) { rf ->
-                                val isSel = rf.item.path in selected
-                                RecentRow(
-                                    modifier = Modifier.animateItem(),
-                                    recent = rf,
-                                    selected = isSel,
-                                    selectionMode = selectionMode,
-                                    showThumb = settings.showThumbnails,
+                    // одна карточка — файлы из одной папки за один день; порядок по самому свежему файлу
+                    val groups = remember(shown) {
+                        shown.groupBy { "${dayIndex(it.appeared)}:${it.item.file.parent.orEmpty()}" }.toList()
+                    }
+                    fun toggle(path: String) {
+                        selected = if (path in selected) selected - path else selected + path
+                    }
+                    fun tap(rf: RecentFile) {
+                        if (selectionMode) toggle(rf.item.path) else vm.openFrom(rf.item, pool)
+                    }
+                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                        groups.forEach { (key, files) ->
+                            val single = files.size == 1
+                            val open = !single && key in expanded
+                            item(key = "head:$key") {
+                                GroupHeader(
+                                    newest = files.first(),
+                                    count = files.size,
+                                    now = now,
                                     roots = roots,
+                                    open = open,
+                                    expandable = !single,
                                     onClick = {
-                                        if (selectionMode) {
-                                            selected = if (isSel) selected - rf.item.path else selected + rf.item.path
-                                        } else {
-                                            vm.openFrom(rf.item, pool)
+                                        when {
+                                            selectionMode && single -> toggle(files.first().item.path)
+                                            single -> vm.revealInFolder(files.first().item.file)
+                                            else -> expanded = ArrayList(if (open) expanded - key else expanded + key)
                                         }
                                     },
+                                    // долгое нажатие на заголовок — выбрать или снять всю группу
                                     onLong = {
-                                        selected = if (isSel) selected - rf.item.path else selected + rf.item.path
+                                        val paths = files.map { it.item.path }.toSet()
+                                        selected = if (selected.containsAll(paths)) selected - paths else selected + paths
                                     },
-                                    onReveal = { vm.revealInFolder(rf.item.file) },
                                 )
+                            }
+                            if (single || open) {
+                                itemsIndexed(files, key = { _, rf -> rf.item.path }) { i, rf ->
+                                    val isSel = rf.item.path in selected
+                                    RecentRow(
+                                        modifier = Modifier.animateItem().cardPart(last = i == files.lastIndex),
+                                        recent = rf,
+                                        selected = isSel,
+                                        selectionMode = selectionMode,
+                                        showThumb = settings.showThumbnails,
+                                        onClick = { tap(rf) },
+                                        onLong = { toggle(rf.item.path) },
+                                        onReveal = { vm.revealInFolder(rf.item.file) },
+                                    )
+                                }
+                            } else {
+                                item(key = "preview:$key") {
+                                    PreviewGrid(
+                                        modifier = Modifier.animateItem().cardPart(last = true),
+                                        files = files,
+                                        selected = selected,
+                                        showThumb = settings.showThumbnails,
+                                        onClick = { tap(it) },
+                                        onLong = { toggle(it.item.path) },
+                                        onMore = { expanded = ArrayList(expanded + key) },
+                                    )
+                                }
                             }
                         }
                     }
@@ -352,22 +405,151 @@ fun RecentScreen(vm: MainViewModel, onBack: () -> Unit) {
 
 // ---------------------------------------------------------------------- parts
 
+/** Кусок общей карточки: карточка собирается из отдельных элементов списка, чтобы большие группы не тормозили. */
 @Composable
-private fun DayHeader(appeared: Long, now: Long) {
-    val label = when (dayIndex(now) - dayIndex(appeared)) {
-        0L -> stringResource(R.string.recent_today)
-        1L -> stringResource(R.string.recent_yesterday)
-        else -> remember(appeared) { DateFormat.getDateInstance(DateFormat.LONG).format(Date(appeared)) }
+private fun Modifier.cardPart(first: Boolean = false, last: Boolean = false): Modifier {
+    val top = if (first) 22.dp else 0.dp
+    val bottom = if (last) 22.dp else 0.dp
+    return this
+        .fillMaxWidth()
+        .padding(start = 12.dp, end = 12.dp, top = if (first) 10.dp else 0.dp)
+        .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+}
+
+/** Заголовок карточки: «Папка | когда» и число файлов. */
+@Composable
+private fun GroupHeader(
+    newest: RecentFile,
+    count: Int,
+    now: Long,
+    roots: List<StorageRoot>,
+    open: Boolean,
+    expandable: Boolean,
+    onClick: () -> Unit,
+    onLong: () -> Unit,
+) {
+    val dir = newest.item.file.parentFile
+    val folder = roots.firstOrNull { it.dir == dir }?.name ?: dir?.name.orEmpty()
+    val age = now - newest.appeared
+    val whenText = when {
+        // свежее — «10 минут назад»
+        age in 0 until HOUR_MS -> DateUtils.getRelativeTimeSpanString(newest.appeared, now, DateUtils.MINUTE_IN_MILLIS).toString()
+        dayIndex(now) == dayIndex(newest.appeared) -> stringResource(R.string.recent_today)
+        dayIndex(now) - dayIndex(newest.appeared) == 1L -> stringResource(R.string.recent_yesterday)
+        else -> remember(newest.appeared) {
+            SimpleDateFormat(DateFormatPattern.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())
+                .format(Date(newest.appeared))
+        }
     }
-    Text(
-        label,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+    val turn by animateFloatAsState(if (open) 90f else 0f, label = "chevron")
+    Row(
+        Modifier
+            .cardPart(first = true)
+            .remoteCombinedClickable(onClick = onClick, onLongClick = onLong)
+            .padding(start = 16.dp, end = 10.dp, top = 14.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "$folder  |  $whenText",
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            pluralStringResource(R.plurals.recent_items, count, count),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Icon(
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.graphicsLayer { rotationZ = if (expandable) turn else 0f },
+        )
+    }
+}
+
+/** Свёрнутая карточка: миниатюры (не больше двух рядов), на последней — «+N» для остальных. */
+@Composable
+private fun PreviewGrid(
+    modifier: Modifier,
+    files: List<RecentFile>,
+    selected: Set<String>,
+    showThumb: Boolean,
+    onClick: (RecentFile) -> Unit,
+    onLong: (RecentFile) -> Unit,
+    onMore: () -> Unit,
+) {
+    BoxWithConstraints(modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+        val columns = (maxWidth / 80.dp).toInt().coerceIn(3, 10)
+        val limit = columns * 2
+        val visible = files.take(limit)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            visible.chunked(columns).forEachIndexed { row, chunk ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    chunk.forEachIndexed { col, rf ->
+                        val hidden = if (row * columns + col == limit - 1) files.size - limit else 0
+                        PreviewCell(
+                            modifier = Modifier.weight(1f),
+                            item = rf.item,
+                            selected = rf.item.path in selected,
+                            more = hidden,
+                            showThumb = showThumb,
+                            onClick = { if (hidden > 0) onMore() else onClick(rf) },
+                            onLong = { onLong(rf) },
+                        )
+                    }
+                    repeat(columns - chunk.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewCell(
+    modifier: Modifier,
+    item: FileItem,
+    selected: Boolean,
+    more: Int,
+    showThumb: Boolean,
+    onClick: () -> Unit,
+    onLong: () -> Unit,
+) {
+    // у фото миниатюра говорит сама за себя, остальным файлам нужна подпись с именем
+    val named = item.kind != FileKind.IMAGE || !showThumb
+    Column(
+        modifier
+            .clip(RoundedCornerShape(12.dp))
+            .remoteCombinedClickable(onClick = onClick, onLongClick = onLong),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+            FileThumb(item, showThumb, Modifier.fillMaxSize())
+            if (more > 0) {
+                Box(
+                    Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(alpha = 0.6f)),
+                    contentAlignment = Alignment.Center,
+                ) { Text("+${more + 1}", color = Color.White, style = MaterialTheme.typography.titleMedium) }
+            }
+            if (selected) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)))
+                Checkbox(checked = true, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
+            }
+        }
+        if (named) {
+            Text(
+                item.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -378,7 +560,6 @@ private fun RecentRow(
     selected: Boolean,
     selectionMode: Boolean,
     showThumb: Boolean,
-    roots: List<StorageRoot>,
     onClick: () -> Unit,
     onLong: () -> Unit,
     onReveal: () -> Unit,
@@ -387,12 +568,11 @@ private fun RecentRow(
     val item = recent.item
     val np = if (item.kind == FileKind.AUDIO) nowPlayingOf(item.path) else NowPlaying.NONE
     val time = remember(recent.appeared) { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(recent.appeared)) }
-    val folderLabel = remember(item.path, roots) { shortFolder(item.file.parentFile, roots) }
     Row(
         modifier
             .fillMaxWidth()
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent)
-            .combinedClickable(onClick = onClick, onLongClick = onLong)
+            .remoteCombinedClickable(onClick = onClick, onLongClick = onLong)
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -414,13 +594,6 @@ private fun RecentRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                folderLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
         }
         if (selectionMode) {
             Checkbox(checked = selected, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
@@ -438,12 +611,3 @@ private fun RecentRow(
 
 /** Номер календарного дня (в часовом поясе устройства): по нему файлы группируются под заголовки «Сегодня», «Вчера»... */
 private fun dayIndex(ms: Long): Long = (ms + TimeZone.getDefault().getOffset(ms)) / DAY_MS
-
-/** Папка файла без начала пути накопителя: «Download/Telegram» вместо «/storage/emulated/0/Download/Telegram». */
-private fun shortFolder(dir: File?, roots: List<StorageRoot>): String {
-    if (dir == null) return ""
-    val root = roots.firstOrNull { dir.path == it.dir.path || dir.path.startsWith(it.dir.path + "/") }
-    if (root == null) return dir.path
-    val rel = dir.relativeTo(root.dir).path
-    return if (rel.isEmpty()) root.name else rel
-}

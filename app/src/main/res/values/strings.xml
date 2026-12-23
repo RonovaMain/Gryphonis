@@ -316,4 +316,11 @@
     <string name="leveling_hint">Evens out loudness between tracks. “Each track” brings all tracks to one standard level, “Whole playlist” to the average level of the queue. Only files on the device are analyzed; tracks streamed from archives or FTP stay as they are.</string>
     <string name="transfer_hide">In background</string>
     <string name="transfer_channel">File operations</string>
+    <string name="ftp_storage">Folder shown to clients</string>
+    <string name="ftp_err_storage">This storage is no longer available</string>
+    <string name="tv_perm_hint">On a TV without this switch, run from a computer: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
 </resources>

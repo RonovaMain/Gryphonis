@@ -316,4 +316,13 @@
     <string name="leveling_hint">Выравнивает громкость между треками. «По каждому треку» подтягивает все треки к одному стандартному уровню, «По всему плейлисту» — к среднему уровню очереди. Анализируются только файлы на устройстве; треки, которые играют потоком из архива или с FTP, остаются как есть.</string>
     <string name="transfer_hide">В фоне</string>
     <string name="transfer_channel">Файловые операции</string>
+    <string name="ftp_storage">Какой накопитель открыть</string>
+    <string name="ftp_err_storage">Этот накопитель больше недоступен</string>
+    <string name="tv_perm_hint">Если на телевизоре нет такого переключателя, выполните с компьютера: adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d элемент</item>
+        <item quantity="few">%d элемента</item>
+        <item quantity="many">%d элементов</item>
+        <item quantity="other">%d элемента</item>
+    </plurals>
 </resources>

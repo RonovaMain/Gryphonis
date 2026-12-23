@@ -1,5 +1,7 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.ui.focus.focusRequester
+import dev.ronova.gryphonis.ui.tv.rememberRemoteFocus
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -135,6 +137,8 @@ fun OnboardingHost(vm: MainViewModel) {
     val autoShow = ob.ready && ob.status == OnboardingStatus.PENDING && vm.hasAccess && !vm.tutorialClosed
     val visible = vm.tutorialReplay || autoShow
 
+    LaunchedEffect(visible) { vm.tutorialVisible = visible }
+
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(tween(280)) + scaleIn(tween(280, easing = FastOutSlowInEasing), initialScale = 0.96f),
@@ -156,6 +160,7 @@ private fun OnboardingScreen(vm: MainViewModel, startPage: Int, replay: Boolean)
     val pager = rememberPagerState(initialPage = startPage.coerceIn(0, tips.lastIndex)) { tips.size }
     val page = pager.currentPage
     val last = page == tips.lastIndex
+    val nextFocus = rememberRemoteFocus(Unit, delayMs = 350)
 
     // запоминаем страницу: если приложение закроют, обучение продолжится с неё
     LaunchedEffect(pager, replay) {
@@ -208,7 +213,7 @@ private fun OnboardingScreen(vm: MainViewModel, startPage: Int, replay: Boolean)
                 }
                 Dots(tips.size, page)
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    Button(onClick = {
+                    Button(modifier = Modifier.focusRequester(nextFocus), onClick = {
                         if (last) vm.finishTutorial(true) else scope.launch { pager.animateScrollToPage(page + 1) }
                     }) {
                         Text(stringResource(if (last) R.string.ob_done else R.string.ob_next))

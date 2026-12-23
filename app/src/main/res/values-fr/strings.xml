@@ -316,4 +316,12 @@
     <string name="leveling_hint">Uniformise le volume entre les titres. « Titre par titre » ramène tous les titres à un niveau standard, « Toute la playlist » au niveau moyen de la file. Seuls les fichiers de l’appareil sont analysés ; les titres lus en flux depuis une archive ou un FTP restent inchangés.</string>
     <string name="transfer_hide">En arrière-plan</string>
     <string name="transfer_channel">Opérations sur les fichiers</string>
+    <string name="ftp_storage">Stockage partagé</string>
+    <string name="ftp_err_storage">Ce stockage n’est plus disponible</string>
+    <string name="tv_perm_hint">Si le téléviseur n’a pas cet interrupteur, lancez depuis un ordinateur : adb shell appops set --uid dev.ronova.gryphonis MANAGE_EXTERNAL_STORAGE allow</string>
+    <plurals name="recent_items">
+        <item quantity="one">%d élément</item>
+        <item quantity="many">%d éléments</item>
+        <item quantity="other">%d éléments</item>
+    </plurals>
 </resources>

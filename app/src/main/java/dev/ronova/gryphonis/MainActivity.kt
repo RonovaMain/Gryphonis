@@ -1,5 +1,7 @@
 package dev.ronova.gryphonis
 
+import android.view.KeyEvent
+import dev.ronova.gryphonis.ui.tv.RemoteHighlight
 import dev.ronova.gryphonis.appearance.AppIconSync
 import dev.ronova.gryphonis.appearance.rememberLook
 import android.graphics.Color as AndroidColor
@@ -53,9 +55,25 @@ class MainActivity : FragmentActivity() {
                 onDispose { }
             }
             GryphonisTheme(darkTheme = dark, dynamicColor = settings.dynamicColor, palette = settings.palette, amoled = look.amoled) {
-                GryphonisRoot(vm)
+                RemoteHighlight { GryphonisRoot(vm) }
             }
         }
+    }
+
+    /** Кнопки геймпада → привычные кнопки пульта: A — «ОК», B — «назад», X/Y/Start — «меню». */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val mapped = when (event.keyCode) {
+            KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_DPAD_CENTER
+            KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_BACK
+            KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_START -> KeyEvent.KEYCODE_MENU
+            else -> return super.dispatchKeyEvent(event)
+        }
+        return super.dispatchKeyEvent(
+            KeyEvent(
+                event.downTime, event.eventTime, event.action, mapped, event.repeatCount,
+                event.metaState, event.deviceId, event.scanCode, event.flags, event.source,
+            )
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
