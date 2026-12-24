@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.media
 
+import android.os.Build
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -32,25 +33,34 @@ object Thumbnails {
 
     private const val COVER_PX = 160
     private const val ICON_PX = 128
+    private const val VIDEO_PX = 320 // как у миниатюр в сейфе
     private const val MAX_BUNDLE_APK_BYTES = 120L * 1024 * 1024
     private const val DISK_LIMIT = 8L * 1024 * 1024
     private const val DISK_TRIM_TO = 5L * 1024 * 1024
 
     private class Entry(val bitmap: ImageBitmap?)
 
-    private val memory = object : LruCache<String, Entry>(16 * 1024 * 1024) {
+    private val memory = object : LruCache<String, Entry>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Entry): Int =
             (value.bitmap?.let { it.width * it.height * 4 } ?: 0) + 64
     }
 
     private val gate = Semaphore(3)
+    // кадры из видео читаются дольше, поэтому у них своя очередь: обложки и иконки их не ждут
+    private val videoGate = Semaphore(2)
 
     private fun audioKey(item: FileItem) = "a:${item.path}:${item.modified}:${item.size}"
     private fun apkKey(item: FileItem) = "p:${item.path}:${item.modified}:${item.size}"
 
+    private fun videoKey(item: FileItem) = "v:${item.path}:${item.modified}:${item.size}"
+
     /** То, что уже есть в памяти (без чтения диска) — чтобы при прокрутке не мигали заглушки. */
     fun peekAudio(item: FileItem): ImageBitmap? = memory.get(audioKey(item))?.bitmap
     fun peekApk(item: FileItem): ImageBitmap? = memory.get(apkKey(item))?.bitmap
+    fun peekVideo(item: FileItem): ImageBitmap? = memory.get(videoKey(item))?.bitmap
+
+    suspend fun video(item: FileItem): ImageBitmap? =
+        load(videoKey(item), videoGate) { loadVideoFrame(item.file)?.asImageBitmap() }
 
     suspend fun audio(item: FileItem): ImageBitmap? =
         load(audioKey(item)) { loadAudioCover(item.file)?.asImageBitmap() }
@@ -60,10 +70,10 @@ object Thumbnails {
         return load(apkKey(item)) { loadApkIcon(app, item.file)?.asImageBitmap() }
     }
 
-    private suspend fun load(key: String, block: () -> ImageBitmap?): ImageBitmap? {
+    private suspend fun load(key: String, queue: Semaphore = gate, block: () -> ImageBitmap?): ImageBitmap? {
         memory.get(key)?.let { return it.bitmap }
         // место в очереди ждём «отменяемо»: если строка уже прокручена, она просто не дойдёт до чтения
-        return gate.withPermit {
+        return queue.withPermit {
             withContext(Dispatchers.IO) {
                 memory.get(key)?.let { return@withContext it.bitmap }
                 val bmp = try {
@@ -76,6 +86,27 @@ object Thumbnails {
                 // кладём в кэш внутри этого блока: если строку успели убрать с экрана, результат не пропадёт
                 memory.put(key, Entry(bmp))
                 bmp
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ кадры из видео
+
+    private fun loadVideoFrame(file: File): Bitmap? {
+        val r = MediaMetadataRetriever()
+        return try {
+            r.setDataSource(file.absolutePath)
+            if (Build.VERSION.SDK_INT >= 27) {
+                r.getScaledFrameAtTime(-1, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, VIDEO_PX, VIDEO_PX)
+            } else {
+                r.frameAtTime?.let {
+                    Bitmap.createScaledBitmap(it, VIDEO_PX, maxOf(1, VIDEO_PX * it.height / it.width), true)
+                }
+            }
+        } finally {
+            try {
+                r.release()
+            } catch (_: Exception) {
             }
         }
     }

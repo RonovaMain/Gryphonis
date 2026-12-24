@@ -1,5 +1,6 @@
 package dev.ronova.gryphonis.ui.components
 
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -142,14 +143,15 @@ fun FileThumb(item: FileItem, showThumbnail: Boolean, modifier: Modifier = Modif
         FolderIcon(modifier.then(faded))
     } else {
         val ctx = LocalContext.current
-        val hasPicture = item.kind == FileKind.AUDIO || item.kind == FileKind.APK
-        // Обложка трека / иконка приложения: сначала берём из памяти (без мигания), остальное грузится в фоне
+        val hasPicture = item.kind == FileKind.AUDIO || item.kind == FileKind.APK || item.kind == FileKind.VIDEO
+        // Обложка трека / иконка приложения / кадр из видео: сначала берём из памяти (без мигания), остальное грузится в фоне
         var picture by remember(item.path, item.modified, showThumbnail) {
             mutableStateOf<ImageBitmap?>(
                 if (!showThumbnail) null
                 else when (item.kind) {
                     FileKind.AUDIO -> Thumbnails.peekAudio(item)
                     FileKind.APK -> Thumbnails.peekApk(item)
+                    FileKind.VIDEO -> Thumbnails.peekVideo(item)
                     else -> null
                 }
             )
@@ -157,7 +159,11 @@ fun FileThumb(item: FileItem, showThumbnail: Boolean, modifier: Modifier = Modif
         if (showThumbnail && hasPicture) {
             LaunchedEffect(item.path, item.modified, item.size) {
                 if (picture == null) {
-                    picture = if (item.kind == FileKind.AUDIO) Thumbnails.audio(item) else Thumbnails.apk(ctx, item)
+                    picture = when (item.kind) {
+                        FileKind.AUDIO -> Thumbnails.audio(item)
+                        FileKind.VIDEO -> Thumbnails.video(item)
+                        else -> Thumbnails.apk(ctx, item)
+                    }
                 }
             }
         }
@@ -185,6 +191,15 @@ fun FileThumb(item: FileItem, showThumbnail: Boolean, modifier: Modifier = Modif
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
+            }
+            // значок поверх кадра, чтобы видео не путалось с фото
+            if (item.kind == FileKind.VIDEO && picture != null) {
+                Icon(
+                    Icons.Rounded.PlayCircle,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.align(Alignment.Center).fillMaxSize(0.45f),
+                )
             }
             if (item.kind == FileKind.AUDIO) NowPlayingOverlay(nowPlayingOf(item.path))
         }

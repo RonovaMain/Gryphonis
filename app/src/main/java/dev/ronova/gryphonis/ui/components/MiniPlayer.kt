@@ -1,5 +1,14 @@
 package dev.ronova.gryphonis.ui.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,7 +60,7 @@ import dev.ronova.gryphonis.ui.theme.GryphSky
 import kotlinx.coroutines.delay
 import java.io.File
 
-/** Компактный плеер внизу экрана: открывается по нажатию, музыка при этом не прерывается. */
+/** Компактный плеер внизу экрана: открывается нажатием или свайпом вверх, музыка при этом не прерывается. */
 @Composable
 fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     var position by remember { mutableLongStateOf(0L) }
@@ -74,9 +83,24 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val duration = MusicPlayer.durationMs
     val fraction = if (duration > 0) (position.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
 
+    // свайп вверх открывает плеер; панель немного тянется за пальцем
+    var lift by remember { mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
+    val maxLift = with(density) { 56.dp.toPx() }
+    val openAt = with(density) { 28.dp.toPx() }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer { translationY = lift }
+            .draggable(
+                state = rememberDraggableState { lift = (lift + it).coerceIn(-maxLift, 0f) },
+                orientation = Orientation.Vertical,
+                onDragStopped = { velocity ->
+                    if (lift < -openAt || (lift < 0f && velocity < -900f)) onOpen()
+                    animate(lift, 0f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) { v, _ -> lift = v }
+                },
+            )
             .clickable(onClick = onOpen),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
