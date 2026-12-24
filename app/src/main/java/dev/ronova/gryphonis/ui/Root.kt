@@ -11,9 +11,7 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -103,10 +101,9 @@ import dev.ronova.gryphonis.ui.screens.TrashScreen
 import dev.ronova.gryphonis.ui.screens.VideoPlayerScreen
 import dev.ronova.gryphonis.util.StorageUtil
 
-private data class OverlayState(val screen: Screen?, val depth: Int)
 
 /** Полноэкранные просмотрщики контента: мини-плеер поверх них не нужен. */
-private fun Screen?.isViewer(): Boolean =
+internal fun Screen?.isViewer(): Boolean =
     this is Screen.Image || this is Screen.VaultMedia || this is Screen.Video || this is Screen.Text || this is Screen.Audio
 
 /** Возвращает функцию, которая запрашивает доступ к файлам (экран настроек на Android 11+). */
@@ -213,35 +210,12 @@ fun GryphonisRoot(vm: MainViewModel) {
                 } else {
                     Box(Modifier.fillMaxSize().focusBlocked(vm.overlays.isNotEmpty())) { BrowserScreen(vm) }
                     BackHandler(enabled = vm.overlays.isNotEmpty()) { vm.pop() }
-                    // Экраны поверх проводника выезжают справа и уходят обратно плавно
-                    AnimatedContent(
-                        targetState = OverlayState(vm.overlays.lastOrNull(), vm.overlays.size),
-                        transitionSpec = {
-                            if (targetState.depth >= initialState.depth) {
-                                ContentTransform(
-                                    targetContentEnter = slideInHorizontally(tween(300, easing = FastOutSlowInEasing)) { it / 5 } +
-                                        fadeIn(tween(240)),
-                                    initialContentExit = ExitTransition.None,
-                                    targetContentZIndex = 1f,
-                                    sizeTransform = null,
-                                )
-                            } else {
-                                ContentTransform(
-                                    targetContentEnter = EnterTransition.None,
-                                    initialContentExit = slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it / 5 } +
-                                        fadeOut(tween(220)),
-                                    targetContentZIndex = -1f,
-                                    sizeTransform = null,
-                                )
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                        label = "overlay",
-                    ) { state ->
-                        val screen = state.screen
-                        if (screen != null) stateHolder.SaveableStateProvider("${state.depth - 1}:${screen.hashCode()}") {
-                          val screenFocus = rememberRemoteFocus(screen, delayMs = 100, enabled = !vm.tutorialVisible)
-                          Box(Modifier.fillMaxSize().pointerInput(Unit) {}.focusRequester(screenFocus).focusGroup()) {
+                    OverlayStack(vm.overlays, stateHolder) { screen, isTop ->
+                          val screenFocus = rememberRemoteFocus(screen, delayMs = 100, enabled = isTop && !vm.tutorialVisible)
+                          Box(
+                              Modifier.fillMaxSize().pointerInput(Unit) {}.focusBlocked(!isTop)
+                                  .focusRequester(screenFocus).focusGroup()
+                          ) {
                             when (screen) {
                                 is Screen.Settings -> SettingsScreen(vm, onBack = { vm.pop() })
                                 is Screen.Vault -> VaultHomeScreen(vm)
@@ -284,7 +258,6 @@ fun GryphonisRoot(vm: MainViewModel) {
                                 )
                             }
                           }
-                        }
                     }
                 }
 

@@ -1,8 +1,33 @@
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.ui.focus.FocusRequester
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import dev.ronova.gryphonis.ui.tv.focusBlocked
+import dev.ronova.gryphonis.ui.tv.usingRemote
 import androidx.compose.ui.focus.focusRequester
 import dev.ronova.gryphonis.ui.tv.rememberRemoteFocus
-import dev.ronova.gryphonis.ui.tv.remoteClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -140,7 +165,9 @@ fun AudioPlayerScreen(
     trashDays: Int = 30,
     onDelete: (File, Boolean) -> Unit = { _, _ -> },
 ) {
-    var showQueue by remember { mutableStateOf(false) }
+    // насколько вытянута очередь: 0 — видна только полоса внизу, 1 — открыта целиком
+    val queuePull = rememberSaveable { mutableFloatStateOf(0f) }
+    val queueOpen by remember { derivedStateOf { queuePull.floatValue > 0f } }
     var confirmDelete by remember { mutableStateOf(false) }
     var seen by remember { mutableStateOf(false) }
 
@@ -201,7 +228,8 @@ fun AudioPlayerScreen(
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
     // Смахивание плеера сверху вниз закрывает (сворачивает) его: экран едет за пальцем, а если отпустить
     // раньше времени, плавно возвращается — можно передумать.
-    DragDismissBox(onDismiss = onBack) {
+    // пока очередь вытянута, свайп вниз относится к ней, а не к плееру
+    DragDismissBox(onDismiss = onBack, enabled = !queueOpen) {
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
@@ -217,7 +245,8 @@ fun AudioPlayerScreen(
     ) {
         val screenHeight = maxHeight
         val landscape = maxWidth > screenHeight
-        Column(Modifier.fillMaxSize()) {
+        val peek = QUEUE_HEADER + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        Column(Modifier.fillMaxSize().focusBlocked(queueOpen)) {
             // сверху и по бокам учитываем системные вырезы, а снизу полоса «Очередь» сама уходит под навигацию
             Box(
                 Modifier
@@ -250,13 +279,12 @@ fun AudioPlayerScreen(
                     )
                 }
             }
-            QueuePeek(onOpen = { showQueue = true })
+            Spacer(Modifier.height(peek))
         }
+        QueuePanel(pull = queuePull, screenHeight = screenHeight, peek = peek)
     }
     }
     }
-
-    if (showQueue) QueueSheet(onDismiss = { showQueue = false })
 
     val toDelete = revealFile
     if (confirmDelete && toDelete != null) {
@@ -614,107 +642,169 @@ private fun ToggleButton(active: Boolean, onClick: () -> Unit, content: @Composa
     ) { content() }
 }
 
+// ------------------------------------------------------------------ очередь
+
+/** Высота «шапки» очереди: ручка и строка заголовка. */
+private val QUEUE_HEADER = 68.dp
+
 /**
- * Полоса «Очередь» внизу плеера: вместо отдельной кнопки и счётчика треков. Нажатие открывает очередь,
- * а если потянуть полосу вверх, она вытягивается под пальцем и очередь выезжает.
+ * Очередь — одна панель: полоса внизу плеера и есть её верхний край. Панель идёт за пальцем на всю высоту,
+ * а отпущенная доезжает вверх или вниз с той скоростью, с которой её бросили. Нажатие открывает и закрывает.
  */
 @Composable
-private fun QueuePeek(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+private fun BoxScope.QueuePanel(pull: MutableFloatState, screenHeight: Dp, peek: Dp) {
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    var lift by remember { mutableFloatStateOf(0f) }
-    val openState = rememberUpdatedState(onOpen)
+    val remote = usingRemote()
+    val top = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding() + 8.dp
+    val closedY = with(density) { (screenHeight - peek).toPx() }
+    val openY = with(density) { top.toPx() }
+    val range = (closedY - openY).coerceAtLeast(1f)
+    val rangeState = rememberUpdatedState(range)
+    var job by remember { mutableStateOf<Job?>(null) }
+    val visible by remember { derivedStateOf { pull.floatValue > 0f } }
+    val showControls by remember { derivedStateOf { pull.floatValue > 0.5f } }
 
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .remoteClickable { openState.value() }
-            .pointerInput(Unit) {
-                val slop = viewConfiguration.touchSlop
-                val maxLift = 56.dp.toPx()
-                val openAt = 40.dp.toPx()
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    var dx = 0f
-                    var dy = 0f
-                    var dragging = false
-                    var other = false
-                    var opened = false
-                    do {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (change.isConsumed) {
-                            other = true
-                        } else if (!other) {
-                            val d = change.positionChange()
-                            dx += d.x
-                            dy += d.y
-                            if (!dragging) {
-                                if (dy < -slop && abs(dy) > abs(dx)) {
-                                    dragging = true
-                                } else if (abs(dy) > slop || abs(dx) > slop) {
-                                    other = true // вниз или вбок: это не наш жест
-                                }
-                            }
-                            if (dragging) {
-                                change.consume()
-                                lift = (-dy).coerceIn(0f, maxLift)
-                                if (lift >= openAt) {
-                                    opened = true
-                                    openState.value()
-                                    break
-                                }
-                            }
-                        }
-                    } while (event.changes.any { it.pressed })
-                    if (lift > 0f || opened) {
-                        val from = lift
-                        scope.launch { animate(from, 0f, animationSpec = tween(220)) { v, _ -> lift = v } }
-                    } else if (!dragging && !other) {
-                        openState.value()
-                    }
+    fun dragBy(dy: Float) {
+        job?.cancel()
+        pull.floatValue = (pull.floatValue - dy / rangeState.value).coerceIn(0f, 1f)
+    }
+
+    fun animateTo(target: Float, velocity: Float = 0f) {
+        job?.cancel()
+        job = scope.launch {
+            animate(
+                initialValue = pull.floatValue,
+                targetValue = target,
+                initialVelocity = velocity,
+                animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.001f),
+            ) { v, _ -> pull.floatValue = v.coerceIn(0f, 1f) }
+        }
+    }
+
+    /** [velocityY] — пикселей в секунду, вниз положительная. */
+    fun settle(velocityY: Float) {
+        val target = when {
+            velocityY < -600f -> 1f
+            velocityY > 600f -> 0f
+            pull.floatValue > 0.5f -> 1f
+            else -> 0f
+        }
+        animateTo(target, -velocityY / rangeState.value)
+    }
+
+    // после поворота экрана панель не должна застыть на полпути
+    LaunchedEffect(Unit) {
+        if (pull.floatValue > 0f && pull.floatValue < 1f) settle(0f)
+    }
+    BackHandler(enabled = visible) { animateTo(0f) }
+
+    // список, прокрученный до начала, тянет панель вниз за собой
+    val nested = remember(remote) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (remote || source != NestedScrollSource.UserInput) return Offset.Zero
+                if (available.y < 0f && pull.floatValue < 1f) {
+                    dragBy(available.y)
+                    return Offset(0f, available.y)
                 }
-            },
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (remote || source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+                dragBy(available.y)
+                return Offset(0f, available.y)
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (pull.floatValue >= 1f) return Velocity.Zero
+                settle(available.y)
+                return available
+            }
+        }
+    }
+
+    // затемнение плеера под панелью
+    if (visible) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer { alpha = pull.floatValue }
+                .background(Color.Black.copy(alpha = 0.45f))
+                .pointerInput(Unit) { detectTapGestures { animateTo(0f) } }
+        )
+    }
+
+    // пульт: фокус переезжает на заголовок очереди при открытии и после закрытия
+    val headerFocus = remember { FocusRequester() }
+    var wasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(visible, remote) {
+        val move = remote && (visible || wasOpen)
+        if (visible) wasOpen = true
+        if (move) {
+            delay(350)
+            runCatching { headerFocus.requestFocus() }
+        }
+    }
+    Surface(
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .offset { IntOffset(0, (closedY - range * pull.floatValue).roundToInt()) }
+            .widthIn(max = 640.dp)
+            .fillMaxWidth()
+            .height(screenHeight - top),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         color = scheme.surfaceContainerHigh,
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(top = 8.dp, bottom = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // при вытягивании полоса растёт вверх под пальцем
-            Spacer(Modifier.height(with(density) { lift.toDp() }))
-            Box(
+        Column(Modifier.fillMaxSize()) {
+            Column(
                 Modifier
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(scheme.onSurfaceVariant.copy(alpha = 0.5f))
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.queue),
-                style = MaterialTheme.typography.titleSmall,
-                color = scheme.onSurface,
-            )
+                    .fillMaxWidth()
+                    .height(QUEUE_HEADER)
+                    .draggable(
+                        state = rememberDraggableState { dragBy(it) },
+                        orientation = Orientation.Vertical,
+                        onDragStopped = { settle(it) },
+                    )
+                    .focusRequester(headerFocus)
+                    .clickable { animateTo(if (pull.floatValue > 0.5f) 0f else 1f) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    Modifier
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(CircleShape)
+                        .background(scheme.onSurfaceVariant.copy(alpha = 0.5f))
+                )
+                // подпись «Очередь» по мере вытягивания перетекает в заголовок со счётчиком
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    if (!showControls) {
+                        Text(
+                            stringResource(R.string.queue),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = scheme.onSurface,
+                            modifier = Modifier.graphicsLayer { alpha = (1f - pull.floatValue * 2f).coerceIn(0f, 1f) },
+                        )
+                    } else {
+                        Box(Modifier.graphicsLayer { alpha = (pull.floatValue * 2f - 1f).coerceIn(0f, 1f) }) { QueueHeader() }
+                    }
+                }
+            }
+            if (visible) QueueList(Modifier.weight(1f).nestedScroll(nested))
         }
     }
 }
 
-// ------------------------------------------------------------------ очередь
-
 /**
- * Очередь. Шторка открывается наполовину, а при прокрутке списка вверх растягивается на весь экран.
  * Очередь — это и есть порядок воспроизведения: при включённом Shuffle здесь видно перетасованный порядок.
  * Строки можно перетаскивать за «ручку» справа: так выбирается, какой трек будет следующим.
  */
 @Composable
-private fun QueueSheet(onDismiss: () -> Unit) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+private fun QueueList(modifier: Modifier) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = (MusicPlayer.index - 1).coerceAtLeast(0))
 
     // локальная копия очереди: во время перетаскивания строки меняются местами сразу, а в плеер
@@ -733,32 +823,29 @@ private fun QueueSheet(onDismiss: () -> Unit) {
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        QueueHeader()
-        LazyColumn(
-            Modifier.fillMaxWidth(),
-            state = listState,
-            contentPadding = PaddingValues(bottom = 24.dp),
-        ) {
-            itemsIndexed(items, key = { _, q -> q.key }) { position, q ->
-                val dragMod = when (position) {
-                    reorder.draggingIndex -> Modifier
-                        .zIndex(1f)
-                        .graphicsLayer { translationY = reorder.draggingOffset }
-                    reorder.settlingIndex -> Modifier
-                        .zIndex(1f)
-                        .graphicsLayer { translationY = reorder.settlingOffset.value }
-                    else -> Modifier.animateItem()
-                }
-                QueueRow(
-                    q = q,
-                    position = position,
-                    current = q.key == MusicPlayer.currentKey,
-                    dragging = position == reorder.draggingIndex,
-                    reorder = reorder,
-                    modifier = dragMod,
-                )
+    LazyColumn(
+        modifier.fillMaxWidth(),
+        state = listState,
+        contentPadding = PaddingValues(bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+    ) {
+        itemsIndexed(items, key = { _, q -> q.key }) { position, q ->
+            val dragMod = when (position) {
+                reorder.draggingIndex -> Modifier
+                    .zIndex(1f)
+                    .graphicsLayer { translationY = reorder.draggingOffset }
+                reorder.settlingIndex -> Modifier
+                    .zIndex(1f)
+                    .graphicsLayer { translationY = reorder.settlingOffset.value }
+                else -> Modifier.animateItem()
             }
+            QueueRow(
+                q = q,
+                position = position,
+                current = q.key == MusicPlayer.currentKey,
+                dragging = position == reorder.draggingIndex,
+                reorder = reorder,
+                modifier = dragMod,
+            )
         }
     }
 }
@@ -767,7 +854,7 @@ private fun QueueSheet(onDismiss: () -> Unit) {
 private fun QueueHeader() {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
