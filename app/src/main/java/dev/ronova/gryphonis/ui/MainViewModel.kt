@@ -675,6 +675,46 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Открывает полноэкранный плеер для уже играющей музыки (из мини-плеера или уведомления). */
+    // ------------------------------------------------------------------ большой плеер как лист
+    /** 0 — плеер спрятан, 1 — открыт целиком. */
+    val playerPull = androidx.compose.runtime.mutableFloatStateOf(0f)
+    var playerDragging by mutableStateOf(false)
+        private set
+    var playerVelocity = 0f
+    /** Значение [playerPull], при котором верх плеера совпадает с верхом мини-плеера. */
+    var playerStart = 0f
+        private set
+    private var playerHeight = 1f
+
+    fun miniPlayerPlaced(top: Float, height: Float) {
+        if (height <= 0f || playerDragging) return
+        playerHeight = height
+        playerStart = (1f - top / height).coerceIn(0f, 0.5f)
+    }
+
+    fun dragPlayer(dy: Float) {
+        if (!playerDragging) {
+            if (dy >= 0f || !MusicPlayer.hasMedia) return
+            playerDragging = true
+            playerPull.floatValue = playerStart
+        }
+        playerPull.floatValue = (playerPull.floatValue - dy / playerHeight).coerceIn(playerStart, 1f)
+    }
+
+    /** [velocityY] — пикселей в секунду, вниз положительная. */
+    fun releasePlayer(velocityY: Float) {
+        if (!playerDragging) return
+        val open = velocityY < -600f || (velocityY < 600f && playerPull.floatValue - playerStart > 0.2f)
+        playerVelocity = -velocityY / playerHeight
+        if (open) showPlayer()
+        playerDragging = false
+    }
+
+    fun openPlayerFromMini() {
+        if (playerPull.floatValue == 0f) playerPull.floatValue = playerStart
+        showPlayer()
+    }
+
     fun showPlayer() {
         if (!MusicPlayer.hasMedia) return
         if (overlays.lastOrNull() !is Screen.Audio) push(Screen.Audio(null))

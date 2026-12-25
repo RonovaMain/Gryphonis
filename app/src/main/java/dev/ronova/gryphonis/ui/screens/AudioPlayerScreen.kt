@@ -164,6 +164,7 @@ fun AudioPlayerScreen(
     onReveal: (File) -> Unit = {},
     trashDays: Int = 30,
     onDelete: (File, Boolean) -> Unit = { _, _ -> },
+    onSwipedAway: () -> Unit = onBack,
 ) {
     // насколько вытянута очередь: 0 — видна только полоса внизу, 1 — открыта целиком
     val queuePull = rememberSaveable { mutableFloatStateOf(0f) }
@@ -229,7 +230,7 @@ fun AudioPlayerScreen(
     // Смахивание плеера сверху вниз закрывает (сворачивает) его: экран едет за пальцем, а если отпустить
     // раньше времени, плавно возвращается — можно передумать.
     // пока очередь вытянута, свайп вниз относится к ней, а не к плееру
-    DragDismissBox(onDismiss = onBack, enabled = !queueOpen) {
+    DragDismissBox(onDismiss = onSwipedAway, enabled = !queueOpen) {
     BoxWithConstraints(
         Modifier
             .fillMaxSize()

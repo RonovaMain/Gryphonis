@@ -1,14 +1,12 @@
 package dev.ronova.gryphonis.ui.components
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,7 +60,13 @@ import java.io.File
 
 /** Компактный плеер внизу экрана: открывается нажатием или свайпом вверх, музыка при этом не прерывается. */
 @Composable
-fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun MiniPlayer(
+    onOpen: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onRelease: (Float) -> Unit,
+    onPlaced: (top: Float, height: Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var position by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -83,23 +87,17 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val duration = MusicPlayer.durationMs
     val fraction = if (duration > 0) (position.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
 
-    // свайп вверх открывает плеер; панель немного тянется за пальцем
-    var lift by remember { mutableFloatStateOf(0f) }
-    val density = LocalDensity.current
-    val maxLift = with(density) { 56.dp.toPx() }
-    val openAt = with(density) { 28.dp.toPx() }
+    // свайп вверх вытягивает большой плеер: он идёт за пальцем
+    DisposableEffect(Unit) { onDispose { onRelease(0f) } }
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .graphicsLayer { translationY = lift }
+            .onGloballyPositioned { onPlaced(it.positionInRoot().y, it.findRootCoordinates().size.height.toFloat()) }
             .draggable(
-                state = rememberDraggableState { lift = (lift + it).coerceIn(-maxLift, 0f) },
+                state = rememberDraggableState { onDrag(it) },
                 orientation = Orientation.Vertical,
-                onDragStopped = { velocity ->
-                    if (lift < -openAt || (lift < 0f && velocity < -900f)) onOpen()
-                    animate(lift, 0f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) { v, _ -> lift = v }
-                },
+                onDragStopped = { onRelease(it) },
             )
             .clickable(onClick = onOpen),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),

@@ -166,7 +166,10 @@ fun GryphonisRoot(vm: MainViewModel) {
     // Состояние экранов поверх проводника (папка в анализе и в архиве, прокрутка списков) сохраняется,
     // пока экран открыт: когда поверх него открывают файл и потом возвращаются, он выглядит как раньше.
     val stateHolder = rememberSaveableStateHolder()
-    val overlayKeys = vm.overlays.mapIndexed { i, s -> "$i:${s.hashCode()}" }
+    // большой плеер рисуется отдельным листом, поэтому в стопку экранов он не входит
+    val stack = vm.overlays.filterNot { it is Screen.Audio }
+    val playerOpen = vm.overlays.lastOrNull() is Screen.Audio
+    val overlayKeys = stack.mapIndexed { i, s -> "$i:${s.hashCode()}" }
     val knownKeys = remember { mutableSetOf<String>() }
     LaunchedEffect(overlayKeys) {
         val live = overlayKeys.toSet()
@@ -177,7 +180,8 @@ fun GryphonisRoot(vm: MainViewModel) {
 
     // Мини-плеер живёт только в обычном интерфейсе (проводник и служебные экраны).
     // Поверх просмотрщиков (фото, видео, текст, сам плеер) он не показывается.
-    val top = vm.overlays.lastOrNull()
+    // мини-плеер остаётся под большим плеером: из него тот и вытягивается
+    val top = stack.lastOrNull()
     val showMini = vm.hasAccess && MusicPlayer.hasMedia && !top.isViewer()
     // «Поделиться → Gryphonis»: панель выбора папки видна в проводнике, пока присланное ждёт сохранения
     val share = vm.incomingShare
@@ -198,7 +202,7 @@ fun GryphonisRoot(vm: MainViewModel) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().focusBlocked(vm.tutorialVisible)) {
+        Column(Modifier.fillMaxSize().focusBlocked(vm.tutorialVisible || playerOpen)) {
             Box(
                 Modifier
                     .weight(1f)
@@ -210,7 +214,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                 } else {
                     Box(Modifier.fillMaxSize().focusBlocked(vm.overlays.isNotEmpty())) { BrowserScreen(vm) }
                     BackHandler(enabled = vm.overlays.isNotEmpty()) { vm.pop() }
-                    OverlayStack(vm.overlays, stateHolder) { screen, isTop ->
+                    OverlayStack(stack, stateHolder, covered = playerOpen) { screen, isTop ->
                           val screenFocus = rememberRemoteFocus(screen, delayMs = 100, enabled = isTop && !vm.tutorialVisible)
                           Box(
                               Modifier.fillMaxSize().pointerInput(Unit) {}.focusBlocked(!isTop)
@@ -239,17 +243,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                                 is Screen.BatchRename -> BatchRenameScreen(vm, screen.paths, onBack = { vm.pop() })
                                 is Screen.Text -> TextViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
                                 is Screen.Image -> ImageViewerScreen(screen.path, screen.queue, onBack = { vm.pop() })
-                                is Screen.Audio -> AudioPlayerScreen(
-                                    path = screen.path,
-                                    onBack = { vm.pop() },
-                                    onReveal = { vm.revealInFolder(it) },
-                                    trashDays = settings.trashDays,
-                                    onDelete = { file, permanent ->
-                                        // сначала убираем трек из очереди (плеер отпускает файл), потом удаляем сам файл
-                                        MusicPlayer.removeCurrent()
-                                        vm.deleteFiles(listOf(file), permanent)
-                                    },
-                                )
+                                is Screen.Audio -> Unit // плеер — отдельный лист, см. PlayerSheet
                                 is Screen.Video -> VideoPlayerScreen(
                                     startPath = screen.path,
                                     queue = screen.queue,
@@ -261,7 +255,7 @@ fun GryphonisRoot(vm: MainViewModel) {
                     }
                 }
 
-                SnackbarHost(
+                if (!playerOpen) SnackbarHost(
                     hostState = snackbar,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -308,10 +302,21 @@ fun GryphonisRoot(vm: MainViewModel) {
                 exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200)),
             ) {
                 MiniPlayer(
-                    onOpen = { vm.showPlayer() },
+                    onOpen = { vm.openPlayerFromMini() },
+                    onDrag = { vm.dragPlayer(it) },
+                    onRelease = { vm.releasePlayer(it) },
+                    onPlaced = { y, h -> vm.miniPlayerPlaced(y, h) },
                     modifier = Modifier.navigationBarsPadding(),
                 )
             }
+        }
+
+        if (vm.hasAccess) PlayerSheet(vm, settings.trashDays)
+        if (playerOpen) {
+            SnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp),
+            )
         }
 
         // Операция в фоне: маленькая плашка с прогрессом, по нажатию возвращает окно

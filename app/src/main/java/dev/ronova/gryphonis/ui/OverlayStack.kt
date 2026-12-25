@@ -50,6 +50,7 @@ private class Layer(val key: String, val screen: Screen, val depth: Int, shownAt
 fun OverlayStack(
     stack: List<Screen>,
     stateHolder: SaveableStateHolder,
+    covered: Boolean = false, // сверху лежит большой плеер
     content: @Composable (screen: Screen, isTop: Boolean) -> Unit,
 ) {
     val layers = remember { ArrayList<Layer>() }
@@ -79,6 +80,7 @@ fun OverlayStack(
         key(layer.key) {
             layer.alive = layer.key in keys
             val isTop = layer.key == keys.lastOrNull()
+            val active = isTop && !covered
             // под верхним экраном держим только соседний; просмотрщики (музыка, видео) под другими
             // живут лишь пока идёт анимация, чтобы не играли в фоне
             val below = layer.alive && layer.depth == stack.lastIndex - 1 && (!layer.screen.isViewer() || topMoving)
@@ -95,9 +97,9 @@ fun OverlayStack(
                     label = "overlay",
                 ) {
                     stateHolder.SaveableStateProvider(layer.key) {
-                        val back = if (isTop || realBack == null) realBack else mutedBack
+                        val back = if (active || realBack == null) realBack else mutedBack
                         CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides (back ?: mutedBack)) {
-                            content(layer.screen, isTop)
+                            content(layer.screen, active)
                         }
                     }
                 }
