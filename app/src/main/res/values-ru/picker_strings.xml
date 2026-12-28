@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">Уже существует</string>
+    <string name="conflict_existing">В папке: %1$s</string>
+    <string name="conflict_new">Вставляется: %1$s</string>
+    <string name="conflict_replace">Заменить</string>
+    <string name="conflict_merge">Объединить (одинаковые заменятся)</string>
+    <string name="conflict_skip">Пропустить</string>
+    <string name="conflict_keep">Оставить оба</string>
+    <string name="conflict_all">Ко всем оставшимся (%1$d)</string>
+    <string name="picker_title">Выберите файл</string>
+    <string name="picker_select">Выбрать (%1$d)</string>
+</resources>

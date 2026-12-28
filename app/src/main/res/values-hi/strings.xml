@@ -252,7 +252,7 @@
     <string name="install_err_invalid">पैकेज खराब या अधूरा है</string>
     <string name="install_obb_failed">%1$d फ़ाइल(ओं) के लिए गेम डेटा (OBB) कॉपी नहीं हो सका। Android 11+ Android/obb तक पहुँच रोक सकता है — इसे हाथ से कॉपी करें</string>
     <string name="about_support">प्रोजेक्ट को सहयोग दें</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">हाल की फ़ाइलें</string>
     <string name="home_recent_sub">नई फ़ाइलें: डाउनलोड, फ़ोटो, कॉपी</string>
     <string name="recent_period_1">24 घंटे</string>

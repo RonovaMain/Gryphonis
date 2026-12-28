@@ -252,7 +252,7 @@
     <string name="install_err_invalid">le paquet est corrompu ou incomplet</string>
     <string name="install_obb_failed">Les données du jeu (OBB) n’ont pas pu être copiées pour %1$d fichier(s). Android 11+ peut bloquer l’accès à Android/obb — copiez-les manuellement</string>
     <string name="about_support">Soutenir le projet</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">Récents</string>
     <string name="home_recent_sub">Nouveaux fichiers : téléchargements, photos, copies</string>
     <string name="recent_period_1">24 heures</string>

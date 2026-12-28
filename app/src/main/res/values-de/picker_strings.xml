@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">Bereits vorhanden</string>
+    <string name="conflict_existing">Im Ordner: %1$s</string>
+    <string name="conflict_new">Wird eingefügt: %1$s</string>
+    <string name="conflict_replace">Ersetzen</string>
+    <string name="conflict_merge">Zusammenführen (gleiche ersetzen)</string>
+    <string name="conflict_skip">Überspringen</string>
+    <string name="conflict_keep">Beide behalten</string>
+    <string name="conflict_all">Auf alle übrigen anwenden (%1$d)</string>
+    <string name="picker_title">Datei wählen</string>
+    <string name="picker_select">Auswählen (%1$d)</string>
+</resources>

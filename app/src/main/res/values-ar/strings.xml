@@ -252,7 +252,7 @@
     <string name="install_err_invalid">الحزمة تالفة أو غير مكتملة</string>
     <string name="install_obb_failed">تعذّر نسخ بيانات اللعبة (OBB) لـ %1$d ملف. قد يحظر Android 11+ الوصول إلى Android/obb — انسخها يدويًا</string>
     <string name="about_support">ادعم المشروع</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">الأحدث</string>
     <string name="home_recent_sub">ملفات جديدة: التنزيلات والصور والنسخ</string>
     <string name="recent_period_1">24 ساعة</string>

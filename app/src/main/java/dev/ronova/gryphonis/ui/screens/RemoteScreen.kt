@@ -233,8 +233,7 @@ fun RemoteScreen(vm: MainViewModel, onBack: () -> Unit) {
                         )
                         TextButton(onClick = { vm.clearClipboard() }) { Text(stringResource(R.string.cancel)) }
                         Button(onClick = {
-                            rvm.upload(clip.files, moveAfter = clip.cut)
-                            vm.clearClipboard()
+                            rvm.upload(clip.files, moveAfter = clip.cut) { vm.clearClipboard() }
                         }) { Text(stringResource(R.string.paste)) }
                     }
                 }

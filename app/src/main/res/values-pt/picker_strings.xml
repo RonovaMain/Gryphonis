@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">Já existe</string>
+    <string name="conflict_existing">Na pasta: %1$s</string>
+    <string name="conflict_new">Sendo colado: %1$s</string>
+    <string name="conflict_replace">Substituir</string>
+    <string name="conflict_merge">Mesclar (iguais são substituídos)</string>
+    <string name="conflict_skip">Pular</string>
+    <string name="conflict_keep">Manter ambos</string>
+    <string name="conflict_all">Aplicar aos restantes (%1$d)</string>
+    <string name="picker_title">Escolha um arquivo</string>
+    <string name="picker_select">Selecionar (%1$d)</string>
+</resources>

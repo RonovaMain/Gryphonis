@@ -252,7 +252,7 @@
     <string name="install_err_invalid">paket rusak atau tidak lengkap</string>
     <string name="install_obb_failed">Data game (OBB) tidak dapat disalin untuk %1$d file. Android 11+ dapat memblokir akses ke Android/obb — salin secara manual</string>
     <string name="about_support">Dukung proyek ini</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">Terbaru</string>
     <string name="home_recent_sub">File baru: unduhan, foto, salinan</string>
     <string name="recent_period_1">24 jam</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_note">Gryphonis sepenuhnya gratis dan tanpa iklan. Saya mengembangkannya sendirian. Jika aplikasi ini berguna, Anda bisa mendukung pengembangannya.</string>
+    <string name="donate_copied">Alamat disalin</string>
+    <string name="donate_network_warning">Kirim USDT hanya lewat jaringan TRC-20 (Tron) dan BTC hanya lewat jaringan Bitcoin.</string>
+</resources>

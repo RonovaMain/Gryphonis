@@ -297,9 +297,10 @@ object ZipCrypt {
             t.begin(headers.sumOf { maxOf(it.uncompressedSize, 0L) }, headers.count { !it.isDirectory })
             destDir.mkdirs()
             val destCanon = destDir.canonicalPath
+            val targetFor = FileOps.freshTargets(destDir)
             for (h in headers) {
                 t.check()
-                val target = File(destDir, h.fileName)
+                val target = targetFor(h.fileName)
                 val canon = target.canonicalPath
                 if (canon != destCanon && !canon.startsWith(destCanon + File.separator)) {
                     throw IOException("Unsafe zip entry: ${h.fileName}")

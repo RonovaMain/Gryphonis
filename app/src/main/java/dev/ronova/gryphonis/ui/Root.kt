@@ -66,6 +66,7 @@ import dev.ronova.gryphonis.media.MusicPlayer
 import dev.ronova.gryphonis.ui.components.FolderIcon
 import dev.ronova.gryphonis.ui.components.HashDialog
 import dev.ronova.gryphonis.ui.components.MiniPlayer
+import dev.ronova.gryphonis.ui.components.ConflictDialog
 import dev.ronova.gryphonis.ui.components.PermissionDialog
 import dev.ronova.gryphonis.ui.components.TransferDialog
 import dev.ronova.gryphonis.ui.components.TransferPill
@@ -339,6 +340,7 @@ fun GryphonisRoot(vm: MainViewModel) {
 
     transfer?.let { t -> if (!transferHidden || t.error != null) TransferDialog(t, onHide = hideTransfer) }
 
+    ConflictDialog()
     if (vm.showPermissionDialog) {
         PermissionDialog(onDismiss = { vm.showPermissionDialog = false }, onGrant = requestAccess)
     }

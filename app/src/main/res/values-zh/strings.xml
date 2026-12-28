@@ -252,7 +252,7 @@
     <string name="install_err_invalid">安装包已损坏或不完整</string>
     <string name="install_obb_failed">无法复制 %1$d 个文件的游戏数据 (OBB)。Android 11+ 可能会阻止访问 Android/obb — 请手动复制</string>
     <string name="about_support">支持本项目</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">最近</string>
     <string name="home_recent_sub">新文件：下载、照片、复制的文件</string>
     <string name="recent_period_1">24 小时</string>

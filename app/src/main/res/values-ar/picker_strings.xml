@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">موجود بالفعل</string>
+    <string name="conflict_existing">في المجلد: %1$s</string>
+    <string name="conflict_new">يتم لصقه: %1$s</string>
+    <string name="conflict_replace">استبدال</string>
+    <string name="conflict_merge">دمج (تُستبدل الملفات المتطابقة)</string>
+    <string name="conflict_skip">تخطي</string>
+    <string name="conflict_keep">الاحتفاظ بكليهما</string>
+    <string name="conflict_all">تطبيق على الباقي (%1$d)</string>
+    <string name="picker_title">اختر ملفًا</string>
+    <string name="picker_select">تحديد (%1$d)</string>
+</resources>

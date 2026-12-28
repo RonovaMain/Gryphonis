@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_note">Gryphonis は完全無料で広告もありません。一人で開発しています。役に立ったら、開発を支援していただけると嬉しいです。</string>
+    <string name="donate_copied">アドレスをコピーしました</string>
+    <string name="donate_network_warning">USDT は TRC-20（Tron）ネットワーク、BTC は Bitcoin ネットワークでのみ送金してください。</string>
+</resources>

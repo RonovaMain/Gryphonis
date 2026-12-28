@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">已存在</string>
+    <string name="conflict_existing">文件夹中：%1$s</string>
+    <string name="conflict_new">正在粘贴：%1$s</string>
+    <string name="conflict_replace">替换</string>
+    <string name="conflict_merge">合并（同名文件将替换）</string>
+    <string name="conflict_skip">跳过</string>
+    <string name="conflict_keep">保留两者</string>
+    <string name="conflict_all">应用到其余全部（%1$d）</string>
+    <string name="picker_title">选择文件</string>
+    <string name="picker_select">选择（%1$d）</string>
+</resources>

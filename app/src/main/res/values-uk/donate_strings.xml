@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_note">Gryphonis повністю безкоштовний і без реклами. Я розробляю його сам. Якщо застосунок став у пригоді, ви можете підтримати розробку.</string>
+    <string name="donate_copied">Адресу скопійовано</string>
+    <string name="donate_network_warning">Надсилайте USDT лише в мережі TRC-20 (Tron), а BTC лише в мережі Bitcoin.</string>
+</resources>

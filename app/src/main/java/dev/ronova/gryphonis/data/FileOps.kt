@@ -98,7 +98,13 @@ object FileOps {
 
     // ------------------------------------------------------------------ copy / move
 
-    fun copy(sources: List<File>, destDir: File, t: ProgressTracker, move: Boolean) {
+    fun copy(
+        sources: List<File>,
+        destDir: File,
+        t: ProgressTracker,
+        move: Boolean,
+        choices: Map<String, ConflictChoice> = emptyMap(),
+    ) {
         val destCanon = destDir.canonicalFile
         for (s in sources) {
             if (s.isDirectory) {
@@ -110,6 +116,8 @@ object FileOps {
         }
         val stats = sources.map { scan(it, t) }
         t.begin(stats.sumOf { it.bytes }, stats.sumOf { it.files })
+        // то, что уже записано этой операцией, заменять нельзя: одноимённые источники затёрли бы друг друга
+        val written = HashSet<String>()
         sources.forEachIndexed { i, src ->
             t.check()
             if (move && src.parentFile?.canonicalFile == destCanon) {
@@ -117,7 +125,26 @@ object FileOps {
                 t.fileDone(stats[i].files)
                 return@forEachIndexed
             }
+            val choice = choices[src.absolutePath] ?: ConflictChoice.KEEP
+            if (choice == ConflictChoice.SKIP) {
+                t.add(stats[i].bytes)
+                t.fileDone(stats[i].files)
+                return@forEachIndexed
+            }
+            val same = File(destDir, src.name)
+            if (choice == ConflictChoice.REPLACE && same.path !in written && canReplace(src, same)) {
+                written.add(same.path)
+                if (move && src.isFile && src.renameTo(same)) {
+                    t.add(stats[i].bytes)
+                    t.fileDone(stats[i].files)
+                } else {
+                    overwrite(src, same, t)
+                    if (move) deleteQuiet(src)
+                }
+                return@forEachIndexed
+            }
             val target = uniqueTarget(destDir, src.name)
+            written.add(target.path)
             if (move) {
                 t.file(src.name)
                 if (src.renameTo(target)) {
@@ -130,6 +157,69 @@ object FileOps {
             } else {
                 copyRec(src, target, t)
             }
+        }
+    }
+
+    /** Заменить можно файл файлом и папку папкой; цель не должна совпадать с источником или содержать его. */
+    fun canReplace(src: File, dst: File): Boolean {
+        if (!dst.exists() || src.isDirectory != dst.isDirectory || isSymlink(dst)) return false
+        val s = src.canonicalPath
+        val d = dst.canonicalPath
+        return s != d && !s.startsWith(d + File.separator)
+    }
+
+    /** Папки объединяются, файлы заменяются. Старый файл исчезает только после того, как новый записан целиком. */
+    private fun overwrite(src: File, dst: File, t: ProgressTracker) {
+        t.check()
+        if (isSymlink(src)) return
+        if (dst.exists() && src.isDirectory != dst.isDirectory) {
+            copyRec(src, uniqueTarget(dst.parentFile!!, dst.name), t)
+        } else if (src.isDirectory) {
+            if (!dst.exists() && !dst.mkdirs()) throw IOException("Cannot create folder: ${dst.name}")
+            val children = src.listFiles() ?: throw IOException("Cannot read folder: ${src.name}")
+            children.forEach { overwrite(it, File(dst, it.name), t) }
+        } else if (!dst.exists()) {
+            copyFile(src, dst, t)
+        } else {
+            val tmp = File(dst.parentFile, ".gryph-tmp-${System.nanoTime()}")
+            copyFile(src, tmp, t)
+            if (!tmp.renameTo(dst)) {
+                tmp.delete()
+                throw IOException("Cannot replace: ${dst.name}")
+            }
+        }
+    }
+
+    /**
+     * Пишет во временную папку внутри [dest] и переносит готовое на место: старый файл заменяется только
+     * целиком полученным новым. Без замен пишет сразу в [dest] и возвращает пустой список.
+     */
+    fun staged(dest: File, replace: Set<String>, write: (File) -> Unit): List<File> {
+        if (replace.isEmpty()) {
+            write(dest)
+            return emptyList()
+        }
+        val tmp = File(dest, ".gryph-tmp-${System.nanoTime()}")
+        if (!tmp.mkdirs()) throw IOException("Cannot create folder: ${tmp.name}")
+        try {
+            write(tmp)
+            return tmp.listFiles().orEmpty().map { f ->
+                val same = File(dest, f.name)
+                val target = if (f.name in replace && canReplace(f, same)) same else uniqueTarget(dest, f.name)
+                mergeInto(f, target)
+                target
+            }
+        } finally {
+            tmp.deleteRecursively()
+        }
+    }
+
+    private fun mergeInto(src: File, dst: File) {
+        if (src.isDirectory && dst.isDirectory) {
+            src.listFiles()?.forEach { mergeInto(it, File(dst, it.name)) }
+        } else {
+            val target = if (dst.exists() && src.isDirectory != dst.isDirectory) uniqueTarget(dst.parentFile!!, dst.name) else dst
+            if (!src.renameTo(target)) throw IOException("Cannot replace: ${dst.name}")
         }
     }
 
@@ -240,15 +330,34 @@ object FileOps {
         ZipFile(f, Charset.forName("IBM866"))
     }
 
+    /**
+     * Куда класть записи архива, ничего не затирая: если в destDir уже есть файл или папка с именем
+     * верхнего уровня из архива, всё это уходит в «имя (1)» — так же, как при распаковке RAR и 7z.
+     */
+    fun freshTargets(destDir: File): (String) -> File {
+        val renamed = HashMap<String, String>()
+        return { entry ->
+            val parts = entry.split('/').filter { it.isNotEmpty() && it != "." }
+            if (".." in parts) throw IOException("Unsafe zip entry: $entry")
+            if (parts.isEmpty()) {
+                destDir
+            } else {
+                val top = renamed.getOrPut(parts[0]) { uniqueTarget(destDir, parts[0]).name }
+                File(destDir, (listOf(top) + parts.drop(1)).joinToString("/"))
+            }
+        }
+    }
+
     fun unzip(zip: File, destDir: File, t: ProgressTracker) {
         openZip(zip).use { zf ->
             val entries = zf.entries().toList()
             t.begin(entries.sumOf { maxOf(it.size, 0L) }, entries.count { !it.isDirectory })
             destDir.mkdirs()
             val destCanon = destDir.canonicalPath
+            val targetFor = freshTargets(destDir)
             for (e in entries) {
                 t.check()
-                val target = File(destDir, e.name)
+                val target = targetFor(e.name)
                 val canon = target.canonicalPath
                 if (canon != destCanon && !canon.startsWith(destCanon + File.separator)) {
                     throw IOException("Unsafe zip entry: ${e.name}")
@@ -259,16 +368,22 @@ object FileOps {
                 }
                 target.parentFile?.mkdirs()
                 t.file(target.name)
-                zf.getInputStream(e).use { input ->
-                    FileOutputStream(target).use { output ->
-                        val buf = ByteArray(BUF)
-                        while (true) {
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            output.write(buf, 0, n)
-                            t.add(n.toLong())
+                try {
+                    zf.getInputStream(e).use { input ->
+                        FileOutputStream(target).use { output ->
+                            val buf = ByteArray(BUF)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                output.write(buf, 0, n)
+                                t.add(n.toLong())
+                            }
                         }
                     }
+                } catch (ex: Throwable) {
+                    // отмена или ошибка: не оставляем обрезанный файл
+                    target.delete()
+                    throw ex
                 }
                 if (e.time > 0) target.setLastModified(e.time)
                 t.fileDone()
@@ -341,5 +456,7 @@ object FileOps {
         return Checksums(hex(md5.digest()), hex(sha1.digest()), hex(sha256.digest()))
     }
 }
+
+enum class ConflictChoice { REPLACE, SKIP, KEEP }
 
 data class Checksums(val md5: String, val sha1: String, val sha256: String)

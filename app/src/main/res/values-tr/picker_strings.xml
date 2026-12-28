@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">Zaten var</string>
+    <string name="conflict_existing">Klasörde: %1$s</string>
+    <string name="conflict_new">Yapıştırılan: %1$s</string>
+    <string name="conflict_replace">Değiştir</string>
+    <string name="conflict_merge">Birleştir (aynılar değiştirilir)</string>
+    <string name="conflict_skip">Atla</string>
+    <string name="conflict_keep">İkisini de tut</string>
+    <string name="conflict_all">Kalan tümüne uygula (%1$d)</string>
+    <string name="picker_title">Dosya seçin</string>
+    <string name="picker_select">Seç (%1$d)</string>
+</resources>

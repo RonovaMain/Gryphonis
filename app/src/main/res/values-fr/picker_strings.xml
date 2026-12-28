@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">Existe déjà</string>
+    <string name="conflict_existing">Dans le dossier : %1$s</string>
+    <string name="conflict_new">À coller : %1$s</string>
+    <string name="conflict_replace">Remplacer</string>
+    <string name="conflict_merge">Fusionner (doublons remplacés)</string>
+    <string name="conflict_skip">Ignorer</string>
+    <string name="conflict_keep">Garder les deux</string>
+    <string name="conflict_all">Appliquer aux restants (%1$d)</string>
+    <string name="picker_title">Choisir un fichier</string>
+    <string name="picker_select">Sélectionner (%1$d)</string>
+</resources>

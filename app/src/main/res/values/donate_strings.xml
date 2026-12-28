@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_note">Gryphonis is completely free and has no ads. I develop it on my own. If it has been useful to you, you can support its development.</string>
+    <string name="donate_copied">Address copied</string>
+    <string name="donate_network_warning">Send USDT only over the TRC-20 (Tron) network and BTC only over the Bitcoin network.</string>
+</resources>

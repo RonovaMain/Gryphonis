@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_note">O Gryphonis é totalmente gratuito e sem anúncios. Eu o desenvolvo sozinho. Se ele foi útil, você pode apoiar o desenvolvimento.</string>
+    <string name="donate_copied">Endereço copiado</string>
+    <string name="donate_network_warning">Envie USDT apenas pela rede TRC-20 (Tron) e BTC apenas pela rede Bitcoin.</string>
+</resources>

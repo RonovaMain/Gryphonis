@@ -252,7 +252,7 @@
     <string name="install_err_invalid">パッケージが破損しているか、不完全です</string>
     <string name="install_obb_failed">%1$d 個のファイルのゲームデータ (OBB) をコピーできませんでした。Android 11以降ではAndroid/obbへのアクセスがブロックされる場合があります — 手動でコピーしてください</string>
     <string name="about_support">プロジェクトを支援</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">最近</string>
     <string name="home_recent_sub">新しいファイル：ダウンロード、写真、コピー</string>
     <string name="recent_period_1">24時間</string>

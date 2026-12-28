@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">पहले से मौजूद</string>
+    <string name="conflict_existing">फ़ोल्डर में: %1$s</string>
+    <string name="conflict_new">पेस्ट हो रहा: %1$s</string>
+    <string name="conflict_replace">बदलें</string>
+    <string name="conflict_merge">मिलाएँ (समान फ़ाइलें बदलेंगी)</string>
+    <string name="conflict_skip">छोड़ें</string>
+    <string name="conflict_keep">दोनों रखें</string>
+    <string name="conflict_all">बाकी सभी पर लागू (%1$d)</string>
+    <string name="picker_title">फ़ाइल चुनें</string>
+    <string name="picker_select">चुनें (%1$d)</string>
+</resources>

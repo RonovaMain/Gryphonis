@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
+import dev.ronova.gryphonis.data.Conflicts
 import dev.ronova.gryphonis.data.ClipHub
 import dev.ronova.gryphonis.data.ExtClip
 import dev.ronova.gryphonis.data.FileOps
@@ -193,16 +194,22 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
         val chosen = items.filter { it.path in selected }
         if (chosen.isEmpty()) return
         selected = emptySet()
-        run(str(R.string.downloading), true) { t -> RemoteSession.download(chosen, dest, t) }
+        Conflicts.download(chosen, dest) { list, replace ->
+            run(str(R.string.downloading), true) { t -> FileOps.staged(dest, replace) { RemoteSession.download(list, it, t) } }
+        }
     }
 
     /** moveAfter = true — «вырезали» на телефоне: после успешной отправки исходники удаляются. */
-    fun upload(files: List<File>, moveAfter: Boolean = false) {
+    fun upload(files: List<File>, moveAfter: Boolean = false, onStart: () -> Unit = {}) {
         if (files.isEmpty()) return
         val target = path
-        run(str(R.string.uploading), true) { t ->
-            RemoteSession.upload(files, target, t)
-            if (moveAfter) files.forEach { FileOps.deleteQuiet(it) }
+        Conflicts.upload(viewModelScope, files, target) { list, replace ->
+            onStart()
+            run(str(R.string.uploading), true) { t ->
+                RemoteSession.upload(list, target, t, replace)
+                // пропущенные остаются на телефоне
+                if (moveAfter) list.forEach { FileOps.deleteQuiet(it) }
+            }
         }
     }
 
@@ -230,6 +237,11 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
     fun rename(item: RemoteItem, newName: String) {
         val n = newName.trim()
         if (n.isEmpty() || n.contains('/') || n == item.name) return
+        // многие серверы при переименовании молча заменяют существующий файл
+        if (items.any { it.path != item.path && it.name == n }) {
+            say(str(R.string.already_exists))
+            return
+        }
         val to = joinRemote(parentRemote(item.path), n)
         viewModelScope.launch {
             try {

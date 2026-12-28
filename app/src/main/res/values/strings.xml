@@ -252,7 +252,7 @@
     <string name="install_err_invalid">the package is broken or incomplete</string>
     <string name="install_obb_failed">Game data (OBB) could not be copied for %1$d file(s). Android 11+ may block access to Android/obb — copy it manually</string>
     <string name="about_support">Support the project</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">Recent</string>
     <string name="home_recent_sub">Newly added files: downloads, photos, copies</string>
     <string name="recent_period_1">24 hours</string>

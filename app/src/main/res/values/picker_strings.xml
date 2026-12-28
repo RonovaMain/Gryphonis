@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">Already exists</string>
+    <string name="conflict_existing">In this folder: %1$s</string>
+    <string name="conflict_new">Being pasted: %1$s</string>
+    <string name="conflict_replace">Replace</string>
+    <string name="conflict_merge">Merge (same files are replaced)</string>
+    <string name="conflict_skip">Skip</string>
+    <string name="conflict_keep">Keep both</string>
+    <string name="conflict_all">Apply to all remaining (%1$d)</string>
+    <string name="picker_title">Choose a file</string>
+    <string name="picker_select">Select (%1$d)</string>
+</resources>

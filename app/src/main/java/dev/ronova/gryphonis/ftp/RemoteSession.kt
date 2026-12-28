@@ -393,25 +393,44 @@ object RemoteSession {
 
     // ------------------------------------------------------------------ upload
 
-    fun upload(files: List<File>, remoteDir: String, t: ProgressTracker) {
+    /** Имя на сервере для каждого файла: чужое не затирается, если путь не перечислен в [replace]. */
+    private fun remoteNames(files: List<File>, there: List<RemoteItem>, replace: Set<String>): List<Pair<File, String>> {
+        val taken = there.map { it.name.lowercase() }.toHashSet()
+        val written = HashSet<String>()
+        return files.map { f ->
+            var name = f.name
+            if (f.absolutePath !in replace || name.lowercase() in written) {
+                val dot = if (f.isDirectory) -1 else f.name.lastIndexOf('.')
+                val base = if (dot > 0) f.name.substring(0, dot) else f.name
+                val ext = if (dot > 0) f.name.substring(dot) else ""
+                var i = 1
+                while (name.lowercase() in taken) name = "$base (${i++})$ext"
+            }
+            taken.add(name.lowercase())
+            written.add(name.lowercase())
+            f to name
+        }
+    }
+
+    fun upload(files: List<File>, remoteDir: String, t: ProgressTracker, replace: Set<String> = emptySet()) {
         synchronized(lock) {
             val b = backend
             if (b != null) {
                 b.ensureConnected()
-                genUpload(b, files, remoteDir, t)
+                genUpload(b, remoteNames(files, b.list(remoteDir), replace), remoteDir, t)
                 return
             }
             val c = ensure()
             val stats = files.map { FileOps.scan(it, t) }
             t.begin(stats.sumOf { it.bytes }, stats.sumOf { it.files })
-            for (f in files) uploadRec(c, f, remoteDir, t)
+            for ((f, name) in remoteNames(files, listRaw(c, remoteDir), replace)) uploadRec(c, f, remoteDir, t, name)
         }
     }
 
-    private fun uploadRec(c: FTPClient, local: File, remoteDir: String, t: ProgressTracker) {
+    private fun uploadRec(c: FTPClient, local: File, remoteDir: String, t: ProgressTracker, name: String = local.name) {
         t.check()
         if (FileOps.isSymlink(local)) return
-        val remote = joinRemote(remoteDir, local.name)
+        val remote = joinRemote(remoteDir, name)
         if (local.isDirectory) {
             c.makeDirectory(remote)
             local.listFiles()?.forEach { uploadRec(c, it, remote, t) }
@@ -535,16 +554,23 @@ object RemoteSession {
         t.fileDone()
     }
 
-    private fun genUpload(b: RemoteBackend, files: List<File>, remoteDir: String, t: ProgressTracker) {
+    private fun genUpload(b: RemoteBackend, named: List<Pair<File, String>>, remoteDir: String, t: ProgressTracker) {
+        val files = named.map { it.first }
         val stats = files.map { FileOps.scan(it, t) }
         t.begin(stats.sumOf { it.bytes }, stats.sumOf { it.files })
-        for (f in files) genUploadRec(b, f, remoteDir, t)
+        for ((f, name) in named) genUploadRec(b, f, remoteDir, t, name)
     }
 
-    private fun genUploadRec(b: RemoteBackend, local: File, remoteDir: String, t: ProgressTracker) {
+    private fun genUploadRec(
+        b: RemoteBackend,
+        local: File,
+        remoteDir: String,
+        t: ProgressTracker,
+        name: String = local.name,
+    ) {
         t.check()
         if (FileOps.isSymlink(local)) return
-        val remote = joinRemote(remoteDir, local.name)
+        val remote = joinRemote(remoteDir, name)
         if (local.isDirectory) {
             try {
                 b.mkdir(remote)

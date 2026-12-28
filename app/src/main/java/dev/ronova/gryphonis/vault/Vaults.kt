@@ -396,6 +396,8 @@ object Vaults {
         }
     }
 
+    fun entries(id: String, dir: String): List<VEntry> = requireFs(id).list(dir)
+
     private fun safeName(raw: String): String =
         raw.replace('/', '_').replace('\u0000', '_').trim().take(200).ifBlank { "file" }
 
@@ -403,7 +405,13 @@ object Vaults {
      * Шифрует файлы и папки в [dir] тома. Возвращает исходные файлы, которые полностью сохранены
      * (их можно удалить при перемещении). У тома без папок содержимое папок кладётся в общий список.
      */
-    fun importFiles(id: String, dir: String, sources: List<File>, t: ProgressTracker): List<File> {
+    fun importFiles(
+        id: String,
+        dir: String,
+        sources: List<File>,
+        t: ProgressTracker,
+        replace: Set<String> = emptySet(),
+    ): List<File> {
         val fs = requireFs(id)
         var bytes = 0L
         var count = 0
@@ -414,58 +422,81 @@ object Vaults {
         t.begin(bytes, count)
         val done = ArrayList<File>()
         try {
-            for (s in sources) importOne(fs, dir, s, t, done)
+            val taken = HashSet<String>()
+            for (s in sources) {
+                importOne(fs, dir, s, t, done, s.absolutePath in replace && taken.add(s.name.lowercase()))
+            }
         } finally {
             touch()
         }
         return done
     }
 
-    private fun importOne(fs: VolumeFs, dir: String, src: File, t: ProgressTracker, done: MutableList<File>) {
+    private fun importOne(
+        fs: VolumeFs,
+        dir: String,
+        src: File,
+        t: ProgressTracker,
+        done: MutableList<File>,
+        replace: Boolean,
+    ) {
         t.check()
         if (src.isDirectory) {
             if (fs.supportsFolders) {
-                val name = uniqueIn(fs, dir, safeName(src.name))
-                val sub = VPath.join(dir, name)
-                fs.mkdir(sub)
-                src.listFiles()?.forEach { importOne(fs, sub, it, t, done) }
+                val same = VPath.join(dir, safeName(src.name))
+                val merge = replace && fs.exists(same) && fs.isDir(same)
+                val sub = if (merge) same else VPath.join(dir, uniqueIn(fs, dir, safeName(src.name)))
+                if (!merge) fs.mkdir(sub)
+                src.listFiles()?.forEach { importOne(fs, sub, it, t, done, merge) }
             } else {
-                src.listFiles()?.forEach { importOne(fs, dir, it, t, done) }
+                src.listFiles()?.forEach { importOne(fs, dir, it, t, done, false) }
             }
             return
         }
         if (!src.isFile) return
-        val name = uniqueIn(fs, dir, safeName(src.name))
+        val same = VPath.join(dir, safeName(src.name))
+        val overwrite = replace && fs.exists(same) && !fs.isDir(same)
+        val name = if (overwrite) safeName(src.name) else uniqueIn(fs, dir, safeName(src.name))
         t.file(src.name)
         FileInputStream(src).use { fs.write(VPath.join(dir, name), it, src.lastModified(), t) }
         t.fileDone()
         done.add(src)
     }
 
-    fun importUris(ctx: Context, id: String, dir: String, uris: List<Uri>, t: ProgressTracker) {
+    /** Имя и размер файла по Uri. */
+    fun describe(ctx: Context, u: Uri): Pair<String, Long> {
+        val cr = ctx.contentResolver
+        var name: String? = null
+        var size = 0L
+        try {
+            cr.query(u, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (ni >= 0 && !c.isNull(ni)) name = c.getString(ni)
+                    val si = c.getColumnIndex(OpenableColumns.SIZE)
+                    if (si >= 0 && !c.isNull(si)) size = c.getLong(si)
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return safeName(name ?: u.lastPathSegment?.substringAfterLast('/') ?: "file") to size
+    }
+
+    fun importUris(ctx: Context, id: String, dir: String, uris: List<Uri>, t: ProgressTracker, replace: Set<String> = emptySet()) {
         val fs = requireFs(id)
         val cr = ctx.contentResolver
         val info = uris.map { u ->
-            var name: String? = null
-            var size = 0L
-            try {
-                cr.query(u, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-                    if (c.moveToFirst()) {
-                        val ni = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                        if (ni >= 0 && !c.isNull(ni)) name = c.getString(ni)
-                        val si = c.getColumnIndex(OpenableColumns.SIZE)
-                        if (si >= 0 && !c.isNull(si)) size = c.getLong(si)
-                    }
-                }
-            } catch (_: Exception) {
-            }
-            Triple(u, safeName(name ?: u.lastPathSegment?.substringAfterLast('/') ?: "file"), size)
+            val (name, size) = describe(ctx, u)
+            Triple(u, name, size)
         }
         t.begin(info.sumOf { it.third }, info.size)
         try {
+            val taken = HashSet<String>()
             for ((u, raw, _) in info) {
                 t.check()
-                val name = uniqueIn(fs, dir, raw)
+                val same = VPath.join(dir, raw)
+                val overwrite = u.toString() in replace && taken.add(raw.lowercase()) && fs.exists(same) && !fs.isDir(same)
+                val name = if (overwrite) raw else uniqueIn(fs, dir, raw)
                 t.file(name)
                 (cr.openInputStream(u) ?: throw IOException("Cannot read $raw")).use {
                     fs.write(VPath.join(dir, name), it, System.currentTimeMillis(), t)

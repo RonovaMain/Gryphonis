@@ -252,7 +252,7 @@
     <string name="install_err_invalid">das Paket ist beschädigt oder unvollständig</string>
     <string name="install_obb_failed">Spieldaten (OBB) konnten für %1$d Datei(en) nicht kopiert werden. Android 11+ kann den Zugriff auf Android/obb blockieren – kopiere sie manuell</string>
     <string name="about_support">Projekt unterstützen</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">Zuletzt hinzugefügt</string>
     <string name="home_recent_sub">Neue Dateien: Downloads, Fotos, Kopien</string>
     <string name="recent_period_1">24 Stunden</string>

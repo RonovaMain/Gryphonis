@@ -79,6 +79,7 @@ import dev.ronova.gryphonis.data.SortBy
 import dev.ronova.gryphonis.data.ThemeMode
 import dev.ronova.gryphonis.ui.MainViewModel
 import dev.ronova.gryphonis.ui.Screen
+import dev.ronova.gryphonis.ui.components.DonateSheet
 import dev.ronova.gryphonis.ui.components.FolderIcon
 import dev.ronova.gryphonis.ui.components.SortDialog
 import dev.ronova.gryphonis.ui.theme.GryphLilac
@@ -96,12 +97,12 @@ private const val AUTHOR_NAME = "Ronova"
 private const val GITHUB_USER = "RonovaMain"
 private const val GITHUB_PROFILE_URL = "https://github.com/RonovaMain"
 private const val GITHUB_URL = "https://github.com/RonovaMain/Gryphonis"
-private const val DONATE_URL = "https://boosty.to/ronovamain/donate"
 
 @Composable
 fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val s by vm.settings.collectAsStateWithLifecycle()
+    var showDonate by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
     var showPalette by remember { mutableStateOf(false) }
     var showSort by remember { mutableStateOf(false) }
@@ -274,8 +275,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Icons.Rounded.Favorite,
                 stringResource(R.string.about_support),
                 stringResource(R.string.about_support_sub),
-                trailing = Icons.Rounded.OpenInNew,
-            ) { OpenUtil.openUrl(ctx, DONATE_URL) }
+            ) { showDonate = true }
             Text(
                 stringResource(R.string.about_libs),
                 style = MaterialTheme.typography.bodySmall,
@@ -286,6 +286,7 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
+    if (showDonate) DonateSheet(onDismiss = { showDonate = false })
     if (showTheme) {
         AlertDialog(
             onDismissRequest = { showTheme = false },

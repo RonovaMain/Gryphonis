@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_note">تطبيق Gryphonis مجاني تمامًا وخالٍ من الإعلانات، وأنا أطوّره بمفردي. إذا أفادك، يمكنك دعم تطويره.</string>
+    <string name="donate_copied">تم نسخ العنوان</string>
+    <string name="donate_network_warning">أرسل USDT عبر شبكة TRC-20 (Tron) فقط، وBTC عبر شبكة Bitcoin فقط.</string>
+</resources>

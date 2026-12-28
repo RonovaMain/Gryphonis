@@ -252,7 +252,7 @@
     <string name="install_err_invalid">пакет пошкоджений або неповний</string>
     <string name="install_obb_failed">Не вдалося скопіювати дані гри (OBB) для файлів: %1$d. Android 11+ може блокувати доступ до Android/obb — скопіюйте вручну</string>
     <string name="about_support">Підтримати проєкт</string>
-    <string name="about_support_sub">Boosty — boosty.to/ronovamain/donate</string>
+    <string name="about_support_sub">Boosty · USDT · Bitcoin</string>
     <string name="home_recent">Нещодавні</string>
     <string name="home_recent_sub">Нові файли: завантаження, фото, копії</string>
     <string name="recent_period_1">24 години</string>

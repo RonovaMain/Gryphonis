@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conflict_title">すでに存在します</string>
+    <string name="conflict_existing">フォルダ内：%1$s</string>
+    <string name="conflict_new">貼り付け：%1$s</string>
+    <string name="conflict_replace">置き換える</string>
+    <string name="conflict_merge">統合（同名は置換）</string>
+    <string name="conflict_skip">スキップ</string>
+    <string name="conflict_keep">両方残す</string>
+    <string name="conflict_all">残りすべてに適用（%1$d）</string>
+    <string name="picker_title">ファイルを選択</string>
+    <string name="picker_select">選択（%1$d）</string>
+</resources>

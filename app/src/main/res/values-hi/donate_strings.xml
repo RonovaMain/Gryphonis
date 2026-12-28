@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_note">Gryphonis पूरी तरह मुफ़्त है और इसमें विज्ञापन नहीं हैं। इसे मैं अकेले बनाता हूँ। अगर यह आपके काम आया, तो आप इसके विकास में सहयोग कर सकते हैं।</string>
+    <string name="donate_copied">पता कॉपी हो गया</string>
+    <string name="donate_network_warning">USDT केवल TRC-20 (Tron) नेटवर्क से और BTC केवल Bitcoin नेटवर्क से भेजें।</string>
+</resources>

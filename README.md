@@ -44,6 +44,9 @@
 * **FTP Client:** Save connection profiles with passwords encrypted via **Android Keystore**, and perform seamless copy/paste transfers between remote servers and local storage.
 * **Direct FTP Streaming:** View photos, read text, listen to music, and seek through videos straight from an FTP server without downloading (with automatic byte-range resume on connection drop).
 
+* **Conflict control:** when a file with the same name exists, choose *Keep both*, *Replace* (folders are merged) or *Skip*, optionally for all remaining items. Works for local copy/move, network transfers and the vault.
+* **File picker for other apps:** apps that ask for a file can use Gryphonis, with TV remote support and multiple selection.
+
 ### Built-in Media Players & Viewers
 * **Video Player (ExoPlayer):** Gesture controls (double-tap to seek ±10s), `0.5×–2×` playback speed, fit/fill scaling, screen rotation, and auto-next playback.
 * **Music Player:** Background playback with media notifications and headset controls, queue management, album art extraction (embedded tags or `cover.jpg` / `folder.jpg`), collapsible mini-player, and active track highlighting in folder lists.
@@ -76,9 +79,32 @@ In the same screen choose **SFTP** instead of FTP (default port `2222`). Login, 
 
 ---
 
-## Support the Project
+## 💜 Support the Project
 
-If you find Gryphonis useful, consider supporting development on [Boosty](https://boosty.to/ronovamain/donate) or giving the repository a ⭐.
+**Gryphonis** is free, open source and has no ads or trackers. I develop it **on my own**. If it has been useful to you, you can support its development.
+
+<p align="center">
+  <a href="https://boosty.to/ronovamain/donate"><img src="https://img.shields.io/badge/Boosty-Support-F15F2C?style=for-the-badge&logo=boosty&logoColor=white" alt="Boosty"></a>
+</p>
+
+![USDT](https://img.shields.io/badge/USDT-TRC--20-26A17B?style=for-the-badge&logo=tether&logoColor=white)
+
+```
+TXGfjW6bZvr1nv4j9Fsz6e6zCyTujV9Ggk
+```
+
+![Bitcoin](https://img.shields.io/badge/Bitcoin-BTC-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white)
+
+```
+bc1qhyw7psz68hs0w0p87lz46cy7hnr83ww2nlcvp8
+```
+
+> [!WARNING]
+> Send USDT only over the **TRC-20 (Tron)** network and BTC only over the **Bitcoin** network.
+
+<sub>Hover over an address and press the copy button.</sub>
+
+A ⭐ on the repository helps too. Thank you!
 
 ## License
 

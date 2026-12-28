@@ -13,6 +13,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ronova.gryphonis.GryphonisApp
 import dev.ronova.gryphonis.R
+import dev.ronova.gryphonis.data.Conflict
+import dev.ronova.gryphonis.data.ConflictChoice
+import dev.ronova.gryphonis.data.Conflicts
+import dev.ronova.gryphonis.data.Side
+import dev.ronova.gryphonis.data.side
 import dev.ronova.gryphonis.data.OnboardingStore
 import dev.ronova.gryphonis.vault.VEntry
 import dev.ronova.gryphonis.vault.VPath
@@ -961,11 +966,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!ensureAccess()) return
         val clip = clipboard.value ?: return
         val dest = currentDir.value ?: return
-        val started = transfer(str(if (clip.cut) R.string.moving else R.string.copying)) { t ->
-            FileOps.copy(clip.files, dest, t, clip.cut)
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) {
+                val destCanon = dest.canonicalFile
+                clip.files.filter { File(dest, it.name).exists() && it.parentFile?.canonicalFile != destCanon }
+                    .map { Conflict(it.absolutePath, it.name, File(dest, it.name).side(), it.side(), FileOps.canReplace(it, File(dest, it.name))) }
+            }
+            Conflicts.ask(found) { choices ->
+                val started = transfer(str(if (clip.cut) R.string.moving else R.string.copying)) { t ->
+                    FileOps.copy(clip.files, dest, t, clip.cut, choices)
+                }
+                // панель «Вставить» пропадает после вставки и для копирования, и для перемещения
+                if (started) clipboard.value = null
+            }
         }
-        // панель «Вставить» пропадает после вставки и для копирования, и для перемещения
-        if (started) clipboard.value = null
     }
 
     /** permanent = false — в корзину приложения, true — безвозвратно. */
@@ -1027,8 +1041,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     ClipHub.state.value = null
                     return
                 }
-                if (transfer(str(R.string.downloading)) { t -> RemoteSession.download(c.items, dest, t) }) {
-                    ClipHub.state.value = null
+                Conflicts.download(c.items, dest) { items, replace ->
+                    val started = transfer(str(R.string.downloading)) { t ->
+                        FileOps.staged(dest, replace) { RemoteSession.download(items, it, t) }
+                    }
+                    if (started) ClipHub.state.value = null
                 }
             }
             is ExtClip.Archive -> {
@@ -1606,6 +1623,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             vaultUnlockFor = volumeId
             return
         }
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) {
+                val there = runCatching { Vaults.entries(volumeId, dir) }.getOrDefault(emptyList())
+                files.mapNotNull { f ->
+                    there.firstOrNull { it.name.equals(f.name, ignoreCase = true) }
+                        ?.let { Conflict(f.absolutePath, f.name, Side(it.isDir, it.size, it.modified), f.side()) }
+                }
+            }
+            Conflicts.ask(found) { choices ->
+                val list = files.filter { choices[it.absolutePath] != ConflictChoice.SKIP }
+                val replace = choices.filterValues { it == ConflictChoice.REPLACE }.keys
+                if (list.isNotEmpty()) startVaultAdd(volumeId, dir, list, move, replace)
+            }
+        }
+    }
+
+    private fun startVaultAdd(volumeId: String, dir: String, list: List<File>, move: Boolean, replace: Set<String>) {
         val app = getApplication<Application>()
         var done: List<File> = emptyList()
         val started = TransferManager.run(
@@ -1618,19 +1652,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     fsVersion.update { it + 1 }
                     if (r is TransferResult.Success) {
                         // «Переместить» удаляет сразу, «Добавить» спрашивает, что делать с исходными файлами
-                        if (!move && done.isNotEmpty()) vaultDeleteOffer = VaultDeleteOffer(done.size, done, files, emptyList())
+                        if (!move && done.isNotEmpty()) vaultDeleteOffer = VaultDeleteOffer(done.size, done, list, emptyList())
                         else say(R.string.vault_added, done.size)
                     }
                     if (r is TransferResult.Cancelled) say(R.string.cancelled)
                 }
             },
         ) { t ->
-            done = Vaults.importFiles(volumeId, dir, files, t)
+            done = Vaults.importFiles(volumeId, dir, list, t, replace)
+            if (replace.isNotEmpty()) Vaults.clearTemp(app, volumeId)
             if (move) {
                 // оригиналы удаляются насовсем, не в корзину: иначе там осталась бы открытая копия
                 val gone = ArrayList<String>()
                 for (f in done) if (f.delete()) gone.add(f.absolutePath)
-                for (src in files) if (src.isDirectory) {
+                for (src in list) if (src.isDirectory) {
                     src.walkBottomUp().filter { it.isDirectory && (it.list()?.isEmpty() == true) }.forEach { it.delete() }
                 }
                 if (gone.isNotEmpty()) MediaScannerConnection.scanFile(app, gone.toTypedArray(), null, null)
@@ -1642,6 +1677,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun importUrisToVolume(id: String, dir: String, uris: List<Uri>) {
         if (uris.isEmpty() || !Vaults.isOpen(id)) return
         val app = getApplication<Application>()
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) {
+                val there = runCatching { Vaults.entries(id, dir) }.getOrDefault(emptyList())
+                uris.mapNotNull { u ->
+                    val (name, size) = Vaults.describe(app, u)
+                    there.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                        ?.let { Conflict(u.toString(), name, Side(it.isDir, it.size, it.modified), Side(false, size, 0L)) }
+                }
+            }
+            Conflicts.ask(found) { choices ->
+                val list = uris.filter { choices[it.toString()] != ConflictChoice.SKIP }
+                if (list.isNotEmpty()) startUriImport(id, dir, list, choices.filterValues { it == ConflictChoice.REPLACE }.keys)
+            }
+        }
+    }
+
+    private fun startUriImport(id: String, dir: String, uris: List<Uri>, replace: Set<String>) {
+        val app = getApplication<Application>()
         val started = TransferManager.run(
             str(R.string.vault_adding),
             true,
@@ -1651,7 +1704,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     if (r is TransferResult.Cancelled) say(R.string.cancelled)
                 }
             },
-        ) { t -> Vaults.importUris(app, id, dir, uris, t) }
+        ) { t ->
+            Vaults.importUris(app, id, dir, uris, t, replace)
+            if (replace.isNotEmpty()) Vaults.clearTemp(app, id)
+        }
         if (!started) say(R.string.busy)
     }
 
@@ -1749,6 +1805,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val req = vaultExport ?: return
         if (!ensureAccess()) return
         val dir = currentDir.value ?: return
+        val found = req.items.filter { File(dir, it.name).exists() }
+            .map { Conflict(it.path, it.name, File(dir, it.name).side(), Side(it.isDir, it.size, it.modified)) }
+        Conflicts.ask(found) { choices ->
+            val items = req.items.filter { choices[it.path] != ConflictChoice.SKIP }
+            val replace = items.filter { choices[it.path] == ConflictChoice.REPLACE }.map { it.name }.toSet()
+            if (items.isEmpty()) {
+                vaultExport = null
+            } else {
+                startVaultExport(req.volumeId, items, dir, replace)
+            }
+        }
+    }
+
+    private fun startVaultExport(volumeId: String, items: List<VEntry>, dir: File, replace: Set<String>) {
         val app = getApplication<Application>()
         var out: List<File> = emptyList()
         val started = TransferManager.run(
@@ -1775,7 +1845,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             },
         ) { t ->
-            out = Vaults.export(req.volumeId, req.items, dir, t)
+            val moved = FileOps.staged(dir, replace) { out = Vaults.export(volumeId, items, it, t) }
+            if (moved.isNotEmpty()) out = moved
             MediaScannerConnection.scanFile(app, out.map { it.absolutePath }.toTypedArray(), null, null)
         }
         if (!started) say(R.string.busy)
@@ -1854,6 +1925,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (files.isEmpty()) return
         clearSelection()
         val target = RemoteSession.cwd
-        transfer(str(R.string.uploading)) { t -> RemoteSession.upload(files, target, t) }
+        Conflicts.upload(viewModelScope, files, target) { list, replace ->
+            transfer(str(R.string.uploading)) { t -> RemoteSession.upload(list, target, t, replace) }
+        }
     }
 }
