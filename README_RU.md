@@ -9,6 +9,9 @@
 *Пакет: `dev.ronova.gryphonis` • Автор: [RonovaMain](https://github.com/RonovaMain)*
 
 [English](README.md) • [Русский](README_RU.md)
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/RonovaMain/Gryphonis"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Добавить в Obtainium" height="60"></a>
+
+<sub>или скачайте APK из <a href="https://github.com/RonovaMain/Gryphonis/releases/latest">релизов</a></sub>
 
 </div>
 

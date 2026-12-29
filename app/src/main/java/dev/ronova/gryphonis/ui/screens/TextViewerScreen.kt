@@ -126,6 +126,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ronova.gryphonis.R
+import dev.ronova.gryphonis.data.FileOps
 import dev.ronova.gryphonis.stream.MediaRef
 import dev.ronova.gryphonis.stream.queueRefs
 import dev.ronova.gryphonis.ui.editor.EditorPalette
@@ -302,6 +303,7 @@ fun TextViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit)
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val savedMsg = stringResource(R.string.saved)
+    val utf8Msg = stringResource(R.string.text_saved_utf8)
     val errorMsg = stringResource(R.string.save_failed)
     val density = LocalDensity.current
 
@@ -437,11 +439,18 @@ fun TextViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit)
         val target = file.file ?: return
         val content = tfv.text
         scope.launch {
+            // в cp1251 и подобных нет многих символов, и они молча превратились бы в «?»
+            var charset = cur.charset
+            var bom = cur.bom
             val bytes = withContext(Dispatchers.IO) {
                 try {
-                    val body = (if (cur.crlf) content.replace("\n", "\r\n") else content).toByteArray(cur.charset)
-                    val out = cur.bom + body
-                    target.writeBytes(out)
+                    if (!charset.newEncoder().canEncode(content)) {
+                        charset = Charsets.UTF_8
+                        bom = ByteArray(0)
+                    }
+                    val body = (if (cur.crlf) content.replace("\n", "\r\n") else content).toByteArray(charset)
+                    val out = bom + body
+                    FileOps.writeSafely(target, out)
                     out
                 } catch (e: Exception) {
                     null
@@ -449,10 +458,10 @@ fun TextViewerScreen(startPath: String, queue: List<String>, onBack: () -> Unit)
             }
             if (bytes != null) {
                 baseline = content
-                loaded = cur.copy(raw = bytes, text = content)
+                loaded = cur.copy(raw = bytes, text = content, charset = charset, bom = bom)
                 after()
                 snackbar.currentSnackbarData?.dismiss()
-                snackbar.showSnackbar(savedMsg)
+                snackbar.showSnackbar(if (charset == cur.charset) savedMsg else utf8Msg)
             } else {
                 snackbar.showSnackbar(errorMsg)
             }

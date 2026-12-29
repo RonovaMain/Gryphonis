@@ -47,14 +47,23 @@ jobs:
             echo "::warning::Secret 'Gryphonis' is empty or missing - the APK will be signed with the debug key."
           fi
 
+      # Debug-ключ на каждом запуске новый: такой релиз не установился бы поверх предыдущего.
+      - name: Refuse unsigned release
+        if: startsWith(github.ref, 'refs/tags/v') && steps.keystore.outputs.signed != 'true'
+        run: |
+          echo "::error::A release tag needs the 'Gryphonis' keystore secret."
+          exit 1
+
       - name: Build release APK
         env:
           GRYPHONIS_KEYSTORE_PASSWORD: ${{ secrets.GRYPHONIS_KEYSTORE_PASSWORD }}
           GRYPHONIS_KEY_ALIAS: ${{ secrets.GRYPHONIS_KEY_ALIAS }}
           GRYPHONIS_KEY_PASSWORD: ${{ secrets.GRYPHONIS_KEY_PASSWORD }}
         run: |
-          gradle :app:assembleRelease -PversionCode=${{ github.run_number }} --stacktrace \
-            || gradle :app:assembleRelease -PversionCode=${{ github.run_number }} -PdisableMinify=true --stacktrace
+          VN=()
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VN=(-PversionName="${GITHUB_REF_NAME#v}"); fi
+          gradle :app:assembleRelease "${VN[@]}" -PversionCode=${{ github.run_number }} --stacktrace \
+            || gradle :app:assembleRelease "${VN[@]}" -PversionCode=${{ github.run_number }} -PdisableMinify=true --stacktrace
 
       - name: Collect APK
         run: |

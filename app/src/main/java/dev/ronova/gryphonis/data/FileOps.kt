@@ -223,6 +223,21 @@ object FileOps {
         }
     }
 
+    /** Сохраняет через временный файл: при нехватке места или обрыве старое содержимое остаётся целым. */
+    fun writeSafely(target: File, data: ByteArray) {
+        val real = target.canonicalFile
+        val tmp = File(real.parentFile, ".gryph-tmp-${System.nanoTime()}")
+        try {
+            FileOutputStream(tmp).use {
+                it.write(data)
+                it.fd.sync()
+            }
+            if (!tmp.renameTo(real)) throw IOException("Cannot replace: ${real.name}")
+        } finally {
+            tmp.delete()
+        }
+    }
+
     fun copyRec(src: File, dst: File, t: ProgressTracker) {
         t.check()
         if (isSymlink(src)) return

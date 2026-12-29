@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_saved_utf8">Als UTF-8 gespeichert: In der alten Kodierung fehlen einige Zeichen</string>
+</resources>

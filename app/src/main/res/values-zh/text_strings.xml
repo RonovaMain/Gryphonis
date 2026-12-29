@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_saved_utf8">已保存为 UTF-8：原编码不支持部分字符</string>
+</resources>

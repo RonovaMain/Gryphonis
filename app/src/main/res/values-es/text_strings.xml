@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_saved_utf8">Guardado como UTF-8: la codificación anterior no admite algunos caracteres</string>
+</resources>

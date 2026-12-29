@@ -10,6 +10,10 @@
 
 [English](README.md) • [Русский](README_RU.md)
 
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/RonovaMain/Gryphonis"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60"></a>
+
+<sub>or download the APK from <a href="https://github.com/RonovaMain/Gryphonis/releases/latest">Releases</a></sub>
+
 </div>
 
 ---

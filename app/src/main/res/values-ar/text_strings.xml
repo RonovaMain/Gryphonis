@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_saved_utf8">تم الحفظ بترميز UTF-8: الترميز السابق لا يدعم بعض الأحرف</string>
+</resources>

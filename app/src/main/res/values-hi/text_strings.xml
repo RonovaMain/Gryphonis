@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="text_saved_utf8">UTF-8 में सहेजा गया: पुराने एन्कोडिंग में कुछ वर्ण नहीं हैं</string>
+</resources>
