@@ -1,3 +1,21 @@
+/*
+ * Copyright (c) 2026 Ronova
+ * SettingsScreen.kt is part of Gryphonis.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package dev.ronova.gryphonis.ui.screens
 
 import dev.ronova.gryphonis.appearance.LookSettings
@@ -30,6 +48,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Brightness4
+import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Code
@@ -276,6 +296,18 @@ fun SettingsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 stringResource(R.string.about_support),
                 stringResource(R.string.about_support_sub),
             ) { showDonate = true }
+            ClickRow(
+                Icons.Rounded.Gavel,
+                "GNU GPLv3",
+                stringResource(R.string.license_sub),
+                trailing = Icons.Rounded.OpenInNew,
+            ) { OpenUtil.openUrl(ctx, "https://www.gnu.org/licenses/gpl-3.0.html") }
+            ClickRow(
+                Icons.Rounded.Description,
+                stringResource(R.string.third_party),
+                "THIRD-PARTY-NOTICES",
+                trailing = Icons.Rounded.OpenInNew,
+            ) { OpenUtil.openUrl(ctx, "$GITHUB_URL/blob/HEAD/THIRD-PARTY-NOTICES.md") }
             Text(
                 stringResource(R.string.about_libs),
                 style = MaterialTheme.typography.bodySmall,

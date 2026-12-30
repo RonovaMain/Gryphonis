@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (c) 2026 Ronova
+  zip2_strings.xml is part of Gryphonis.
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
 <resources>
     <string name="zip_hide_names">隐藏文件名</string>
     <string name="zip_hide_names_note">没有密码时，连文件列表都看不到。内部是一个嵌套压缩包：Gryphonis 可像普通压缩包一样打开，其他程序只会显示一个文件，需要再解压一次。</string>

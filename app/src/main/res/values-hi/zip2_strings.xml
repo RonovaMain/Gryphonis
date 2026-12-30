@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (c) 2026 Ronova
+  zip2_strings.xml is part of Gryphonis.
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
 <resources>
     <string name="zip_hide_names">फ़ाइलों के नाम छिपाएँ</string>
     <string name="zip_hide_names_note">पासवर्ड के बिना फ़ाइलों की सूची तक नहीं दिखती। अंदर एक नेस्टेड आर्काइव होता है: Gryphonis उसे सामान्य की तरह खोलता है, दूसरे प्रोग्राम एक ही फ़ाइल दिखाते हैं जिसे एक बार और एक्सट्रैक्ट करना पड़ता है।</string>

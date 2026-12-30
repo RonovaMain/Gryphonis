@@ -112,3 +112,5 @@ bc1qhyw7psz68hs0w0p87lz46cy7hnr83ww2nlcvp8
 ## Лицензия
 
 Проект распространяется под лицензией **GNU General Public License v3.0**. Подробности в файле [LICENSE](LICENSE).
+
+© 2026 Ronova. Лицензия действует в версии 3 или любой более поздней. Сторонние компоненты перечислены в [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
