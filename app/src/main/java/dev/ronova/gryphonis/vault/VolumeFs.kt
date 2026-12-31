@@ -48,6 +48,12 @@ interface VolumeFs {
     /** Переименование внутри той же папки; возвращает новый путь. */
     fun rename(path: String, newName: String): String
 
+    /** Перемещает файл или папку по полному новому пути; файл поверх файла заменяется. */
+    fun move(path: String, dest: String): Unit = throw java.io.IOException("Folders are not supported")
+
+    /** Убирает папку, только если в ней не осталось никаких данных. */
+    fun removeEmptyDir(path: String) {}
+
     /** Создаёт или перезаписывает файл. */
     fun write(path: String, input: InputStream, modified: Long, t: ProgressTracker)
     fun read(path: String, out: OutputStream, t: ProgressTracker)

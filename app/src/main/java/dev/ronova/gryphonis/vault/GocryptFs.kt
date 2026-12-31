@@ -431,6 +431,35 @@ class GocryptFs private constructor(
         return VPath.join(parentPath, newName)
     }
 
+    // содержимое файла не зависит от имени и папки, поэтому перемещение — это переименование шифрофайла
+    override fun move(path: String, dest: String) {
+        if (!VPath.validName(VPath.name(dest))) throw IOException("Bad name")
+        val oldParent = resolve(VPath.parent(path))
+        val newParent = resolve(VPath.parent(dest))
+        val oldEnc = encName(oldParent, VPath.name(path))
+        val newEnc = encName(newParent, VPath.name(dest))
+        val from = File(oldParent, diskName(oldEnc))
+        val to = File(newParent, diskName(newEnc))
+        if (!from.exists()) throw IOException("Not found")
+        if (from == to) return
+        val existed = to.exists()
+        if (existed && (from.isDirectory || to.isDirectory)) throw IOException("Already exists")
+        // сначала файл длинного имени: без него перемещённое не прочитать
+        writeLongName(newParent, newEnc)
+        forgetIvs(from)
+        forgetIvs(to)
+        if (!from.renameTo(to)) {
+            if (!existed) deleteLongName(newParent, newEnc)
+            throw IOException("Cannot move")
+        }
+        deleteLongName(oldParent, oldEnc)
+    }
+
+    override fun removeEmptyDir(path: String) {
+        // нечитаемые записи не видны в списке — такую папку не трогаем
+        if (resolve(path).listFiles()?.all { it.name == DIRIV } == true) delete(path)
+    }
+
     override fun write(path: String, input: InputStream, modified: Long, t: ProgressTracker) {
         val name = VPath.name(path)
         if (!VPath.validName(name)) throw IOException("Bad name")

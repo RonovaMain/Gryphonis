@@ -18,6 +18,9 @@
 
 package dev.ronova.gryphonis.ui.screens
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.ContentCopy
 import dev.ronova.gryphonis.ui.tv.remoteCombinedClickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.aspectRatio
@@ -1008,6 +1011,9 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
     val chosen = items.filter { it.path in selected }
     val supportsFolders = Vaults.fs(id)?.supportsFolders == true
 
+    // после блокировки тома имена из буфера не держим
+    LaunchedEffect(isOpen) { if (!isOpen && vm.vaultClip?.volumeId == id) vm.vaultClip = null }
+
     BackHandler {
         when {
             selected.isNotEmpty() -> selected = emptySet()
@@ -1033,6 +1039,16 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                             IconButton(onClick = { renameTarget = chosen.first() }) {
                                 Icon(Icons.Rounded.DriveFileRenameOutline, contentDescription = stringResource(R.string.menu_rename))
                             }
+                        }
+                        if (supportsFolders) {
+                            IconButton(onClick = {
+                                vm.vaultClip = MainViewModel.VaultClip(id, chosen, cut = false)
+                                selected = emptySet()
+                            }) { Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.copy)) }
+                            IconButton(onClick = {
+                                vm.vaultClip = MainViewModel.VaultClip(id, chosen, cut = true)
+                                selected = emptySet()
+                            }) { Icon(Icons.Rounded.ContentCut, contentDescription = stringResource(R.string.vault_move)) }
                         }
                         IconButton(onClick = {
                             vm.startVaultExport(id, chosen)
@@ -1068,6 +1084,20 @@ fun VaultBrowseScreen(vm: MainViewModel, id: String) {
                         IconButton(onClick = { vm.lockVolume(id) }) { Icon(Icons.Rounded.Lock, contentDescription = stringResource(R.string.vault_lock)) }
                     },
                 )
+            }
+        },
+        bottomBar = {
+            val clip = vm.vaultClip
+            if (clip != null && clip.volumeId == id && selected.isEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = { vm.vaultClip = null }) { Text(stringResource(R.string.cancel)) }
+                    Button(onClick = { vm.vaultPaste(id, path) }) {
+                        Text(stringResource(if (clip.cut) R.string.paste_move_n else R.string.paste_copy_n, clip.items.size))
+                    }
+                }
             }
         },
         floatingActionButton = {

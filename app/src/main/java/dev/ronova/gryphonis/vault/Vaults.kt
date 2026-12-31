@@ -18,6 +18,8 @@
 
 package dev.ronova.gryphonis.vault
 
+import java.io.InputStream
+import dev.ronova.gryphonis.data.ConflictChoice
 import android.content.ContentUris
 import android.content.Context
 import android.media.MediaScannerConnection
@@ -668,6 +670,81 @@ object Vaults {
         for (u in uris) if (deleteUri(ctx, u, gone)) ok++ else fail++
         if (gone.isNotEmpty()) MediaScannerConnection.scanFile(ctx, gone.toTypedArray(), null, null)
         return ok to fail
+    }
+
+    /** Копирует или переносит записи тома в папку [destDir] того же тома. */
+    fun paste(
+        ctx: Context,
+        id: String,
+        items: List<VEntry>,
+        destDir: String,
+        cut: Boolean,
+        choices: Map<String, ConflictChoice>,
+        t: ProgressTracker,
+    ) {
+        val fs = requireFs(id)
+        for (e in items) {
+            if (e.isDir && (destDir == e.path || destDir.startsWith(e.path + "/"))) {
+                throw IOException("Cannot copy a folder into itself: ${e.name}")
+            }
+        }
+        var bytes = 0L
+        var count = 0
+        for (e in items) {
+            val (b, c) = sizeOf(fs, e)
+            bytes += b
+            count += c
+        }
+        t.begin(bytes, count)
+        try {
+            for (e in items) {
+                val choice = choices[e.path]
+                if (choice == ConflictChoice.SKIP || (cut && VPath.parent(e.path) == destDir)) continue
+                val same = VPath.join(destDir, e.name)
+                val replace = choice == ConflictChoice.REPLACE && same != e.path && !e.path.startsWith("$same/") &&
+                    fs.exists(same) && fs.isDir(same) == e.isDir
+                put(fs, e, if (replace) same else VPath.join(destDir, uniqueIn(fs, destDir, e.name)), cut, t)
+            }
+        } finally {
+            clearTemp(ctx, id)
+            touch()
+        }
+    }
+
+    private fun put(fs: VolumeFs, src: VEntry, wanted: String, cut: Boolean, t: ProgressTracker) {
+        t.check()
+        var target = wanted
+        if (fs.exists(target) && fs.isDir(target) != src.isDir) {
+            val dir = VPath.parent(target)
+            target = VPath.join(dir, uniqueIn(fs, dir, VPath.name(target)))
+        }
+        if (cut && (!src.isDir || !fs.exists(target))) {
+            fs.move(src.path, target)
+        } else if (src.isDir) {
+            if (!fs.exists(target)) fs.mkdir(target)
+            fs.list(src.path).forEach { put(fs, it, VPath.join(target, it.name), cut, t) }
+            if (cut) fs.removeEmptyDir(src.path)
+        } else {
+            t.file(src.name)
+            fs.openReader(src.path).use { reader -> fs.write(target, ReaderStream(reader), src.modified, t) }
+        }
+    }
+
+    /** Чтение из сейфа потоком: копия не попадает на диск в открытом виде. */
+    private class ReaderStream(private val reader: VReader) : InputStream() {
+        private var pos = 0L
+
+        override fun read(): Int {
+            val one = ByteArray(1)
+            return if (read(one, 0, 1) < 0) -1 else one[0].toInt() and 0xFF
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (len == 0) return 0
+            val n = reader.readAt(pos, b, off, len)
+            if (n > 0) pos += n
+            return n
+        }
     }
 
     fun mkdir(id: String, dir: String, name: String) {

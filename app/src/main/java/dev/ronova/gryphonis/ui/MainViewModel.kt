@@ -1792,6 +1792,33 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         vaultIo { Vaults.mkdir(id, dir, n) }
     }
 
+    /** Скопированное или вырезанное внутри тома. */
+    data class VaultClip(val volumeId: String, val items: List<VEntry>, val cut: Boolean)
+
+    var vaultClip by mutableStateOf<VaultClip?>(null)
+
+    fun vaultPaste(id: String, dir: String) {
+        val clip = vaultClip?.takeIf { it.volumeId == id } ?: return
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) {
+                val there = runCatching { Vaults.entries(id, dir) }.getOrDefault(emptyList())
+                clip.items.filter { VPath.parent(it.path) != dir }.mapNotNull { e ->
+                    there.firstOrNull { it.name == e.name }
+                        ?.let { Conflict(e.path, e.name, Side(it.isDir, it.size, it.modified), Side(e.isDir, e.size, e.modified)) }
+                }
+            }
+            Conflicts.ask(found) { choices ->
+                val started = transfer(str(if (clip.cut) R.string.moving else R.string.copying)) { t ->
+                    Vaults.paste(app, id, clip.items, dir, clip.cut, choices, t)
+                }
+                if (started) {
+                    vaultClip = null
+                }
+            }
+        }
+    }
+
     fun vaultDelete(id: String, paths: List<String>) {
         val app = getApplication<Application>()
         vaultIo { Vaults.delete(app, id, paths) }
