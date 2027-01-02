@@ -44,7 +44,8 @@ object FileOps {
 
     /** Скрытые «.trashed-…» — это содержимое корзины, в списках папок их не показываем. */
     fun list(dir: File): List<FileItem>? =
-        dir.listFiles()?.filter { !Trash.isTrashName(it.name) }?.map { it.toFileItem() }
+        if (dev.ronova.gryphonis.shizuku.ShizukuFs.restricted(dir)) dev.ronova.gryphonis.shizuku.ShizukuFs.list(dir)?.filter { !Trash.isTrashName(it.name) }
+        else dir.listFiles()?.filter { !Trash.isTrashName(it.name) }?.map { it.toFileItem() }
 
     fun scan(f: File, t: ProgressTracker? = null): Stats {
         t?.check()
@@ -123,6 +124,7 @@ object FileOps {
         move: Boolean,
         choices: Map<String, ConflictChoice> = emptyMap(),
     ) {
+        if ((sources + destDir).any(dev.ronova.gryphonis.shizuku.ShizukuFs::restricted)) return dev.ronova.gryphonis.shizuku.ShizukuFs.copy(sources, destDir, t, move, choices)
         val destCanon = destDir.canonicalFile
         for (s in sources) {
             if (s.isDirectory) {
@@ -300,6 +302,7 @@ object FileOps {
     // ------------------------------------------------------------------ delete
 
     fun delete(files: List<File>, t: ProgressTracker) {
+        if (files.any(dev.ronova.gryphonis.shizuku.ShizukuFs::restricted)) return dev.ronova.gryphonis.shizuku.ShizukuFs.delete(files, t)
         val total = files.sumOf { countAll(it) }
         t.begin(total.toLong(), total)
         files.forEach { deleteRec(it, t) }

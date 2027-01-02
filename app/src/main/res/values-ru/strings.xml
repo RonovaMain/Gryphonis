@@ -342,4 +342,7 @@
         <item quantity="many">%d элементов</item>
         <item quantity="other">%d элемента</item>
     </plurals>
+    <string name="shizuku_need">Чтобы открыть эту папку, установите и запустите Shizuku, разрешите доступ Gryphonis и обновите список</string>
+    <string name="shizuku_copy">Открыта копия: изменения не сохранятся в оригинал</string>
+    <string name="shizuku_permanent">Корзина здесь недоступна: отметьте «удалить навсегда»</string>
 </resources>

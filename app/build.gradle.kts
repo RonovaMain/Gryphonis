@@ -50,7 +50,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 3
-        versionName = (findProperty("versionName") as String?) ?: "1.32.7"
+        versionName = (findProperty("versionName") as String?) ?: "1.33.0"
     }
 
     signingConfigs {
@@ -78,6 +78,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        aidl = true
     }
 
     kotlinOptions {
@@ -117,6 +121,9 @@ android {
 }
 
 dependencies {
+    // Android/data и obb через Shizuku (MIT)
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")

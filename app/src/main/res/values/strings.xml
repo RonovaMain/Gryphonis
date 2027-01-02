@@ -340,4 +340,7 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <string name="shizuku_need">To open this folder, install and start Shizuku, allow Gryphonis, then refresh</string>
+    <string name="shizuku_copy">Opened a read-only copy: changes will not be saved to the original</string>
+    <string name="shizuku_permanent">Trash is unavailable here: tick “delete permanently”</string>
 </resources>

@@ -567,14 +567,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val res = withContext(Dispatchers.IO) { FileOps.list(dir) }
             if (currentDir.value == dir) {
                 if (res == null) {
-                    loadError.value = getApplication<Application>().getString(R.string.cannot_read_folder)
+                    val elevated = dev.ronova.gryphonis.shizuku.ShizukuFs.restricted(dir)
+                    if (elevated) dev.ronova.gryphonis.shizuku.ShizukuFs.request { reload() }
+                    loadError.value = getApplication<Application>().getString(if (elevated) R.string.shizuku_need else R.string.cannot_read_folder)
                     rawItems.value = emptyList()
                 } else {
                     loadError.value = null
                     rawItems.value = res
                 }
                 // убираем из выделения то, чего уже нет
-                selected.update { sel -> sel.filter { File(it).exists() }.toSet() }
+                selected.update { sel -> sel.filter { File(it).exists() || dev.ronova.gryphonis.shizuku.ShizukuFs.restricted(File(it)) }.toSet() }
                 loading.value = false
             }
         }
@@ -639,6 +641,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun openFrom(item: FileItem, pool: List<FileItem>) {
         if (!ensureAccess()) return
+        if (!item.isDirectory && dev.ronova.gryphonis.shizuku.ShizukuFs.restricted(item.file)) {
+            viewModelScope.launch {
+                val copy = withContext(Dispatchers.IO) { runCatching { dev.ronova.gryphonis.shizuku.ShizukuFs.cacheCopy(getApplication(), item.file) }.getOrNull() }
+                if (copy == null) say(R.string.shizuku_need) else {
+                    say(R.string.shizuku_copy)
+                    openFile(copy)
+                }
+            }
+            return
+        }
         if (!item.isDirectory) FileHistory.add(getApplication(), item.path)
         val queue = pool.filter { !it.isDirectory && it.kind == item.kind }.map { it.path }
         when (item.kind) {
@@ -1005,6 +1017,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!ensureAccess()) return
         val targets = FileOps.dropNested(files)
         if (targets.isEmpty()) return
+        if (!permanent && targets.any(dev.ronova.gryphonis.shizuku.ShizukuFs::restricted)) {
+            say(R.string.shizuku_permanent)
+            return
+        }
         if (permanent) {
             transfer(str(R.string.deleting), bytesMode = false) { t -> FileOps.delete(targets, t) }
         } else {
@@ -1177,6 +1193,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val target = File(item.file.parentFile, name)
+        if (dev.ronova.gryphonis.shizuku.ShizukuFs.restricted(item.file)) {
+            viewModelScope.launch {
+                if (withContext(Dispatchers.IO) { dev.ronova.gryphonis.shizuku.ShizukuFs.rename(item.file, target) }) {
+                    clearSelection()
+                    reload()
+                } else say(R.string.rename_failed)
+            }
+            return
+        }
         // «photo.jpg» → «Photo.jpg»: на некоторых картах/разделах это тот же самый файл, а не конфликт
         if (target.exists() && !name.equals(item.name, ignoreCase = true)) {
             say(R.string.already_exists)

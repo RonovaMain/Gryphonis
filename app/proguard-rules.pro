@@ -59,3 +59,6 @@
 # ZIP с паролем (zip4j)
 -keep class net.lingala.zip4j.** { *; }
 -dontwarn net.lingala.zip4j.**
+
+# Shizuku user service
+-keep class dev.ronova.gryphonis.shizuku.** { *; }
